@@ -1,0 +1,35 @@
+#ifndef VARIABLESDIALOG_H
+#define VARIABLESDIALOG_H
+
+#include <QDialog>
+#include <QMap>
+#include <QString>
+
+class QTableWidget;
+class QPushButton;
+
+class VariablesDialog : public QDialog {
+    Q_OBJECT
+
+public:
+    explicit VariablesDialog(const QMap<QString, double> &variables,
+                            const QMap<QString, double> &constants,
+                            QWidget *parent = nullptr);
+
+signals:
+    void clearVariablesRequested();
+
+private:
+    void setupUi();
+    void populateTables();
+
+    QMap<QString, double> m_variables;
+    QMap<QString, double> m_constants;
+
+    QTableWidget *m_varsTable = nullptr;
+    QTableWidget *m_constsTable = nullptr;
+    QPushButton *m_clearBtn = nullptr;
+    QPushButton *m_closeBtn = nullptr;
+};
+
+#endif // VARIABLESDIALOG_H

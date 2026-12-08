@@ -79,7 +79,20 @@ void LineNumberedEdit::highlightCurrentLine() {
 
     if (!isReadOnly()) {
         QTextEdit::ExtraSelection selection;
-        QColor lineColor = palette().color(QPalette::Highlight).lighter(180);
+        QColor baseColor = palette().color(QPalette::Base);
+        QColor highlightColor = palette().color(QPalette::Highlight);
+        bool isDark = baseColor.lightness() < 128;
+
+        QColor lineColor;
+        if (isDark) {
+            // In dark themes, .lighter() makes the highlight bright/washed out, causing minimal
+            // contrast with light text. Use a semi-transparent overlay or darker shade instead.
+            lineColor = highlightColor;
+            lineColor.setAlpha(60);
+        } else {
+            lineColor = highlightColor.lighter(180);
+        }
+
         selection.format.setBackground(lineColor);
         selection.format.setProperty(QTextFormat::FullWidthSelection, true);
         selection.cursor = textCursor();

@@ -13,17 +13,21 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 
 qt_add_executable(QtCalc
-    main.cpp
-    MainWindow.h
-    MainWindow.cpp
-    Evaluator.h
-    Evaluator.cpp
-    VariablesDialog.h
-    VariablesDialog.cpp
-    HelpDialog.h
-    HelpDialog.cpp
-    LineNumberedEdit.h
-    LineNumberedEdit.cpp
+    src/main.cpp
+    src/MainWindow.h
+    src/MainWindow.cpp
+    src/Evaluator.h
+    src/Evaluator.cpp
+    src/VariablesDialog.h
+    src/VariablesDialog.cpp
+    src/HelpDialog.h
+    src/HelpDialog.cpp
+    src/LineNumberedEdit.h
+    src/LineNumberedEdit.cpp
 )
 
 target_link_libraries(QtCalc PRIVATE Qt6::Widgets)
+
+target_include_directories(QtCalc PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)

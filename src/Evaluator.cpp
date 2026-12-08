@@ -44,7 +44,32 @@ bool Evaluator::hasVariable(const QString &name) const {
 }
 
 EvalResult Evaluator::evaluateLine(const QString &line) {
-    QString trimmed = line.trimmed();
+    QString code = line;
+    QString comment;
+
+    int hashIdx = line.indexOf('#');
+    int slashIdx = line.indexOf("//");
+
+    int commentIdx = -1;
+    if (hashIdx != -1 && slashIdx != -1) {
+        commentIdx = std::min(hashIdx, slashIdx);
+    } else if (hashIdx != -1) {
+        commentIdx = hashIdx;
+    } else if (slashIdx != -1) {
+        commentIdx = slashIdx;
+    }
+
+    if (commentIdx != -1) {
+        code = line.left(commentIdx);
+        QString rawComment = line.mid(commentIdx);
+        if (rawComment.startsWith("//")) {
+            comment = rawComment.mid(2).trimmed();
+        } else if (rawComment.startsWith('#')) {
+            comment = rawComment.mid(1).trimmed();
+        }
+    }
+
+    QString trimmed = code.trimmed();
     if (trimmed.isEmpty() || trimmed.startsWith('#') || trimmed.startsWith("//")) {
         EvalResult res;
         res.success = true;
@@ -53,7 +78,7 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
     }
 
     try {
-        Parser parser(trimmed.toStdString(), *this);
+        Parser parser(trimmed.toStdString(), *this, comment.toStdString());
         return parser.parseStatement();
     } catch (const std::exception &e) {
         EvalResult res;
@@ -65,8 +90,8 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
 
 // ---------------- Parser Implementation ----------------
 
-Evaluator::Parser::Parser(const std::string &input, Evaluator &evaluator)
-    : m_input(input), m_evaluator(evaluator) {
+Evaluator::Parser::Parser(const std::string &input, Evaluator &evaluator, const std::string &comment)
+    : m_input(input), m_comment(comment), m_evaluator(evaluator) {
     nextToken();
 }
 
@@ -210,7 +235,7 @@ EvalResult Evaluator::Parser::parseStatement() {
                 throw std::runtime_error("Unexpected tokens after expression");
             }
 
-            m_evaluator.setVariable(QString::fromStdString(varName), val);
+            m_evaluator.setVariable(QString::fromStdString(varName), val, QString::fromStdString(m_comment));
 
             EvalResult res;
             res.success = true;

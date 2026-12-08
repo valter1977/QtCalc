@@ -68,11 +68,12 @@ private:
 
     class Parser {
     public:
-        Parser(const std::string &input, Evaluator &evaluator);
+        Parser(const std::string &input, Evaluator &evaluator, const std::string &comment = "");
         EvalResult parseStatement();
 
     private:
         std::string m_input;
+        std::string m_comment;
         size_t m_pos = 0;
         Token m_currentToken;
         Evaluator &m_evaluator;

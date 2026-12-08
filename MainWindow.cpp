@@ -4,6 +4,7 @@
 #include "HelpDialog.h"
 
 #include <QToolBar>
+#include <QCheckBox>
 #include <QSplitter>
 #include <QVBoxLayout>
 #include <QLabel>
@@ -95,6 +96,13 @@ void MainWindow::setupToolbar() {
     m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear All");
     m_actClear->setToolTip("Clear all expressions and reset memory variables");
 
+    toolbar->addSeparator();
+
+    m_keepOutputCheckBox = new QCheckBox("Keep output", this);
+    m_keepOutputCheckBox->setChecked(false);
+    m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing existing text");
+    toolbar->addWidget(m_keepOutputCheckBox);
+
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showHelpDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
@@ -103,8 +111,8 @@ void MainWindow::setupToolbar() {
 }
 
 void MainWindow::setupConnections() {
-    // Re-evaluate on input text change
-    connect(m_inputEdit, &QPlainTextEdit::textChanged, this, &MainWindow::evaluateExpressions);
+    // Evaluate expressions on Return key press
+    connect(m_inputEdit, &LineNumberedEdit::returnPressed, this, &MainWindow::evaluateExpressions);
 
     // Synchronize vertical scrolling between input and output edits
     connect(m_inputEdit->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int val) {
@@ -130,19 +138,30 @@ void MainWindow::evaluateExpressions() {
     QString text = m_inputEdit->toPlainText();
     QStringList lines = text.split('\n');
 
+    bool keepOutput = m_keepOutputCheckBox && m_keepOutputCheckBox->isChecked();
     int scrollPos = m_outputEdit->verticalScrollBar()->value();
 
-    m_outputEdit->clear();
+    if (!keepOutput) {
+        m_outputEdit->clear();
+    }
+
     QTextCursor cursor(m_outputEdit->document());
+    cursor.movePosition(QTextCursor::End);
+
+    bool firstInsert = true;
+    if (keepOutput && !m_outputEdit->toPlainText().isEmpty()) {
+        firstInsert = false;
+    }
 
     int lineCount = lines.size();
     int evalCount = 0;
     int errorCount = 0;
 
     for (int i = 0; i < lineCount; ++i) {
-        if (i > 0) {
+        if (!firstInsert || i > 0) {
             cursor.insertBlock();
         }
+        firstInsert = false;
 
         QString line = lines[i];
         QString trimmed = line.trimmed();
@@ -178,7 +197,12 @@ void MainWindow::evaluateExpressions() {
         }
     }
 
-    m_outputEdit->verticalScrollBar()->setValue(scrollPos);
+    if (!keepOutput) {
+        m_outputEdit->verticalScrollBar()->setValue(scrollPos);
+    } else {
+        m_outputEdit->verticalScrollBar()->setValue(m_outputEdit->verticalScrollBar()->maximum());
+    }
+
     updateStatusBar();
 }
 
@@ -239,4 +263,5 @@ void MainWindow::loadSampleNotebook() {
         "max(volume, 1000)\n";
 
     m_inputEdit->setPlainText(sampleText);
+    evaluateExpressions();
 }

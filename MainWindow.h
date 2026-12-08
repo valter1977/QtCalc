@@ -7,6 +7,7 @@
 class LineNumberedEdit;
 class QAction;
 class QLabel;
+class QCheckBox;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -41,6 +42,7 @@ private:
     QAction *m_actSample = nullptr;
 
     QLabel *m_statusLabel = nullptr;
+    QCheckBox *m_keepOutputCheckBox = nullptr;
     bool m_syncingScroll = false;
 };
 

@@ -2,9 +2,13 @@
 #include <QPainter>
 #include <QTextBlock>
 #include <QFontDatabase>
+#include <QKeyEvent>
 
 LineNumberedEdit::LineNumberedEdit(QWidget *parent) : QPlainTextEdit(parent) {
     m_lineNumberArea = new LineNumberArea(this);
+
+    // Disable word-wrapping
+    setLineWrapMode(QPlainTextEdit::NoWrap);
 
     // Set monospace font
     QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
@@ -52,6 +56,22 @@ void LineNumberedEdit::resizeEvent(QResizeEvent *e) {
 
     QRect cr = contentsRect();
     m_lineNumberArea->setGeometry(QRect(cr.left(), cr.top(), lineNumberAreaWidth(), cr.height()));
+}
+
+void LineNumberedEdit::keyPressEvent(QKeyEvent *event) {
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+        if (event->modifiers().testFlag(Qt::ShiftModifier)) {
+            QTextCursor cursor = textCursor();
+            cursor.insertBlock();
+            setTextCursor(cursor);
+            ensureCursorVisible();
+            return;
+        } else if (!(event->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))) {
+            emit returnPressed();
+            return;
+        }
+    }
+    QPlainTextEdit::keyPressEvent(event);
 }
 
 void LineNumberedEdit::highlightCurrentLine() {

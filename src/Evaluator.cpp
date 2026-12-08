@@ -10,18 +10,33 @@ Evaluator::Evaluator() {
 
 void Evaluator::initConstants() {
     m_constants.clear();
-    m_constants["pi"]  = 3.14159265358979323846;
-    m_constants["e"]   = 2.71828182845904523536;
-    m_constants["tau"] = 6.28318530717958647692;
-    m_constants["phi"] = 1.61803398874989484820;
+    // Mathematical constants
+    m_constants["pi"]  = {3.14159265358979323846, "Archimedes' constant / Pi"};
+    m_constants["e"]   = {2.71828182845904523536, "Euler's number (base of natural logarithms)"};
+    m_constants["tau"] = {6.28318530717958647692, "Circle constant (2 * pi)"};
+    m_constants["phi"] = {1.61803398874989484820, "Golden ratio"};
+
+    // Fundamental physical constants
+    m_constants["c"]    = {299792458.0, "Speed of light in vacuum (m/s)"};
+    m_constants["h"]    = {6.62607015e-34, "Planck constant (J·s)"};
+    m_constants["hbar"] = {1.054571817e-34, "Reduced Planck constant (J·s)"};
+    m_constants["G"]    = {6.67430e-11, "Newtonian constant of gravitation (m³/(kg·s²))"};
+    m_constants["g"]    = {9.80665, "Standard acceleration due to gravity (m/s²)"};
+    m_constants["kb"]   = {1.380649e-23, "Boltzmann constant (J/K)"};
+    m_constants["Na"]   = {6.02214076e23, "Avogadro constant (1/mol)"};
+    m_constants["R"]    = {8.314462618, "Molar gas constant (J/(mol·K))"};
+    m_constants["me"]   = {9.1093837e-31, "Electron rest mass (kg)"};
+    m_constants["mp"]   = {1.67262192e-27, "Proton rest mass (kg)"};
+    m_constants["eps0"] = {8.854187817e-12, "Vacuum permittivity (F/m)"};
+    m_constants["mu0"]  = {1.25663706212e-6, "Vacuum permeability (N/A²)"};
 }
 
 void Evaluator::clearVariables() {
     m_variables.clear();
 }
 
-void Evaluator::setVariable(const QString &name, double value) {
-    m_variables[name] = value;
+void Evaluator::setVariable(const QString &name, double value, const QString &description) {
+    m_variables[name] = {value, description};
 }
 
 bool Evaluator::hasVariable(const QString &name) const {
@@ -330,10 +345,10 @@ double Evaluator::Parser::parsePrimary() {
         // Variable or Constant reference
         QString qid = QString::fromStdString(id);
         if (m_evaluator.hasVariable(qid)) {
-            return m_evaluator.variables()[qid];
+            return m_evaluator.variables()[qid].value;
         }
         if (m_evaluator.constants().contains(qid)) {
-            return m_evaluator.constants()[qid];
+            return m_evaluator.constants()[qid].value;
         }
 
         throw std::runtime_error("Undefined variable or constant '" + id + "'");

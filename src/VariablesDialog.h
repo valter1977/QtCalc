@@ -4,6 +4,7 @@
 #include <QDialog>
 #include <QMap>
 #include <QString>
+#include "Evaluator.h"
 
 class QTableWidget;
 class QPushButton;
@@ -12,8 +13,8 @@ class VariablesDialog : public QDialog {
     Q_OBJECT
 
 public:
-    explicit VariablesDialog(const QMap<QString, double> &variables,
-                            const QMap<QString, double> &constants,
+    explicit VariablesDialog(const QMap<QString, VariableInfo> &variables,
+                            const QMap<QString, VariableInfo> &constants,
                             QWidget *parent = nullptr);
 
 signals:
@@ -23,8 +24,8 @@ private:
     void setupUi();
     void populateTables();
 
-    QMap<QString, double> m_variables;
-    QMap<QString, double> m_constants;
+    QMap<QString, VariableInfo> m_variables;
+    QMap<QString, VariableInfo> m_constants;
 
     QTableWidget *m_varsTable = nullptr;
     QTableWidget *m_constsTable = nullptr;

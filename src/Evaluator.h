@@ -14,6 +14,11 @@ struct EvalResult {
     bool isAssignment = false;
 };
 
+struct VariableInfo {
+    double value = 0.0;
+    QString description;
+};
+
 class Evaluator {
 public:
     Evaluator();
@@ -25,15 +30,15 @@ public:
     void clearVariables();
 
     // Variable management
-    const QMap<QString, double> &variables() const { return m_variables; }
-    const QMap<QString, double> &constants() const { return m_constants; }
+    const QMap<QString, VariableInfo> &variables() const { return m_variables; }
+    const QMap<QString, VariableInfo> &constants() const { return m_constants; }
 
-    void setVariable(const QString &name, double value);
+    void setVariable(const QString &name, double value, const QString &description = QString());
     bool hasVariable(const QString &name) const;
 
 private:
-    QMap<QString, double> m_constants;
-    QMap<QString, double> m_variables;
+    QMap<QString, VariableInfo> m_constants;
+    QMap<QString, VariableInfo> m_variables;
 
     void initConstants();
 

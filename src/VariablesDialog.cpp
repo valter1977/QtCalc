@@ -7,12 +7,12 @@
 #include <QTabWidget>
 #include <QLabel>
 
-VariablesDialog::VariablesDialog(const QMap<QString, double> &variables,
-                                 const QMap<QString, double> &constants,
+VariablesDialog::VariablesDialog(const QMap<QString, VariableInfo> &variables,
+                                 const QMap<QString, VariableInfo> &constants,
                                  QWidget *parent)
     : QDialog(parent), m_variables(variables), m_constants(constants) {
     setWindowTitle("Variables & Constants in Memory");
-    resize(480, 360);
+    resize(640, 400);
     setupUi();
     populateTables();
 }
@@ -26,9 +26,11 @@ void VariablesDialog::setupUi() {
     QWidget *varsTab = new QWidget(this);
     QVBoxLayout *varsLayout = new QVBoxLayout(varsTab);
 
-    m_varsTable = new QTableWidget(0, 2, this);
-    m_varsTable->setHorizontalHeaderLabels({"Variable Name", "Current Value"});
-    m_varsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_varsTable = new QTableWidget(0, 3, this);
+    m_varsTable->setHorizontalHeaderLabels({"Variable Name", "Value", "Description"});
+    m_varsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_varsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_varsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     m_varsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_varsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_varsTable->setAlternatingRowColors(true);
@@ -40,9 +42,11 @@ void VariablesDialog::setupUi() {
     QWidget *constsTab = new QWidget(this);
     QVBoxLayout *constsLayout = new QVBoxLayout(constsTab);
 
-    m_constsTable = new QTableWidget(0, 2, this);
-    m_constsTable->setHorizontalHeaderLabels({"Constant Name", "Value"});
-    m_constsTable->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_constsTable = new QTableWidget(0, 3, this);
+    m_constsTable->setHorizontalHeaderLabels({"Constant Name", "Value", "Description"});
+    m_constsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    m_constsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     m_constsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_constsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_constsTable->setAlternatingRowColors(true);
@@ -86,12 +90,15 @@ void VariablesDialog::populateTables() {
     for (auto it = m_variables.constBegin(); it != m_variables.constEnd(); ++it) {
         m_varsTable->insertRow(row);
         QTableWidgetItem *nameItem = new QTableWidgetItem(it.key());
-        QTableWidgetItem *valItem = new QTableWidgetItem(QString::number(it.value(), 'g', 12));
+        QTableWidgetItem *valItem = new QTableWidgetItem(QString::number(it.value().value, 'g', 12));
+        QTableWidgetItem *descItem = new QTableWidgetItem(it.value().description);
         nameItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         valItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        descItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         
         m_varsTable->setItem(row, 0, nameItem);
         m_varsTable->setItem(row, 1, valItem);
+        m_varsTable->setItem(row, 2, descItem);
         row++;
     }
 
@@ -101,12 +108,15 @@ void VariablesDialog::populateTables() {
     for (auto it = m_constants.constBegin(); it != m_constants.constEnd(); ++it) {
         m_constsTable->insertRow(row);
         QTableWidgetItem *nameItem = new QTableWidgetItem(it.key());
-        QTableWidgetItem *valItem = new QTableWidgetItem(QString::number(it.value(), 'g', 12));
+        QTableWidgetItem *valItem = new QTableWidgetItem(QString::number(it.value().value, 'g', 12));
+        QTableWidgetItem *descItem = new QTableWidgetItem(it.value().description);
         nameItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         valItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        descItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
         m_constsTable->setItem(row, 0, nameItem);
         m_constsTable->setItem(row, 1, valItem);
+        m_constsTable->setItem(row, 2, descItem);
         row++;
     }
 }

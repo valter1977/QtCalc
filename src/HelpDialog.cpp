@@ -43,13 +43,26 @@ HelpDialog::HelpDialog(QWidget *parent) : QDialog(parent) {
     <tr><td>Min / Max / Angle</td><td><code>min(a, b)</code>, <code>max(a, b)</code>, <code>rad(deg)</code>, <code>deg(rad)</code></td><td><code>rad(180)</code> &rarr; pi</td></tr>
 </table>
 
-<h3>Constants</h3>
-<ul>
-    <li><code>pi</code> &approx; 3.14159265358979</li>
-    <li><code>e</code> &approx; 2.71828182845904</li>
-    <li><code>tau</code> &approx; 6.28318530717958</li>
-    <li><code>phi</code> &approx; 1.61803398874989</li>
-</ul>
+	<h3>Constants</h3>
+	<table border="1" cellpadding="5" cellspacing="0" width="100%">
+	    <tr><th>Symbol</th><th>Value</th><th>Description</th></tr>
+	    <tr><td><code>pi</code></td><td>3.14159265359</td><td>Archimedes' constant / Pi</td></tr>
+	    <tr><td><code>e</code></td><td>2.71828182846</td><td>Euler's number (base of natural logarithms)</td></tr>
+	    <tr><td><code>tau</code></td><td>6.28318530718</td><td>Circle constant (2 * pi)</td></tr>
+	    <tr><td><code>phi</code></td><td>1.61803398875</td><td>Golden ratio</td></tr>
+	    <tr><td><code>c</code></td><td>299,792,458</td><td>Speed of light in vacuum (m/s)</td></tr>
+	    <tr><td><code>h</code></td><td>6.62607015e-34</td><td>Planck constant (J·s)</td></tr>
+	    <tr><td><code>hbar</code></td><td>1.054571817e-34</td><td>Reduced Planck constant (J·s)</td></tr>
+	    <tr><td><code>G</code></td><td>6.67430e-11</td><td>Newtonian constant of gravitation</td></tr>
+	    <tr><td><code>g</code></td><td>9.80665</td><td>Standard acceleration due to gravity (m/s²)</td></tr>
+	    <tr><td><code>kb</code></td><td>1.380649e-23</td><td>Boltzmann constant (J/K)</td></tr>
+	    <tr><td><code>Na</code></td><td>6.02214076e23</td><td>Avogadro constant (1/mol)</td></tr>
+	    <tr><td><code>R</code></td><td>8.314462618</td><td>Molar gas constant (J/(mol·K))</td></tr>
+	    <tr><td><code>me</code></td><td>9.1093837e-31</td><td>Electron rest mass (kg)</td></tr>
+	    <tr><td><code>mp</code></td><td>1.67262192e-27</td><td>Proton rest mass (kg)</td></tr>
+	    <tr><td><code>eps0</code></td><td>8.854187817e-12</td><td>Vacuum permittivity (F/m)</td></tr>
+	    <tr><td><code>mu0</code></td><td>1.25663706212e-6</td><td>Vacuum permeability (N/A²)</td></tr>
+	</table>
 )");
 
     layout->addWidget(browser);

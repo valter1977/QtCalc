@@ -78,7 +78,7 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
     }
 
     try {
-        Parser parser(trimmed.toStdString(), *this, comment.toStdString());
+        Parser parser(trimmed, *this, comment);
         return parser.parseStatement();
     } catch (const std::exception &e) {
         EvalResult res;
@@ -90,13 +90,13 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
 
 // ---------------- Parser Implementation ----------------
 
-Evaluator::Parser::Parser(const std::string &input, Evaluator &evaluator, const std::string &comment)
+Evaluator::Parser::Parser(const QString &input, Evaluator &evaluator, const QString &comment)
     : m_input(input), m_comment(comment), m_evaluator(evaluator) {
     nextToken();
 }
 
 void Evaluator::Parser::skipWhitespace() {
-    while (m_pos < m_input.size() && std::isspace(static_cast<unsigned char>(m_input[m_pos]))) {
+    while (m_pos < m_input.size() && m_input[m_pos].isSpace()) {
         m_pos++;
     }
 }
@@ -105,11 +105,11 @@ Evaluator::Token Evaluator::Parser::scanToken() {
     skipWhitespace();
 
     if (m_pos >= m_input.size()) {
-        return {TokenType::Eof, "", 0.0, m_pos};
+        return {TokenType::Eof, "", 0.0, static_cast<size_t>(m_pos)};
     }
 
     size_t startPos = m_pos;
-    char c = m_input[m_pos];
+    QChar c = m_input[m_pos];
 
     // Power exponentiation: '**'
     if (c == '*') {
@@ -137,31 +137,31 @@ Evaluator::Token Evaluator::Parser::scanToken() {
     if (c == ',') { m_pos++; return {TokenType::Comma, ",", 0.0, startPos}; }
 
     // Number literal
-    if (std::isdigit(static_cast<unsigned char>(c)) || c == '.') {
+    if (c.isDigit() || c == '.') {
         size_t dotCount = 0;
-        std::string numStr;
+        QString numStr;
 
         while (m_pos < m_input.size()) {
-            char ch = m_input[m_pos];
+            QChar ch = m_input[m_pos];
             if (ch == '.') {
                 dotCount++;
                 if (dotCount > 1) break;
                 numStr += ch;
                 m_pos++;
-            } else if (std::isdigit(static_cast<unsigned char>(ch))) {
+            } else if (ch.isDigit()) {
                 numStr += ch;
                 m_pos++;
-            } else if ((ch == 'e' || ch == 'E') && !numStr.empty() && numStr != ".") {
-                std::string expPart;
+            } else if ((ch == 'e' || ch == 'E') && !numStr.isEmpty() && numStr != ".") {
+                QString expPart;
                 expPart += ch;
-                size_t peek = m_pos + 1;
+                int peek = m_pos + 1;
                 if (peek < m_input.size() && (m_input[peek] == '+' || m_input[peek] == '-')) {
                     expPart += m_input[peek];
                     peek++;
                 }
-                if (peek < m_input.size() && std::isdigit(static_cast<unsigned char>(m_input[peek]))) {
+                if (peek < m_input.size() && m_input[peek].isDigit()) {
                     m_pos = peek;
-                    while (m_pos < m_input.size() && std::isdigit(static_cast<unsigned char>(m_input[m_pos]))) {
+                    while (m_pos < m_input.size() && m_input[m_pos].isDigit()) {
                         expPart += m_input[m_pos];
                         m_pos++;
                     }
@@ -180,29 +180,29 @@ Evaluator::Token Evaluator::Parser::scanToken() {
 
         try {
             bool ok = false;
-            double val = QString::fromStdString(numStr).toDouble(&ok);
+            double val = numStr.toDouble(&ok);
             if (!ok) {
-                return {TokenType::Invalid, numStr, 0.0, startPos};
+                return {TokenType::Invalid, numStr.toStdString(), 0.0, startPos};
             }
-            return {TokenType::Number, numStr, val, startPos};
+            return {TokenType::Number, numStr.toStdString(), val, startPos};
         } catch (...) {
-            return {TokenType::Invalid, numStr, 0.0, startPos};
+            return {TokenType::Invalid, numStr.toStdString(), 0.0, startPos};
         }
     }
 
     // Identifier
-    if (std::isalpha(static_cast<unsigned char>(c)) || c == '_') {
-        std::string idStr;
+    if (c.isLetter() || c == '_') {
+        QString idStr;
         while (m_pos < m_input.size() &&
-               (std::isalnum(static_cast<unsigned char>(m_input[m_pos])) || m_input[m_pos] == '_')) {
+               (m_input[m_pos].isLetterOrNumber() || m_input[m_pos] == '_')) {
             idStr += m_input[m_pos];
             m_pos++;
         }
-        return {TokenType::Identifier, idStr, 0.0, startPos};
+        return {TokenType::Identifier, idStr.toStdString(), 0.0, startPos};
     }
 
     m_pos++;
-    return {TokenType::Invalid, std::string(1, c), 0.0, startPos};
+    return {TokenType::Invalid, QString(c).toUtf8().toStdString(), 0.0, startPos};
 }
 
 void Evaluator::Parser::nextToken() {
@@ -239,7 +239,7 @@ EvalResult Evaluator::Parser::parseStatement() {
                 throw std::runtime_error("Unexpected tokens after expression");
             }
 
-            m_evaluator.setVariable(QString::fromStdString(varName), val, QString::fromStdString(m_comment));
+            m_evaluator.setVariable(QString::fromStdString(varName), val, m_comment);
 
             EvalResult res;
             res.success = true;

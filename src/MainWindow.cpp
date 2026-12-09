@@ -157,8 +157,6 @@ void MainWindow::setupConnections() {
 }
 
 void MainWindow::evaluateExpressions() {
-    m_evaluator.clearVariables();
-
     QString text = m_inputEdit->toPlainText();
     QStringList lines = text.split('\n');
 

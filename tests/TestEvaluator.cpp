@@ -142,6 +142,35 @@ private slots:
         EvalResult r6 = eval.evaluateLine("(2 + 3");
         QVERIFY(!r6.success);
     }
+
+    void testUnicodeIdentifiers() {
+        Evaluator eval;
+
+        // Greek letters
+        EvalResult res1 = eval.evaluateLine("α = 10");
+        QVERIFY(res1.success);
+        QVERIFY(res1.isAssignment);
+        QCOMPARE(res1.varName, "α");
+        QCOMPARE(res1.value, 10.0);
+
+        EvalResult res2 = eval.evaluateLine("α * 2");
+        QVERIFY(res2.success);
+        QCOMPARE(res2.value, 20.0);
+
+        // Cyrillic letters
+        EvalResult res3 = eval.evaluateLine("переменная = 42");
+        QVERIFY(res3.success);
+        QCOMPARE(res3.value, 42.0);
+
+        EvalResult res4 = eval.evaluateLine("переменная + 8");
+        QVERIFY(res4.success);
+        QCOMPARE(res4.value, 50.0);
+
+        // Mixed / identifier with digits
+        EvalResult res5 = eval.evaluateLine("β2 = 5");
+        QVERIFY(res5.success);
+        QCOMPARE(eval.evaluateLine("β2 ^ 2").value, 25.0);
+    }
 };
 
 QTEST_MAIN(TestEvaluator)

@@ -179,7 +179,11 @@ Evaluator::Token Evaluator::Parser::scanToken() {
         }
 
         try {
-            double val = std::stod(numStr);
+            bool ok = false;
+            double val = QString::fromStdString(numStr).toDouble(&ok);
+            if (!ok) {
+                return {TokenType::Invalid, numStr, 0.0, startPos};
+            }
             return {TokenType::Number, numStr, val, startPos};
         } catch (...) {
             return {TokenType::Invalid, numStr, 0.0, startPos};

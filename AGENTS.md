@@ -2,20 +2,22 @@
 
 ## Overview
 - This is a cross-platform desktop calculator app built with **C++17/20** and **Qt 6 (Qt Widgets)** using **CMake** and **Ninja**.
-- User enters one or several expressions in the input area whereas numerical results are returned in the output area.
+- User enters expressions (or a whole script) in the input area whereas numerical results are returned in the output area.
 - Currently developed and built on **Linux** (ensure all new code remains portable across Windows, macOS, and Linux).
 
 ## Build & Verification Commands
-Always build and run tests after modifying C++ or CMake files:
+Always build after modifying C++ or CMake files:
 - **Configure (if `build/` is missing):** `cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
 - **Build:** `cmake --build build`
-- **Test:** `ctest --test-dir build --output-on-failure`
+Run tests if any are available:
+- **Test (if tests are configured):** `ctest --test-dir build --output-on-failure`
 
 *(Note: Ninja automatically parallelizes builds across all CPU cores. Do not re-run `cmake -B build` without `-G Ninja`.)*
 
 ## Architecture & Directory Layout
 - `src/` — Application source and headers (`.cpp`, `.h`)
 - `ui/` — Qt Designer `.ui` files and `.qrc` resource files
+- `resources/` — Application assets, including icons, images, HTML pages, help documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
 - `tests/` — Unit tests (Qt Test / GoogleTest)
 - `CMakeLists.txt` — Root build configuration (uses `find_package(Qt6 REQUIRED COMPONENTS Widgets ...)`)
 

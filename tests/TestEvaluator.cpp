@@ -1,0 +1,148 @@
+#include <QtTest/QtTest>
+#include "Evaluator.h"
+
+class TestEvaluator : public QObject {
+    Q_OBJECT
+
+private slots:
+    void testBasicArithmetic() {
+        Evaluator eval;
+        
+        // Addition & Subtraction
+        QCOMPARE(eval.evaluateLine("2 + 3").value, 5.0);
+        QCOMPARE(eval.evaluateLine("10 - 4").value, 6.0);
+        QCOMPARE(eval.evaluateLine("2 + 3 * 4").value, 14.0); // precedence
+        QCOMPARE(eval.evaluateLine("(2 + 3) * 4").value, 20.0); // parentheses
+
+        // Multiplication & Division
+        QCOMPARE(eval.evaluateLine("6 * 7").value, 42.0);
+        QCOMPARE(eval.evaluateLine("20 / 4").value, 5.0);
+
+        // Modulo
+        QCOMPARE(eval.evaluateLine("10 % 3").value, 1.0);
+
+        // Power (^ or **)
+        QCOMPARE(eval.evaluateLine("2 ^ 3").value, 8.0);
+        QCOMPARE(eval.evaluateLine("2 ** 3").value, 8.0);
+    }
+
+    void testConstants() {
+        Evaluator eval;
+        QCOMPARE(eval.evaluateLine("pi").value, 3.14159265358979323846);
+        QCOMPARE(eval.evaluateLine("e").value, 2.71828182845904523536);
+        QCOMPARE(eval.evaluateLine("g").value, 9.80665);
+    }
+
+    void testVariablesAndAssignment() {
+        Evaluator eval;
+
+        // Assignment
+        EvalResult res1 = eval.evaluateLine("x = 10");
+        QVERIFY(res1.success);
+        QVERIFY(res1.isAssignment);
+        QCOMPARE(res1.varName, "x");
+        QCOMPARE(res1.value, 10.0);
+
+        // Using variable
+        EvalResult res2 = eval.evaluateLine("x * 2");
+        QVERIFY(res2.success);
+        QCOMPARE(res2.value, 20.0);
+
+        // Assignment depending on variable
+        EvalResult res3 = eval.evaluateLine("y = x + 5");
+        QVERIFY(res3.success);
+        QCOMPARE(res3.value, 15.0);
+        QCOMPARE(eval.variables()["y"].value, 15.0);
+
+        // clearVariables
+        eval.clearVariables();
+        QVERIFY(!eval.hasVariable("x"));
+        QVERIFY(!eval.hasVariable("y"));
+    }
+
+    void testMathematicalFunctions() {
+        Evaluator eval;
+
+        // sqrt, cbrt, abs
+        QCOMPARE(eval.evaluateLine("sqrt(16)").value, 4.0);
+        QCOMPARE(eval.evaluateLine("cbrt(27)").value, 3.0);
+        QCOMPARE(eval.evaluateLine("abs(-5)").value, 5.0);
+        QCOMPARE(eval.evaluateLine("fabs(-5)").value, 5.0);
+
+        // Trig
+        QCOMPARE(eval.evaluateLine("sin(0)").value, 0.0);
+        QCOMPARE(eval.evaluateLine("cos(0)").value, 1.0);
+        QCOMPARE(eval.evaluateLine("tan(0)").value, 0.0);
+        QCOMPARE(eval.evaluateLine("rad(180)").value, 3.14159265358979323846);
+        QCOMPARE(eval.evaluateLine("deg(pi)").value, 180.0);
+
+        // Logarithms & Exp
+        QCOMPARE(eval.evaluateLine("exp(0)").value, 1.0);
+        QCOMPARE(eval.evaluateLine("log(e)").value, 1.0);
+        QCOMPARE(eval.evaluateLine("ln(e)").value, 1.0);
+        QCOMPARE(eval.evaluateLine("log10(100)").value, 2.0);
+        QCOMPARE(eval.evaluateLine("log2(8)").value, 3.0);
+
+        // Rounding
+        QCOMPARE(eval.evaluateLine("floor(3.7)").value, 3.0);
+        QCOMPARE(eval.evaluateLine("ceil(3.2)").value, 4.0);
+        QCOMPARE(eval.evaluateLine("round(3.5)").value, 4.0);
+        QCOMPARE(eval.evaluateLine("trunc(3.9)").value, 3.0);
+
+        // Multi-argument functions
+        QCOMPARE(eval.evaluateLine("min(3, 7)").value, 3.0);
+        QCOMPARE(eval.evaluateLine("max(3, 7)").value, 7.0);
+        QCOMPARE(eval.evaluateLine("pow(2, 4)").value, 16.0);
+        QCOMPARE(eval.evaluateLine("hypot(3, 4)").value, 5.0);
+        QCOMPARE(eval.evaluateLine("atan2(0, -1)").value, 3.14159265358979323846);
+    }
+
+    void testCommentsAndBlankLines() {
+        Evaluator eval;
+        
+        EvalResult r1 = eval.evaluateLine("");
+        QVERIFY(r1.success);
+
+        EvalResult r2 = eval.evaluateLine("# This is a comment");
+        QVERIFY(r2.success);
+
+        EvalResult r3 = eval.evaluateLine("// Another comment");
+        QVERIFY(r3.success);
+
+        EvalResult r4 = eval.evaluateLine("2 + 3 # inline comment");
+        QVERIFY(r4.success);
+        QCOMPARE(r4.value, 5.0);
+
+        EvalResult r5 = eval.evaluateLine("4 * 5 // inline comment");
+        QVERIFY(r5.success);
+        QCOMPARE(r5.value, 20.0);
+    }
+
+    void testErrors() {
+        Evaluator eval;
+
+        // Division by zero (in C++, double division by zero results in inf/nan, but let's see what evaluator returns or throws if any)
+        // Let's check domain errors:
+        EvalResult r1 = eval.evaluateLine("sqrt(-1)");
+        QVERIFY(!r1.success);
+        QVERIFY(!r1.errorMessage.isEmpty());
+
+        EvalResult r2 = eval.evaluateLine("log(0)");
+        QVERIFY(!r2.success);
+
+        EvalResult r3 = eval.evaluateLine("asin(2)");
+        QVERIFY(!r3.success);
+
+        EvalResult r4 = eval.evaluateLine("unknownFunc(5)");
+        QVERIFY(!r4.success);
+
+        EvalResult r5 = eval.evaluateLine("2 + * 3");
+        QVERIFY(!r5.success);
+
+        EvalResult r6 = eval.evaluateLine("(2 + 3");
+        QVERIFY(!r6.success);
+    }
+};
+
+QTEST_MAIN(TestEvaluator)
+#include "TestEvaluator.moc"

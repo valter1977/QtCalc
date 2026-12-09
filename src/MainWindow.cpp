@@ -37,7 +37,7 @@ void MainWindow::setupUi() {
     QVBoxLayout *inputLayout = new QVBoxLayout(inputPanel);
     inputLayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *inputHeader = new QLabel("<b>Math Expressions (Input)</b>", this);
+    QLabel *inputHeader = new QLabel("<b>Script (Input)</b>", this);
     inputHeader->setMargin(4);
     m_inputEdit = new LineNumberedEdit(this);
     m_inputEdit->setPlaceholderText("Enter expressions, one per line\n\nExample:\nradius = 4.7   # radius of circle\npi * radius ** 2");
@@ -79,7 +79,7 @@ void MainWindow::setupToolbar() {
     m_actVariables = toolbar->addAction(style()->standardIcon(QStyle::SP_FileDialogContentsView), "List Variables");
     m_actVariables->setToolTip("View all variables and constants currently stored in memory");
 
-    m_actFunctions = toolbar->addAction(style()->standardIcon(QStyle::SP_MessageBoxInformation), "Functions & Help");
+    m_actFunctions = toolbar->addAction(style()->standardIcon(QStyle::SP_MessageBoxInformation), "Help");
     m_actFunctions->setToolTip("Show documentation for mathematical functions, operators, and constants");
 
     toolbar->addSeparator();

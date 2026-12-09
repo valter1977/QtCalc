@@ -28,9 +28,9 @@ void VariablesDialog::setupUi() {
 
     m_varsTable = new QTableWidget(0, 3, this);
     m_varsTable->setHorizontalHeaderLabels({"Variable Name", "Value", "Description"});
-    m_varsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    m_varsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_varsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    m_varsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
+    m_varsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
+    m_varsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
     m_varsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_varsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_varsTable->setAlternatingRowColors(true);
@@ -44,9 +44,9 @@ void VariablesDialog::setupUi() {
 
     m_constsTable = new QTableWidget(0, 3, this);
     m_constsTable->setHorizontalHeaderLabels({"Constant Name", "Value", "Description"});
-    m_constsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    m_constsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
+    m_constsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
+    m_constsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
+    m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
     m_constsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_constsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_constsTable->setAlternatingRowColors(true);
@@ -119,4 +119,7 @@ void VariablesDialog::populateTables() {
         m_constsTable->setItem(row, 2, descItem);
         row++;
     }
+
+    m_varsTable->resizeColumnsToContents();
+    m_constsTable->resizeColumnsToContents();
 }

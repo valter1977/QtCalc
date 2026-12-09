@@ -84,20 +84,20 @@ void MainWindow::setupToolbar() {
 
     toolbar->addSeparator();
 
-    m_actCopyResults = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Copy Results");
-    m_actCopyResults->setToolTip("Copy all evaluation results to clipboard");
+    m_actCopyResults = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Copy");
+    m_actCopyResults->setToolTip("Copy results to clipboard");
 
-    m_actSample = toolbar->addAction(style()->standardIcon(QStyle::SP_FileIcon), "Load Example");
-    m_actSample->setToolTip("Load example calculations with variables and functions");
+    m_actSample = toolbar->addAction(style()->standardIcon(QStyle::SP_FileIcon), "Example");
+    m_actSample->setToolTip("Load example script");
 
-    m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear All");
-    m_actClear->setToolTip("Clear all expressions and reset memory variables");
+    m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear");
+    m_actClear->setToolTip("Clear input and output");
 
     toolbar->addSeparator();
 
     m_keepOutputCheckBox = new QCheckBox("Keep output", this);
     m_keepOutputCheckBox->setChecked(false);
-    m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing existing text");
+    m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing the old ones");
     toolbar->addWidget(m_keepOutputCheckBox);
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
@@ -228,7 +228,6 @@ void MainWindow::showHelpDialog() {
 void MainWindow::clearAll() {
     m_inputEdit->clear();
     m_outputEdit->clear();
-    m_evaluator.clearVariables();
     updateStatusBar();
 }
 

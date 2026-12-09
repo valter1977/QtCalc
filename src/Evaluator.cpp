@@ -11,15 +11,18 @@ Evaluator::Evaluator() {
 void Evaluator::initConstants() {
     m_constants.clear();
     // Mathematical constants
-    m_constants["pi"]  = {3.14159265358979323846, "Archimedes' constant / Pi"};
+    m_constants["pi"]  = {3.14159265358979323846, "Archimedes' constant (the ratio of a circle's circumference to its diameter)"};
+    m_constants["π"]  = {3.14159265358979323846, "Archimedes' constant (the ratio of a circle's circumference to its diameter)"};
     m_constants["e"]   = {2.71828182845904523536, "Euler's number (base of natural logarithms)"};
-    m_constants["tau"] = {6.28318530717958647692, "Circle constant (2 * pi)"};
+    m_constants["tau"] = {6.28318530717958647692, "Circle constant (2π)"};
     m_constants["phi"] = {1.61803398874989484820, "Golden ratio"};
+    m_constants["deg"] = {3.14159265358979323846 / 180.0, "Value of a degree in radians"};
 
     // Fundamental physical constants
     m_constants["c"]    = {299792458.0, "Speed of light in vacuum (m/s)"};
-    m_constants["h"]    = {6.62607015e-34, "Planck constant (J·s)"};
-    m_constants["hbar"] = {1.054571817e-34, "Reduced Planck constant (J·s)"};
+    m_constants["h"]    = {6.62607015e-34, "Planck's constant (J·s)"};
+    m_constants["ħ"]    = {1.054571817e-34, "Reduced Planck's constant (J·s)"};
+    m_constants["hbar"] = {1.054571817e-34, "Reduced Planck's constant (J·s)"};
     m_constants["G"]    = {6.67430e-11, "Newtonian constant of gravitation (m³/(kg·s²))"};
     m_constants["g"]    = {9.80665, "Standard acceleration due to gravity (m/s²)"};
     m_constants["kb"]   = {1.380649e-23, "Boltzmann constant (J/K)"};

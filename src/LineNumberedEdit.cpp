@@ -3,6 +3,51 @@
 #include <QTextBlock>
 #include <QFontDatabase>
 #include <QKeyEvent>
+#include <QFile>
+#include <QTextStream>
+#include <QHash>
+#include <QStringConverter>
+
+static QHash<QChar, QChar> loadCharacterSequences() {
+    QHash<QChar, QChar> map;
+    QString content;
+
+    QFile file(QStringLiteral(":/CharacterSequences.txt"));
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QTextStream in(&file);
+        in.setEncoding(QStringConverter::Utf8);
+        content = in.readAll();
+    } else {
+        QFile localFile(QStringLiteral("resources/CharacterSequences.txt"));
+        if (localFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+            QTextStream in(&localFile);
+            in.setEncoding(QStringConverter::Utf8);
+            content = in.readAll();
+        }
+    }
+
+    QStringList lines = content.split('\n', Qt::SkipEmptyParts);
+    for (const QString &line : lines) {
+        QString trimmed = line.trimmed();
+        if (trimmed.isEmpty() || trimmed.startsWith('#')) {
+            continue;
+        }
+        int commentIdx = trimmed.indexOf('#');
+        if (commentIdx != -1) {
+            trimmed = trimmed.left(commentIdx).trimmed();
+        }
+        if (trimmed.isEmpty()) continue;
+
+        int len = trimmed.length();
+        for (int i = 0; i < len; ++i) {
+            QChar current = trimmed.at(i);
+            QChar next = trimmed.at((i + 1) % len);
+            map.insert(current, next);
+        }
+    }
+
+    return map;
+}
 
 LineNumberedEdit::LineNumberedEdit(QWidget *parent) : QPlainTextEdit(parent) {
     m_lineNumberArea = new LineNumberArea(this);
@@ -69,6 +114,31 @@ void LineNumberedEdit::keyPressEvent(QKeyEvent *event) {
             emit returnPressed();
             return;
         }
+    } else if (event->key() == Qt::Key_G && (event->modifiers() & Qt::ControlModifier)) {
+        if (!isReadOnly()) {
+            static QHash<QChar, QChar> s_charMap = loadCharacterSequences();
+            QTextCursor cursor = textCursor();
+            int pos = cursor.position();
+            if (pos > 0) {
+                QTextCursor tempCursor(cursor);
+                tempCursor.setPosition(pos);
+                tempCursor.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+                QString prevCharStr = tempCursor.selectedText();
+                if (!prevCharStr.isEmpty()) {
+                    QChar ch = prevCharStr.at(0);
+                    if (s_charMap.contains(ch)) {
+                        QChar nextCh = s_charMap.value(ch);
+                        tempCursor.insertText(QString(nextCh));
+                        setTextCursor(tempCursor);
+                        ensureCursorVisible();
+                        event->accept();
+                        return;
+                    }
+                }
+            }
+        }
+        QPlainTextEdit::keyPressEvent(event);
+        return;
     }
     QPlainTextEdit::keyPressEvent(event);
 }

@@ -125,7 +125,7 @@ void MainWindow::setupToolbar() {
     toolbar->addSeparator();
 
     m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear");
-    m_actClear->setToolTip("Clear input and output");
+    m_actClear->setToolTip("Clear input, output and variables");
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showHelpDialog);
@@ -253,6 +253,7 @@ void MainWindow::showHelpDialog() {
 void MainWindow::clearAll() {
     m_inputEdit->clear();
     m_outputEdit->clear();
+    m_evaluator.clearVariables();
     updateStatusBar();
 }
 

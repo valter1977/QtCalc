@@ -68,4 +68,29 @@ if(BUILD_TESTING)
     set_tests_properties(EvaluatorTest PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+
+    qt_add_executable(TestLineNumberedEdit
+        tests/TestLineNumberedEdit.cpp
+        src/LineNumberedEdit.h
+        src/LineNumberedEdit.cpp
+        resources/resources.qrc
+    )
+
+    target_link_libraries(TestLineNumberedEdit PRIVATE
+        Qt6::Widgets
+        Qt6::Test
+    )
+
+    target_include_directories(TestLineNumberedEdit PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
+
+    add_test(
+        NAME LineNumberedEditTest
+        COMMAND TestLineNumberedEdit
+    )
+
+    set_tests_properties(LineNumberedEditTest PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
 endif()

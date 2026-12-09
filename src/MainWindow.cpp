@@ -23,8 +23,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     setupUi();
     setupToolbar();
     setupConnections();
-
-    loadSampleNotebook();
 }
 
 void MainWindow::setupUi() {
@@ -42,7 +40,7 @@ void MainWindow::setupUi() {
     QLabel *inputHeader = new QLabel("<b>Math Expressions (Input)</b>", this);
     inputHeader->setMargin(4);
     m_inputEdit = new LineNumberedEdit(this);
-    m_inputEdit->setPlaceholderText("Enter expressions or variable assignments here (one per line)...\nExample:\nx = 10\ny = x^2 + sqrt(16)");
+    m_inputEdit->setPlaceholderText("Enter expressions, one per line\n\nExample:\nradius = 4.7   # radius of circle\npi * radius ** 2");
 
     inputLayout->addWidget(inputHeader);
     inputLayout->addWidget(m_inputEdit);
@@ -56,7 +54,6 @@ void MainWindow::setupUi() {
     outputHeader->setMargin(4);
     m_outputEdit = new LineNumberedEdit(this);
     m_outputEdit->setReadOnly(true);
-    m_outputEdit->setPlaceholderText("Results will appear here line-by-line...");
 
     outputLayout->addWidget(outputHeader);
     outputLayout->addWidget(m_outputEdit);

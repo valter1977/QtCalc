@@ -20,7 +20,6 @@ LineNumberedEdit::LineNumberedEdit(QWidget *parent) : QPlainTextEdit(parent) {
     connect(this, &LineNumberedEdit::cursorPositionChanged, this, &LineNumberedEdit::highlightCurrentLine);
 
     updateLineNumberAreaWidth(0);
-    highlightCurrentLine();
 }
 
 int LineNumberedEdit::lineNumberAreaWidth() {
@@ -77,7 +76,7 @@ void LineNumberedEdit::keyPressEvent(QKeyEvent *event) {
 void LineNumberedEdit::highlightCurrentLine() {
     QList<QTextEdit::ExtraSelection> extraSelections;
 
-    if (!isReadOnly()) {
+    if (!isReadOnly() && !document()->isEmpty()) {
         QTextEdit::ExtraSelection selection;
         QColor baseColor = palette().color(QPalette::Base);
         QColor highlightColor = palette().color(QPalette::Highlight);

@@ -4,6 +4,7 @@
 #include "HelpDialog.h"
 
 #include <QToolBar>
+#include <QToolButton>
 #include <QCheckBox>
 #include <QSplitter>
 #include <QVBoxLayout>
@@ -37,12 +38,29 @@ void MainWindow::setupUi() {
     QVBoxLayout *inputLayout = new QVBoxLayout(inputPanel);
     inputLayout->setContentsMargins(0, 0, 0, 0);
 
+    QWidget *inputHeaderWidget = new QWidget(this);
+    QHBoxLayout *inputHeaderLayout = new QHBoxLayout(inputHeaderWidget);
+    inputHeaderLayout->setContentsMargins(0, 0, 0, 0);
+
     QLabel *inputHeader = new QLabel("<b>Script (Input)</b>", this);
     inputHeader->setMargin(4);
+
+    m_actSample = new QAction(style()->standardIcon(QStyle::SP_FileIcon), "Example", this);
+    m_actSample->setToolTip("Load example script");
+
+    QToolButton *sampleBtn = new QToolButton(this);
+    sampleBtn->setDefaultAction(m_actSample);
+    sampleBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    sampleBtn->setAutoRaise(true);
+
+    inputHeaderLayout->addWidget(inputHeader);
+    inputHeaderLayout->addStretch();
+    inputHeaderLayout->addWidget(sampleBtn);
+
     m_inputEdit = new LineNumberedEdit(this);
     m_inputEdit->setPlaceholderText("Enter expressions, one per line\n\nExample:\nradius = 4.7   # radius of circle\npi * radius ** 2");
 
-    inputLayout->addWidget(inputHeader);
+    inputLayout->addWidget(inputHeaderWidget);
     inputLayout->addWidget(m_inputEdit);
 
     // Right Panel: Results Output
@@ -50,12 +68,34 @@ void MainWindow::setupUi() {
     QVBoxLayout *outputLayout = new QVBoxLayout(outputPanel);
     outputLayout->setContentsMargins(0, 0, 0, 0);
 
+    QWidget *outputHeaderWidget = new QWidget(this);
+    QHBoxLayout *outputHeaderLayout = new QHBoxLayout(outputHeaderWidget);
+    outputHeaderLayout->setContentsMargins(0, 0, 0, 0);
+
     QLabel *outputHeader = new QLabel("<b>Results (Output)</b>", this);
     outputHeader->setMargin(4);
+
+    m_actCopyResults = new QAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Copy", this);
+    m_actCopyResults->setToolTip("Copy results to clipboard");
+
+    QToolButton *copyBtn = new QToolButton(this);
+    copyBtn->setDefaultAction(m_actCopyResults);
+    copyBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    copyBtn->setAutoRaise(true);
+
+    m_keepOutputCheckBox = new QCheckBox("Keep output", this);
+    m_keepOutputCheckBox->setChecked(false);
+    m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing the old ones");
+
+    outputHeaderLayout->addWidget(outputHeader);
+    outputHeaderLayout->addStretch();
+    outputHeaderLayout->addWidget(m_keepOutputCheckBox);
+    outputHeaderLayout->addWidget(copyBtn);
+
     m_outputEdit = new LineNumberedEdit(this);
     m_outputEdit->setReadOnly(true);
 
-    outputLayout->addWidget(outputHeader);
+    outputLayout->addWidget(outputHeaderWidget);
     outputLayout->addWidget(m_outputEdit);
 
     splitter->addWidget(inputPanel);
@@ -84,21 +124,8 @@ void MainWindow::setupToolbar() {
 
     toolbar->addSeparator();
 
-    m_actCopyResults = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Copy");
-    m_actCopyResults->setToolTip("Copy results to clipboard");
-
-    m_actSample = toolbar->addAction(style()->standardIcon(QStyle::SP_FileIcon), "Example");
-    m_actSample->setToolTip("Load example script");
-
     m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear");
     m_actClear->setToolTip("Clear input and output");
-
-    toolbar->addSeparator();
-
-    m_keepOutputCheckBox = new QCheckBox("Keep output", this);
-    m_keepOutputCheckBox->setChecked(false);
-    m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing the old ones");
-    toolbar->addWidget(m_keepOutputCheckBox);
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showHelpDialog);

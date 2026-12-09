@@ -21,6 +21,13 @@ Run tests if any are available:
 - `tests/` — Unit tests (Qt Test / GoogleTest)
 - `CMakeLists.txt` — Root build configuration (uses `find_package(Qt6 REQUIRED COMPONENTS Widgets ...)`)
 
+## Testing Guidelines
+- Use Qt Test for unit testing.
+- When creating a new test, add the corresponding test executable and `add_test()` entry to `CMakeLists.txt`.
+- Ensure every Qt test is configured to run with `QT_QPA_PLATFORM=offscreen` through CTest.
+- Keep all test-related CMake configuration inside the `if(BUILD_TESTING)` block.
+- After modifying tests or CMake configuration, reconfigure, build, and run the complete test suite.
+
 ## Qt 6 & Widgets Conventions
 - **UI Framework:** Use **Qt Widgets** (`QMainWindow`, `QDialog`, `QWidget`, `QLayout`) only. Do not introduce QML or Qt Quick dependencies.
 - **Memory & Ownership:** Rely on `QObject` parent-child ownership for widgets/layouts, and `std::unique_ptr` / RAII for non-`QObject` data. Avoid raw `new`/`delete` without explicit parent ownership.

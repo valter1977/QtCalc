@@ -1,18 +1,23 @@
 cmake_minimum_required(VERSION 3.16)
 project(QtCalc LANGUAGES CXX)
 
+# C++ standard
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Qt automatic processing
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets Test)
+# Qt dependencies
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+
 qt_standard_project_setup()
 
-enable_testing()
+# Testing configuration
+include(CTest)
 
 qt_add_executable(QtCalc
     src/main.cpp
@@ -35,15 +40,32 @@ target_include_directories(QtCalc PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
-qt_add_executable(TestEvaluator
-    tests/TestEvaluator.cpp
-    src/Evaluator.h
-    src/Evaluator.cpp
-)
+# Tests
+if(BUILD_TESTING)
+    find_package(Qt6 REQUIRED COMPONENTS Test)
 
-target_link_libraries(TestEvaluator PRIVATE Qt6::Widgets Qt6::Test)
-target_include_directories(TestEvaluator PRIVATE
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-)
+    qt_add_executable(TestEvaluator
+        tests/TestEvaluator.cpp
+        src/Evaluator.h
+        src/Evaluator.cpp
+    )
 
-add_test(NAME EvaluatorTest COMMAND TestEvaluator)
+    target_link_libraries(TestEvaluator PRIVATE
+        Qt6::Widgets
+        Qt6::Test
+    )
+
+    target_include_directories(TestEvaluator PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
+
+    add_test(
+        NAME EvaluatorTest
+        COMMAND TestEvaluator
+    )
+
+    # Run Qt tests without requiring a graphical display
+    set_tests_properties(EvaluatorTest PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+endif()

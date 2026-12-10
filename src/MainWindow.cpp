@@ -6,6 +6,7 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QSplitter>
 #include <QVBoxLayout>
 #include <QLabel>
@@ -87,8 +88,14 @@ void MainWindow::setupUi() {
     m_keepOutputCheckBox->setChecked(false);
     m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing the old ones");
 
+    m_precisionComboBox = new QComboBox(this);
+    m_precisionComboBox->addItems({"4", "8", "12", "full"});
+    m_precisionComboBox->setCurrentText("8");
+    m_precisionComboBox->setToolTip("Significant digits");
+
     outputHeaderLayout->addWidget(outputHeader);
     outputHeaderLayout->addStretch();
+    outputHeaderLayout->addWidget(m_precisionComboBox);
     outputHeaderLayout->addWidget(m_keepOutputCheckBox);
     outputHeaderLayout->addWidget(copyBtn);
 
@@ -154,6 +161,10 @@ void MainWindow::setupConnections() {
             m_syncingScroll = false;
         }
     });
+
+    connect(m_precisionComboBox, &QComboBox::currentTextChanged, this, [this](const QString &) {
+        evaluateExpressions();
+    });
 }
 
 void MainWindow::evaluateExpressions() {
@@ -205,7 +216,24 @@ void MainWindow::evaluateExpressions() {
         QTextCharFormat fmt;
         if (res.success) {
             fmt.setForeground(palette().color(QPalette::Text));
-            QString valStr = QString::number(res.value, 'g', 12);
+            int precision = 8;
+            if (m_precisionComboBox) {
+                QString precText = m_precisionComboBox->currentText();
+                if (precText == "4") {
+                    precision = 4;
+                } else if (precText == "8") {
+                    precision = 8;
+                } else if (precText == "12") {
+                    precision = 12;
+                } else if (precText == "full") {
+                    precision = 17;
+                } else {
+                    bool ok = false;
+                    int p = precText.toInt(&ok);
+                    if (ok) precision = p;
+                }
+            }
+            QString valStr = QString::number(res.value, 'g', precision);
             if (res.isAssignment) {
                 cursor.insertText(QString("%1 = %2").arg(res.varName, valStr), fmt);
             } else {

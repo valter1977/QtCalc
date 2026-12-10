@@ -8,6 +8,7 @@ class LineNumberedEdit;
 class QAction;
 class QLabel;
 class QCheckBox;
+class QComboBox;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -16,8 +17,13 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override = default;
 
-private slots:
+    LineNumberedEdit *inputEdit() const { return m_inputEdit; }
+    LineNumberedEdit *outputEdit() const { return m_outputEdit; }
+
+public slots:
     void evaluateExpressions();
+
+private slots:
     void showVariablesDialog();
     void showHelpDialog();
     void clearAll();
@@ -43,6 +49,7 @@ private:
 
     QLabel *m_statusLabel = nullptr;
     QCheckBox *m_keepOutputCheckBox = nullptr;
+    QComboBox *m_precisionComboBox = nullptr;
     bool m_syncingScroll = false;
 };
 

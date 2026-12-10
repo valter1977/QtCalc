@@ -93,4 +93,37 @@ if(BUILD_TESTING)
     set_tests_properties(LineNumberedEditTest PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
     )
+
+    qt_add_executable(TestMainWindow
+        tests/TestMainWindow.cpp
+        src/MainWindow.h
+        src/MainWindow.cpp
+        src/Evaluator.h
+        src/Evaluator.cpp
+        src/LineNumberedEdit.h
+        src/LineNumberedEdit.cpp
+        src/VariablesDialog.h
+        src/VariablesDialog.cpp
+        src/HelpDialog.h
+        src/HelpDialog.cpp
+        resources/resources.qrc
+    )
+
+    target_link_libraries(TestMainWindow PRIVATE
+        Qt6::Widgets
+        Qt6::Test
+    )
+
+    target_include_directories(TestMainWindow PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+    )
+
+    add_test(
+        NAME MainWindowTest
+        COMMAND TestMainWindow
+    )
+
+    set_tests_properties(MainWindowTest PROPERTIES
+        ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
 endif()

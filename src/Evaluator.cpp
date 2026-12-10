@@ -1,6 +1,5 @@
 #include "Evaluator.h"
 #include <cmath>
-#include <cctype>
 #include <stdexcept>
 #include <algorithm>
 

@@ -19,12 +19,28 @@ qt_standard_project_setup()
 # Testing configuration
 include(CTest)
 
-qt_add_executable(QtCalc
+qt_add_library(QtCalcCore STATIC
+    src/Evaluator.h
+    src/Evaluator.cpp
+    src/VariableStore.h
+    src/VariableStore.cpp
+    src/Lexer.h
+    src/Lexer.cpp
+    src/Parser.h
+    src/Parser.cpp
+    src/FunctionRegistry.h
+    src/FunctionRegistry.cpp
+    src/ScriptEngine.h
+    src/ScriptEngine.cpp
+)
+
+target_link_libraries(QtCalcCore PUBLIC Qt6::Core)
+target_include_directories(QtCalcCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+qt_add_executable(QtCalc WIN32
     src/main.cpp
     src/MainWindow.h
     src/MainWindow.cpp
-    src/Evaluator.h
-    src/Evaluator.cpp
     src/VariablesDialog.h
     src/VariablesDialog.cpp
     src/HelpDialog.h
@@ -34,7 +50,7 @@ qt_add_executable(QtCalc
     resources/resources.qrc
 )
 
-target_link_libraries(QtCalc PRIVATE Qt6::Widgets)
+target_link_libraries(QtCalc PRIVATE Qt6::Widgets QtCalcCore)
 
 target_include_directories(QtCalc PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -46,13 +62,12 @@ if(BUILD_TESTING)
 
     qt_add_executable(TestEvaluator
         tests/TestEvaluator.cpp
-        src/Evaluator.h
-        src/Evaluator.cpp
     )
 
     target_link_libraries(TestEvaluator PRIVATE
-        Qt6::Widgets
+        Qt6::Core
         Qt6::Test
+        QtCalcCore
     )
 
     target_include_directories(TestEvaluator PRIVATE
@@ -98,8 +113,6 @@ if(BUILD_TESTING)
         tests/TestMainWindow.cpp
         src/MainWindow.h
         src/MainWindow.cpp
-        src/Evaluator.h
-        src/Evaluator.cpp
         src/LineNumberedEdit.h
         src/LineNumberedEdit.cpp
         src/VariablesDialog.h
@@ -112,6 +125,7 @@ if(BUILD_TESTING)
     target_link_libraries(TestMainWindow PRIVATE
         Qt6::Widgets
         Qt6::Test
+        QtCalcCore
     )
 
     target_include_directories(TestMainWindow PRIVATE

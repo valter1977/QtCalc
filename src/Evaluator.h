@@ -1,10 +1,10 @@
 #ifndef EVALUATOR_H
 #define EVALUATOR_H
 
+#include "VariableStore.h"
+
 #include <QString>
 #include <QMap>
-#include <string>
-#include <vector>
 
 struct EvalResult {
     bool success = true;
@@ -14,83 +14,23 @@ struct EvalResult {
     bool isAssignment = false;
 };
 
-struct VariableInfo {
-    double value = 0.0;
-    QString description;
-};
-
 class Evaluator {
 public:
     Evaluator();
 
-    // Evaluates a single expression or variable assignment statement line
     EvalResult evaluateLine(const QString &line);
 
-    // Resets user variables, keeping built-in constants
     void clearVariables();
 
-    // Variable management
-    const QMap<QString, VariableInfo> &variables() const { return m_variables; }
-    const QMap<QString, VariableInfo> &constants() const { return m_constants; }
+    const QMap<QString, VariableInfo> &variables() const;
+    const QMap<QString, VariableInfo> &constants() const;
 
     void setVariable(const QString &name, double value, const QString &description = QString());
     bool hasVariable(const QString &name) const;
+    bool hasConstant(const QString &name) const;
 
 private:
-    QMap<QString, VariableInfo> m_constants;
-    QMap<QString, VariableInfo> m_variables;
-
-    void initConstants();
-
-    enum class TokenType {
-        Number,
-        Identifier,
-        Plus,       // +
-        Minus,      // -
-        Star,       // *
-        Slash,      // /
-        Percent,    // %
-        Pow,        // ^ or **
-        Assign,     // =
-        LParen,     // (
-        RParen,     // )
-        Comma,      // ,
-        Eof,
-        Invalid
-    };
-
-    struct Token {
-        TokenType type;
-        std::string text;
-        double numberValue = 0.0;
-        size_t position = 0;
-    };
-
-    class Parser {
-    public:
-        Parser(const QString &input, Evaluator &evaluator, const QString &comment = QString());
-        EvalResult parseStatement();
-
-    private:
-        QString m_input;
-        QString m_comment;
-        int m_pos = 0;
-        Token m_currentToken;
-        Evaluator &m_evaluator;
-
-        void nextToken();
-        Token scanToken();
-        void skipWhitespace();
-
-        double parseExpression();
-        double parseTerm();
-        double parseFactor();
-        double parsePower();
-        double parsePrimary();
-
-        double callFunction(const std::string &name, const std::vector<double> &args, size_t pos);
-        bool isBuiltInFunction(const std::string &name) const;
-    };
+    VariableStore m_store;
 };
 
 #endif // EVALUATOR_H

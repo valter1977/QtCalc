@@ -18,7 +18,8 @@
 #include <QTextCursor>
 #include <QStyle>
 
-MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent), m_scriptEngine(m_evaluator) {
     setWindowTitle("Qt Calculator");
     resize(960, 640);
 
@@ -168,11 +169,8 @@ void MainWindow::setupConnections() {
 }
 
 void MainWindow::evaluateExpressions() {
-    QString text = m_inputEdit->toPlainText();
-    QStringList lines = text.split('\n');
-
-    bool keepOutput = m_keepOutputCheckBox && m_keepOutputCheckBox->isChecked();
-    int scrollPos = m_outputEdit->verticalScrollBar()->value();
+    const bool keepOutput = m_keepOutputCheckBox && m_keepOutputCheckBox->isChecked();
+    const int scrollPos = m_outputEdit->verticalScrollBar()->value();
 
     if (!keepOutput) {
         m_outputEdit->clear();
@@ -181,69 +179,44 @@ void MainWindow::evaluateExpressions() {
     QTextCursor cursor(m_outputEdit->document());
     cursor.movePosition(QTextCursor::End);
 
-    bool firstInsert = true;
-    if (keepOutput && !m_outputEdit->toPlainText().isEmpty()) {
-        firstInsert = false;
+    bool firstInsert = !keepOutput || m_outputEdit->toPlainText().isEmpty();
+    const ScriptResult scriptResult = m_scriptEngine.evaluate(m_inputEdit->toPlainText());
+
+    int precision = 8;
+    if (m_precisionComboBox) {
+        const QString precisionText = m_precisionComboBox->currentText();
+        if (precisionText == "4") precision = 4;
+        else if (precisionText == "8") precision = 8;
+        else if (precisionText == "12") precision = 12;
+        else if (precisionText == "full") precision = 17;
     }
 
-    int lineCount = lines.size();
-    int evalCount = 0;
-    int errorCount = 0;
-
-    for (int i = 0; i < lineCount; ++i) {
-        if (!firstInsert || i > 0) {
+    for (const ScriptLineResult &line : scriptResult.lines) {
+        if (!firstInsert) {
             cursor.insertBlock();
         }
         firstInsert = false;
 
-        QString line = lines[i];
-        QString trimmed = line.trimmed();
-
-        if (trimmed.isEmpty() || trimmed.startsWith('#') || trimmed.startsWith("//")) {
-            // Keep comment or empty line intact
-            if (!trimmed.isEmpty()) {
-                QTextCharFormat fmt;
-                fmt.setForeground(palette().color(QPalette::PlaceholderText));
-                cursor.setBlockCharFormat(fmt);
-                cursor.insertText(line, fmt);
+        QTextCharFormat format;
+        if (line.kind == ScriptLineKind::Comment) {
+            if (line.text.isEmpty()) {
+                continue;
             }
-            continue;
-        }
-
-        evalCount++;
-        EvalResult res = m_evaluator.evaluateLine(line);
-
-        QTextCharFormat fmt;
-        if (res.success) {
-            fmt.setForeground(palette().color(QPalette::Text));
-            int precision = 8;
-            if (m_precisionComboBox) {
-                QString precText = m_precisionComboBox->currentText();
-                if (precText == "4") {
-                    precision = 4;
-                } else if (precText == "8") {
-                    precision = 8;
-                } else if (precText == "12") {
-                    precision = 12;
-                } else if (precText == "full") {
-                    precision = 17;
-                } else {
-                    bool ok = false;
-                    int p = precText.toInt(&ok);
-                    if (ok) precision = p;
-                }
-            }
-            QString valStr = QString::number(res.value, 'g', precision);
-            if (res.isAssignment) {
-                cursor.insertText(QString("%1 = %2").arg(res.varName, valStr), fmt);
-            } else {
-                cursor.insertText(valStr, fmt);
-            }
+            format.setForeground(palette().color(QPalette::PlaceholderText));
+            cursor.setBlockCharFormat(format);
+            cursor.insertText(line.source, format);
+        } else if (line.kind == ScriptLineKind::Error) {
+            format.setForeground(QColor("#d32f2f"));
+            format.setFontWeight(QFont::Bold);
+            cursor.insertText(line.text, format);
         } else {
-            errorCount++;
-            fmt.setForeground(QColor("#d32f2f")); // Red color for errors
-            fmt.setFontWeight(QFont::Bold);
-            cursor.insertText(res.errorMessage, fmt);
+            format.setForeground(palette().color(QPalette::Text));
+            const QString value = QString::number(line.value, 'g', precision);
+            if (line.kind == ScriptLineKind::Assignment) {
+                cursor.insertText(QString("%1 = %2").arg(line.text, value), format);
+            } else {
+                cursor.insertText(value, format);
+            }
         }
     }
 

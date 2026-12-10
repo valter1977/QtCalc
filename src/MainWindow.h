@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include "Evaluator.h"
+#include "ScriptEngine.h"
 
 class LineNumberedEdit;
 class QAction;
@@ -37,6 +38,7 @@ private:
     void updateStatusBar();
 
     Evaluator m_evaluator;
+    ScriptEngine m_scriptEngine;
 
     LineNumberedEdit *m_inputEdit = nullptr;
     LineNumberedEdit *m_outputEdit = nullptr;

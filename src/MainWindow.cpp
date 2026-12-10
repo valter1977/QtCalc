@@ -44,7 +44,7 @@ void MainWindow::setupUi() {
     QHBoxLayout *inputHeaderLayout = new QHBoxLayout(inputHeaderWidget);
     inputHeaderLayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *inputHeader = new QLabel("<b>Script (Input)</b>", this);
+    QLabel *inputHeader = new QLabel("<b>SCRIPT</b>", this);
     inputHeader->setMargin(4);
 
     m_actSample = new QAction(style()->standardIcon(QStyle::SP_FileIcon), "Example", this);
@@ -74,7 +74,7 @@ void MainWindow::setupUi() {
     QHBoxLayout *outputHeaderLayout = new QHBoxLayout(outputHeaderWidget);
     outputHeaderLayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *outputHeader = new QLabel("<b>Results (Output)</b>", this);
+    QLabel *outputHeader = new QLabel("<b>RESULTS</b>", this);
     outputHeader->setMargin(4);
 
     m_actCopyResults = new QAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Copy", this);

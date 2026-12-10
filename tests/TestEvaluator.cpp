@@ -155,7 +155,11 @@ private slots:
         QVERIFY(!eval.evaluateLine("1e999").success);
 
         EvalResult constantAssignment = eval.evaluateLine("pi = 3");
-        QVERIFY(!constantAssignment.success);
+        QVERIFY(constantAssignment.success);
+        QCOMPARE(eval.evaluateLine("pi").value, 3.0);
+
+        eval.clearVariables();
+        QCOMPARE(eval.evaluateLine("pi").value, 3.14159265358979323846);
         QVERIFY(eval.evaluateLine("missing + 1").errorCategory == EvalErrorCategory::UndefinedName);
     }
 

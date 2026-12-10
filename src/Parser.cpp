@@ -1,8 +1,5 @@
 #include "Parser.h"
-
 #include "FunctionRegistry.h"
-
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -34,9 +31,9 @@ EvalResult Parser::parseStatement() {
 			if (FunctionRegistry::isBuiltIn(variableName)) {
 				throw std::runtime_error("Cannot assign to built-in function '" + variableName + "'");
 			}
-			if (m_evaluator.hasConstant(QString::fromStdString(variableName))) {
-				throw std::runtime_error("Cannot assign to built-in constant '" + variableName + "'");
-			}
+			// NOTE: Assigning to identifiers matching built-in constants is intentionally allowed.
+			// The assigned variable takes precedence and hides the built-in constant during lookup
+			// until all variables are cleared (see parsePrimary and clearVariables). Do not restrict this.
 
 			nextToken();
 			nextToken();
@@ -168,6 +165,8 @@ double Parser::parsePrimary() {
 		}
 
 		const QString name = QString::fromStdString(identifier);
+		// NOTE: Variable lookup takes precedence over constants, ensuring that user variables
+		// successfully hide built-in constants with the same name until variables are cleared.
 		if (m_evaluator.hasVariable(name)) return m_evaluator.variables().value(name).value;
 		if (m_evaluator.hasConstant(name)) return m_evaluator.constants().value(name).value;
 

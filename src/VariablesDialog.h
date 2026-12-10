@@ -8,7 +8,6 @@
 
 class QTableWidget;
 class QPushButton;
-
 class VariablesDialog : public QDialog {
     Q_OBJECT
 

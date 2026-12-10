@@ -39,17 +39,36 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
     }
 
     const QString trimmed = code.trimmed();
-    if (trimmed.isEmpty()) {
-        return {};
+    if (trimmed.isEmpty() || trimmed.startsWith('#') || trimmed.startsWith("//")) {
+        EvalResult result;
+        result.success = true;
+        result.kind = EvalKind::Comment;
+        return result;
     }
 
     try {
         Parser parser(trimmed, *this, comment);
         return parser.parseStatement();
     } catch (const std::exception &error) {
+        const QString message = QString::fromLocal8Bit(error.what());
         EvalResult result;
         result.success = false;
-        result.errorMessage = QString("Error: %1").arg(error.what());
+        result.kind = EvalKind::Error;
+        result.errorMessage = QString("Error: %1").arg(message);
+
+        if (message.contains("Domain error", Qt::CaseSensitive)) {
+            result.errorCategory = EvalErrorCategory::Domain;
+        } else if (message.contains("Division by zero", Qt::CaseSensitive) ||
+                   message.contains("Modulo by zero", Qt::CaseSensitive) ||
+                   message.contains("overflow", Qt::CaseSensitive)) {
+            result.errorCategory = EvalErrorCategory::Arithmetic;
+        } else if (message.contains("Undefined variable", Qt::CaseSensitive)) {
+            result.errorCategory = EvalErrorCategory::UndefinedName;
+        } else if (message.contains("Unknown function", Qt::CaseSensitive)) {
+            result.errorCategory = EvalErrorCategory::UndefinedName;
+        } else {
+            result.errorCategory = EvalErrorCategory::Syntax;
+        }
         return result;
     }
 }

@@ -6,6 +6,15 @@
 #include <cmath>
 #include <stdexcept>
 
+namespace {
+double validateFinite(double value) {
+    if (!std::isfinite(value)) {
+        throw std::runtime_error("Arithmetic overflow or invalid numeric result");
+    }
+    return value;
+}
+}
+
 Parser::Parser(const QString &input, Evaluator &evaluator, const QString &comment)
 	: m_comment(comment), m_evaluator(evaluator), m_lexer(input) {
 	nextToken();
@@ -25,6 +34,9 @@ EvalResult Parser::parseStatement() {
 			if (FunctionRegistry::isBuiltIn(variableName)) {
 				throw std::runtime_error("Cannot assign to built-in function '" + variableName + "'");
 			}
+			if (m_evaluator.hasConstant(QString::fromStdString(variableName))) {
+				throw std::runtime_error("Cannot assign to built-in constant '" + variableName + "'");
+			}
 
 			nextToken();
 			nextToken();
@@ -38,6 +50,7 @@ EvalResult Parser::parseStatement() {
 
 			EvalResult result;
 			result.success = true;
+			result.kind = EvalKind::Assignment;
 			result.value = value;
 			result.varName = QString::fromStdString(variableName);
 			result.isAssignment = true;
@@ -52,6 +65,7 @@ EvalResult Parser::parseStatement() {
 
 	EvalResult result;
 	result.success = true;
+	result.kind = EvalKind::Value;
 	result.value = value;
 	return result;
 }
@@ -63,7 +77,7 @@ double Parser::parseExpression() {
 		const TokenType op = m_currentToken.type;
 		nextToken();
 		const double right = parseTerm();
-		left = op == TokenType::Plus ? left + right : left - right;
+		left = validateFinite(op == TokenType::Plus ? left + right : left - right);
 	}
 
 	return left;
@@ -80,13 +94,13 @@ double Parser::parseTerm() {
 		const double right = parseFactor();
 
 		if (op == TokenType::Star) {
-			left *= right;
+			left = validateFinite(left * right);
 		} else if (op == TokenType::Slash) {
 			if (std::abs(right) < 1e-15) throw std::runtime_error("Division by zero");
-			left /= right;
+			left = validateFinite(left / right);
 		} else {
 			if (std::abs(right) < 1e-15) throw std::runtime_error("Modulo by zero");
-			left = std::fmod(left, right);
+			left = validateFinite(std::fmod(left, right));
 		}
 	}
 
@@ -111,7 +125,7 @@ double Parser::parsePower() {
 	if (m_currentToken.type == TokenType::Pow) {
 		nextToken();
 		const double right = parsePower();
-		left = std::pow(left, right);
+		left = validateFinite(std::pow(left, right));
 	}
 
 	return left;

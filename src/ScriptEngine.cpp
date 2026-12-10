@@ -21,7 +21,7 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 		++result.evaluatedLineCount;
 		const EvalResult evaluated = m_evaluator.evaluateLine(line);
 
-		if (!evaluated.success) {
+		if (!evaluated.success || evaluated.kind == EvalKind::Error) {
 			++result.errorCount;
 			lineResult.kind = ScriptLineKind::Error;
 			lineResult.text = evaluated.errorMessage;

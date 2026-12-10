@@ -17,13 +17,6 @@ static QHash<QChar, QChar> loadCharacterSequences() {
         QTextStream in(&file);
         in.setEncoding(QStringConverter::Utf8);
         content = in.readAll();
-    } else {
-        QFile localFile(QStringLiteral("resources/CharacterSequences.txt"));
-        if (localFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            QTextStream in(&localFile);
-            in.setEncoding(QStringConverter::Utf8);
-            content = in.readAll();
-        }
     }
 
     QStringList lines = content.split('\n', Qt::SkipEmptyParts);

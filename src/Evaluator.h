@@ -6,12 +6,30 @@
 #include <QString>
 #include <QMap>
 
+enum class EvalKind {
+    Comment,
+    Value,
+    Assignment,
+    Error
+};
+
+enum class EvalErrorCategory {
+    Syntax,
+    UndefinedName,
+    Domain,
+    Arithmetic,
+    Unknown
+};
+
 struct EvalResult {
     bool success = true;
+    EvalKind kind = EvalKind::Value;
     double value = 0.0;
     QString errorMessage;
     QString varName;
     bool isAssignment = false;
+    EvalErrorCategory errorCategory = EvalErrorCategory::Unknown;
+    std::size_t sourcePosition = 0;
 };
 
 class Evaluator {

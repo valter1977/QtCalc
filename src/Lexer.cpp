@@ -1,5 +1,7 @@
 #include "Lexer.h"
 
+#include <cmath>
+
 Lexer::Lexer(const QString &input) : m_input(input) {}
 
 void Lexer::skipWhitespace() {
@@ -83,7 +85,7 @@ Token Lexer::nextToken() {
 
 		bool ok = false;
 		const double value = number.toDouble(&ok);
-		if (!ok) {
+		if (!ok || !std::isfinite(value)) {
 			return {TokenType::Invalid, number.toStdString(), 0.0, start};
 		}
 		return {TokenType::Number, number.toStdString(), value, start};

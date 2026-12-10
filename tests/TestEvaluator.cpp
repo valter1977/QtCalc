@@ -1,5 +1,6 @@
 #include <QtTest/QtTest>
 #include "Evaluator.h"
+#include "ScriptEngine.h"
 
 class TestEvaluator : public QObject {
     Q_OBJECT
@@ -141,6 +142,34 @@ private slots:
 
         EvalResult r6 = eval.evaluateLine("(2 + 3");
         QVERIFY(!r6.success);
+    }
+
+    void testAdditionalSyntaxAndDomains() {
+        Evaluator eval;
+
+        QCOMPARE(eval.evaluateLine("-2 ^ 2").value, -4.0);
+        QVERIFY(eval.evaluateLine("sqrt(abs(-16))").success);
+        QVERIFY(!eval.evaluateLine("1 / 0").success);
+        QVERIFY(!eval.evaluateLine("10 % 0").success);
+        QVERIFY(!eval.evaluateLine("exp(10000)").success);
+        QVERIFY(!eval.evaluateLine("1e999").success);
+
+        EvalResult constantAssignment = eval.evaluateLine("pi = 3");
+        QVERIFY(!constantAssignment.success);
+        QVERIFY(eval.evaluateLine("missing + 1").errorCategory == EvalErrorCategory::UndefinedName);
+    }
+
+    void testScriptEngine() {
+        Evaluator eval;
+        ScriptEngine engine(eval);
+        ScriptResult result = engine.evaluate("# heading\nwidth = 4\nwidth * 2\n2 + * 3");
+
+        QCOMPARE(result.lines.size(), 4);
+        QCOMPARE(result.evaluatedLineCount, 3);
+        QCOMPARE(result.errorCount, 1);
+        QCOMPARE(result.lines[1].kind, ScriptLineKind::Assignment);
+        QCOMPARE(result.lines[2].kind, ScriptLineKind::Expression);
+        QCOMPARE(result.lines[2].value, 8.0);
     }
 
     void testUnicodeIdentifiers() {

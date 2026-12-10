@@ -1,12 +1,47 @@
 #include <QtTest/QtTest>
 #include <QComboBox>
+#include <QCheckBox>
 #include "MainWindow.h"
 #include "LineNumberedEdit.h"
+#include "VariablesDialog.h"
 
 class TestMainWindow : public QObject {
     Q_OBJECT
 
 private slots:
+    void testVariablesDialog() {
+        QMap<QString, VariableInfo> variables;
+        variables.insert("radius", {5.5, "Radius"});
+        QMap<QString, VariableInfo> constants;
+        constants.insert("pi", {3.141592653589793, "Pi"});
+
+        VariablesDialog dialog(variables, constants);
+        QTest::qWait(50);
+
+    }
+
+    void testKeepOutputBehavior() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        LineNumberedEdit *output = mainWindow.outputEdit();
+        QCheckBox *keepOutput = mainWindow.findChild<QCheckBox*>();
+        QVERIFY(keepOutput != nullptr);
+
+        input->setPlainText("pi");
+        mainWindow.evaluateExpressions();
+        QCOMPARE(output->toPlainText(), "3.1415927");
+
+        keepOutput->setChecked(true);
+        input->setPlainText("e");
+        mainWindow.evaluateExpressions();
+        QVERIFY(output->toPlainText().contains("3.1415927"));
+        QVERIFY(output->toPlainText().contains("2.7182818"));
+
+        keepOutput->setChecked(false);
+        mainWindow.evaluateExpressions();
+        QCOMPARE(output->toPlainText(), "2.7182818");
+    }
+
     void testPrecisionComboBox() {
         MainWindow mainWindow;
         mainWindow.show();

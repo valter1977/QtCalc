@@ -84,40 +84,26 @@ void VariablesDialog::setupUi() {
 }
 
 void VariablesDialog::populateTables() {
-    // Populate user variables table
     m_varsTable->setRowCount(0);
     int row = 0;
     for (auto it = m_variables.constBegin(); it != m_variables.constEnd(); ++it) {
         m_varsTable->insertRow(row);
-        QTableWidgetItem *nameItem = new QTableWidgetItem(it.key());
-        QTableWidgetItem *valItem = new QTableWidgetItem(QString::number(it.value().value, 'g', 12));
-        QTableWidgetItem *descItem = new QTableWidgetItem(it.value().description);
-        nameItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-        valItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        descItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-        
-        m_varsTable->setItem(row, 0, nameItem);
-        m_varsTable->setItem(row, 1, valItem);
-        m_varsTable->setItem(row, 2, descItem);
-        row++;
+        m_varsTable->setItem(row, 0, new QTableWidgetItem(it.key()));
+        m_varsTable->setItem(row, 1, new QTableWidgetItem(QString::number(it.value().value, 'g', 12)));
+        m_varsTable->setItem(row, 2, new QTableWidgetItem(it.value().description));
+        m_varsTable->item(row, 1)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        ++row;
     }
 
-    // Populate built-in constants table
     m_constsTable->setRowCount(0);
     row = 0;
     for (auto it = m_constants.constBegin(); it != m_constants.constEnd(); ++it) {
         m_constsTable->insertRow(row);
-        QTableWidgetItem *nameItem = new QTableWidgetItem(it.key());
-        QTableWidgetItem *valItem = new QTableWidgetItem(QString::number(it.value().value, 'g', 12));
-        QTableWidgetItem *descItem = new QTableWidgetItem(it.value().description);
-        nameItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-        valItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
-        descItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-
-        m_constsTable->setItem(row, 0, nameItem);
-        m_constsTable->setItem(row, 1, valItem);
-        m_constsTable->setItem(row, 2, descItem);
-        row++;
+        m_constsTable->setItem(row, 0, new QTableWidgetItem(it.key()));
+        m_constsTable->setItem(row, 1, new QTableWidgetItem(QString::number(it.value().value, 'g', 12)));
+        m_constsTable->setItem(row, 2, new QTableWidgetItem(it.value().description));
+        m_constsTable->item(row, 1)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        ++row;
     }
 
     m_varsTable->resizeColumnsToContents();

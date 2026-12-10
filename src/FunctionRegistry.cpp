@@ -14,6 +14,14 @@ bool FunctionRegistry::isBuiltIn(const std::string &name) {
 }
 
 double FunctionRegistry::call(const std::string &name, const std::vector<double> &args) {
+	const double result = callUnchecked(name, args);
+	if (!std::isfinite(result)) {
+		throw std::runtime_error("Arithmetic overflow or invalid numeric result");
+	}
+	return result;
+}
+
+double FunctionRegistry::callUnchecked(const std::string &name, const std::vector<double> &args) {
 	auto checkArgs = [&](std::size_t expected) {
 		if (args.size() != expected) {
 			throw std::runtime_error("Function '" + name + "' expects " +

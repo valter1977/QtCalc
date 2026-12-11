@@ -27,6 +27,7 @@ public slots:
 private slots:
     void showVariablesDialog();
     void showHelpDialog();
+    void resetVariables();
     void clearAll();
     void copyResults();
     void loadSampleNotebook();
@@ -45,6 +46,7 @@ private:
 
     QAction *m_actVariables = nullptr;
     QAction *m_actFunctions = nullptr;
+    QAction *m_actReset = nullptr;
     QAction *m_actClear = nullptr;
     QAction *m_actCopyResults = nullptr;
     QAction *m_actSample = nullptr;

@@ -1,6 +1,10 @@
 #include <QtTest/QtTest>
+#include <QAction>
 #include <QComboBox>
 #include <QCheckBox>
+#include <QMessageBox>
+#include <QTimer>
+#include <QToolBar>
 #include "MainWindow.h"
 #include "LineNumberedEdit.h"
 #include "VariablesDialog.h"
@@ -18,6 +22,79 @@ private slots:
         VariablesDialog dialog(variables, constants);
         QTest::qWait(50);
 
+    }
+
+    void testResetActionClearsVariablesOnly() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        LineNumberedEdit *output = mainWindow.outputEdit();
+        QToolBar *toolbar = mainWindow.findChild<QToolBar*>();
+        QVERIFY(toolbar != nullptr);
+        QAction *resetAction = nullptr;
+        for (QAction *action : toolbar->actions()) {
+            if (action->text() == "Reset") {
+                resetAction = action;
+                break;
+            }
+        }
+        QVERIFY(resetAction != nullptr);
+        QVERIFY(!resetAction->isEnabled());
+
+        input->setPlainText("answer := 42\nanswer");
+        mainWindow.evaluateExpressions();
+        QVERIFY(output->toPlainText().contains("42"));
+        QVERIFY(resetAction->isEnabled());
+
+        const QString inputBeforeReset = input->toPlainText();
+        const QString outputBeforeReset = output->toPlainText();
+        QTimer::singleShot(0, []() {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(dialog != nullptr);
+            QCOMPARE(dialog->text(), "Are you sure you want to clear all variables?");
+            dialog->button(QMessageBox::Yes)->click();
+        });
+        resetAction->trigger();
+
+        QCOMPARE(input->toPlainText(), inputBeforeReset);
+        QCOMPARE(output->toPlainText(), outputBeforeReset);
+        QVERIFY(!resetAction->isEnabled());
+
+        input->setPlainText("answer");
+        mainWindow.evaluateExpressions();
+        QVERIFY(output->toPlainText().contains("Undefined variable"));
+    }
+
+    void testResetActionCanBeCancelled() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        LineNumberedEdit *output = mainWindow.outputEdit();
+        input->setPlainText("answer := 42");
+        mainWindow.evaluateExpressions();
+
+        QToolBar *toolbar = mainWindow.findChild<QToolBar*>();
+        QVERIFY(toolbar != nullptr);
+        QAction *resetAction = nullptr;
+        for (QAction *action : toolbar->actions()) {
+            if (action->text() == "Reset") {
+                resetAction = action;
+                break;
+            }
+        }
+        QVERIFY(resetAction != nullptr);
+        QVERIFY(resetAction->isEnabled());
+
+        QTimer::singleShot(0, []() {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            QVERIFY(dialog != nullptr);
+            dialog->button(QMessageBox::No)->click();
+        });
+        resetAction->trigger();
+
+        QVERIFY(resetAction->isEnabled());
+        input->setPlainText("answer");
+        mainWindow.evaluateExpressions();
+        QVERIFY(output->toPlainText().contains("42"));
+        QVERIFY(resetAction->isEnabled());
     }
 
     void testKeepOutputBehavior() {

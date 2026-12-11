@@ -96,6 +96,38 @@ void LineNumberedEdit::resizeEvent(QResizeEvent *e) {
 }
 
 void LineNumberedEdit::keyPressEvent(QKeyEvent *event) {
+    if (!isReadOnly() && event->text() == QStringLiteral(":") &&
+        !(event->modifiers() & (Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier))) {
+        QTextCursor cursor = textCursor();
+        cursor.removeSelectedText();
+
+        while (cursor.position() > 0) {
+            QTextCursor previous(cursor);
+            previous.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+            const QString character = previous.selectedText();
+            if (character != QStringLiteral(" ") && character != QStringLiteral("\t")) {
+                break;
+            }
+            cursor.deletePreviousChar();
+        }
+
+        while (cursor.position() < document()->characterCount() - 1) {
+            QTextCursor next(cursor);
+            next.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+            const QString character = next.selectedText();
+            if (character != QStringLiteral(" ") && character != QStringLiteral("\t")) {
+                break;
+            }
+            cursor.deleteChar();
+        }
+
+        cursor.insertText(QStringLiteral(" := "));
+        setTextCursor(cursor);
+        ensureCursorVisible();
+        event->accept();
+        return;
+    }
+
     if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
         if (event->modifiers().testFlag(Qt::ShiftModifier)) {
             QTextCursor cursor = textCursor();

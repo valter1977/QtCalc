@@ -38,7 +38,10 @@ Token Lexer::nextToken() {
 	if (c == '-') { ++m_position; return {TokenType::Minus, "-", 0.0, start}; }
 	if (c == '/') { ++m_position; return {TokenType::Slash, "/", 0.0, start}; }
 	if (c == '%') { ++m_position; return {TokenType::Percent, "%", 0.0, start}; }
-	if (c == '=') { ++m_position; return {TokenType::Assign, "=", 0.0, start}; }
+	if (c == ':' && m_position + 1 < m_input.size() && m_input[m_position + 1] == '=') {
+		m_position += 2;
+		return {TokenType::Assign, ":=", 0.0, start};
+	}
 	if (c == '(') { ++m_position; return {TokenType::LParen, "(", 0.0, start}; }
 	if (c == ')') { ++m_position; return {TokenType::RParen, ")", 0.0, start}; }
 	if (c == ',') { ++m_position; return {TokenType::Comma, ",", 0.0, start}; }

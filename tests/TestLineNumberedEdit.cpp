@@ -29,6 +29,19 @@ private slots:
         QCOMPARE(edit.toPlainText(), "b");
     }
 
+    void testAssignmentOperatorInsertion() {
+        LineNumberedEdit edit;
+        edit.setPlainText("x\t   2");
+        QTextCursor cursor = edit.textCursor();
+        cursor.setPosition(1);
+        edit.setTextCursor(cursor);
+
+        QKeyEvent event(QEvent::KeyPress, Qt::Key_Colon, Qt::ShiftModifier, QStringLiteral(":"));
+        QCoreApplication::sendEvent(&edit, &event);
+        QCOMPARE(edit.toPlainText(), "x := 2");
+        QCOMPARE(edit.textCursor().position(), 5);
+    }
+
     void testOtherCharactersAndReadOnly() {
         // Read-only editor should not transform
         LineNumberedEdit readOnlyEdit;

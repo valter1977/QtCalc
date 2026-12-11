@@ -38,7 +38,7 @@ private slots:
         Evaluator eval;
 
         // Assignment
-        EvalResult res1 = eval.evaluateLine("x = 10");
+        EvalResult res1 = eval.evaluateLine("x := 10");
         QVERIFY(res1.success);
         QVERIFY(res1.isAssignment);
         QCOMPARE(res1.varName, "x");
@@ -50,7 +50,7 @@ private slots:
         QCOMPARE(res2.value, 20.0);
 
         // Assignment depending on variable
-        EvalResult res3 = eval.evaluateLine("y = x + 5");
+        EvalResult res3 = eval.evaluateLine("y := x + 5");
         QVERIFY(res3.success);
         QCOMPARE(res3.value, 15.0);
         QCOMPARE(eval.variables()["y"].value, 15.0);
@@ -140,6 +140,10 @@ private slots:
         EvalResult r5 = eval.evaluateLine("2 + * 3");
         QVERIFY(!r5.success);
 
+        EvalResult oldAssignment = eval.evaluateLine("x = 10");
+        QVERIFY(!oldAssignment.success);
+        QVERIFY(!eval.hasVariable("x"));
+
         EvalResult r6 = eval.evaluateLine("(2 + 3");
         QVERIFY(!r6.success);
     }
@@ -154,7 +158,7 @@ private slots:
         QVERIFY(!eval.evaluateLine("exp(10000)").success);
         QVERIFY(!eval.evaluateLine("1e999").success);
 
-        EvalResult constantAssignment = eval.evaluateLine("pi = 3");
+        EvalResult constantAssignment = eval.evaluateLine("pi := 3");
         QVERIFY(constantAssignment.success);
         QCOMPARE(eval.evaluateLine("pi").value, 3.0);
 
@@ -166,7 +170,7 @@ private slots:
     void testScriptEngine() {
         Evaluator eval;
         ScriptEngine engine(eval);
-        ScriptResult result = engine.evaluate("# heading\nwidth = 4\nwidth * 2\n2 + * 3");
+        ScriptResult result = engine.evaluate("# heading\nwidth := 4\nwidth * 2\n2 + * 3");
 
         QCOMPARE(result.lines.size(), 4);
         QCOMPARE(result.evaluatedLineCount, 3);
@@ -180,7 +184,7 @@ private slots:
         Evaluator eval;
 
         // Greek letters
-        EvalResult res1 = eval.evaluateLine("α = 10");
+        EvalResult res1 = eval.evaluateLine("α := 10");
         QVERIFY(res1.success);
         QVERIFY(res1.isAssignment);
         QCOMPARE(res1.varName, "α");
@@ -191,7 +195,7 @@ private slots:
         QCOMPARE(res2.value, 20.0);
 
         // Cyrillic letters
-        EvalResult res3 = eval.evaluateLine("переменная = 42");
+        EvalResult res3 = eval.evaluateLine("переменная := 42");
         QVERIFY(res3.success);
         QCOMPARE(res3.value, 42.0);
 
@@ -200,7 +204,7 @@ private slots:
         QCOMPARE(res4.value, 50.0);
 
         // Mixed / identifier with digits
-        EvalResult res5 = eval.evaluateLine("β2 = 5");
+        EvalResult res5 = eval.evaluateLine("β2 := 5");
         QVERIFY(res5.success);
         QCOMPARE(eval.evaluateLine("β2 ^ 2").value, 25.0);
     }

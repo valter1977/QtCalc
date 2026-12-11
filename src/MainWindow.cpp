@@ -17,6 +17,7 @@
 #include <QTextCharFormat>
 #include <QTextCursor>
 #include <QStyle>
+#include <QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
@@ -60,7 +61,7 @@ void MainWindow::setupUi() {
     inputHeaderLayout->addWidget(sampleBtn);
 
     m_inputEdit = new LineNumberedEdit(this);
-    m_inputEdit->setPlaceholderText("Enter expressions, one per line\n\nExample:\nradius = 4.7   # radius of circle\npi * radius ** 2");
+    m_inputEdit->setPlaceholderText("Enter expressions, one per line\n\nExample:\nradius := 4.7   # radius of circle\npi * radius ** 2");
 
     inputLayout->addWidget(inputHeaderWidget);
     inputLayout->addWidget(m_inputEdit);
@@ -132,13 +133,18 @@ void MainWindow::setupToolbar() {
 
     toolbar->addSeparator();
 
+    m_actReset = toolbar->addAction(style()->standardIcon(QStyle::SP_BrowserReload), "Reset");
+    m_actReset->setToolTip("Clear all variables");
+    m_actReset->setEnabled(false);
+
     m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear");
-    m_actClear->setToolTip("Clear input, output and variables");
+    m_actClear->setToolTip("Clear input & output");
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showHelpDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
     connect(m_actSample, &QAction::triggered, this, &MainWindow::loadSampleNotebook);
+    connect(m_actReset, &QAction::triggered, this, &MainWindow::resetVariables);
     connect(m_actClear, &QAction::triggered, this, &MainWindow::clearAll);
 }
 
@@ -230,11 +236,12 @@ void MainWindow::evaluateExpressions() {
 }
 
 void MainWindow::updateStatusBar() {
-    int varsCount = m_evaluator.variables().size();
-    int linesCount = m_inputEdit->blockCount();
+    const int varsCount = m_evaluator.variables().size();
+    const int linesCount = m_inputEdit->blockCount();
     m_statusLabel->setText(QString("Lines: %1 | Variables in memory: %2")
                                .arg(linesCount)
                                .arg(varsCount));
+    m_actReset->setEnabled(varsCount > 0);
 }
 
 void MainWindow::showVariablesDialog() {
@@ -251,10 +258,21 @@ void MainWindow::showHelpDialog() {
     dialog.exec();
 }
 
+void MainWindow::resetVariables() {
+    const QMessageBox::StandardButton answer = QMessageBox::question(
+        this, "Reset Variables", "Are you sure you want to clear all variables?",
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer != QMessageBox::Yes) {
+        return;
+    }
+
+    m_evaluator.clearVariables();
+    updateStatusBar();
+}
+
 void MainWindow::clearAll() {
     m_inputEdit->clear();
     m_outputEdit->clear();
-    m_evaluator.clearVariables();
     updateStatusBar();
 }
 
@@ -271,10 +289,10 @@ void MainWindow::loadSampleNotebook() {
         "2^10 + 2**10\n"
         "\n"
         "# Variable definitions\n"
-        "radius = 5.5 // Radius of the cylinder base\n"
-        "height = 12.0 # Height of the cylinder\n"
-        "base_area = pi * radius^2 // Area of circular base\n"
-        "volume = base_area * height # Total volume of cylinder\n"
+        "radius := 5.5 // Radius of the cylinder base\n"
+        "height := 12.0 # Height of the cylinder\n"
+        "base_area := pi * radius^2 // Area of circular base\n"
+        "volume := base_area * height # Total volume of cylinder\n"
         "\n"
         "# Mathematical functions\n"
         "sqrt(volume)\n"

@@ -3,6 +3,7 @@
 #include <QProxyStyle>
 #include <QStyle>
 #include "MainWindow.h"
+#include "ThemedSvgIconEngine.h"
 
 namespace {
 class QtCalcStyle : public QProxyStyle {
@@ -13,14 +14,14 @@ public:
         case QStyle::SP_DialogOkButton:
         case QStyle::SP_DialogApplyButton:
         case QStyle::SP_DialogYesButton:
-            return QIcon(QStringLiteral(":/icons/accept.svg"));
+            return ThemedIcon::fromResource(QStringLiteral(":/icons/accept.svg"));
         case QStyle::SP_DialogCancelButton:
         case QStyle::SP_DialogCloseButton:
         case QStyle::SP_DialogNoButton:
         case QStyle::SP_DialogDiscardButton:
-            return QIcon(QStringLiteral(":/icons/close.svg"));
+            return ThemedIcon::fromResource(QStringLiteral(":/icons/close.svg"));
         case QStyle::SP_DialogHelpButton:
-            return QIcon(QStringLiteral(":/icons/help.svg"));
+            return ThemedIcon::fromResource(QStringLiteral(":/icons/help.svg"));
         default:
             return QProxyStyle::standardIcon(icon, option, widget);
         }
@@ -49,7 +50,7 @@ public:
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setStyle(new QtCalcStyle);
-    app.setWindowIcon(QIcon(QStringLiteral(":/icons/calculator.svg")));
+    app.setWindowIcon(ThemedIcon::fromResource(QStringLiteral(":/icons/calculator.svg")));
 
     QCoreApplication::setOrganizationName(QStringLiteral("QtCalc"));
     QCoreApplication::setApplicationName(QStringLiteral("QtCalc"));

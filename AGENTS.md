@@ -1,12 +1,19 @@
-# Project Instructions
+# QtCalc Agent Instructions
 
-## Overview
-- This is a cross-platform desktop calculator app built with **C++17/20** and **Qt 6 (Qt Widgets)** using **CMake** and **Ninja**.
-- User enters expressions (or a whole script) in the input area whereas numerical results are returned in the output area.
-- Currently developed and built on **Linux** (ensure all new code remains portable across Windows, macOS, and Linux).
+## Project and Targets
 
-## Build & Verification Commands
-Always build and run tests (if configured) after modifying C++ or CMake files.
+QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. Keep new code portable across Linux, Windows, and macOS. The repository provides presets for Linux and Windows.
+
+| Target or file | Responsibility |
+|---|---|
+| `QtCalcCore` | Static library for the lexer, parser, evaluator, variable store, function registry, and script engine. Keep calculator logic here and preserve its Qt Core-only dependency. |
+| `QtCalc` | Widgets application in `src/`. Owns the main window, dialogs, editor widgets, and SVG icon handling. Links Qt Widgets, Qt Svg, and `QtCalcCore`. Use Widgets for new UI. |
+| `resources/resources.qrc` | Manifest for embedded assets. When adding or renaming an asset, check its entry and the `:/...` path used by callers. For external assets, follow the existing deployment and lookup mechanism. |
+| `tests/` | Qt Test sources. Executable definitions and CTest registrations live in the root `CMakeLists.txt`. |
+
+## Build & Verify
+
+Run commands from the repository root.
 
 ### IDE / Visual Studio Agents
 - If running inside an IDE with native CMake integration (such as Visual Studio), prefer the IDE's built-in **Build** and **Test Explorer / CTest** tools first.
@@ -14,42 +21,34 @@ Always build and run tests (if configured) after modifying C++ or CMake files.
 
 ### Command-Line Workflow (Presets)
 Use the active platform preset (`linux-debug` on Linux, `windows-msvc-debug` on Windows):
-- **Configure (if build directory is missing):** `cmake --preset <preset>`
+- **Configure:** `cmake --preset <preset>`
 - **Build:** `cmake --build --preset <preset>`
 - **Test:** `ctest --preset <preset>`
 
 *(Note: Ninja automatically parallelizes builds across all CPU cores. Do not re-configure manually without `--preset` or `-G Ninja`.)*
 
-## Architecture & Directory Layout
-- `src/` — Application source and headers (`.cpp`, `.h`)
-- `ui/` — Qt Designer `.ui` files and `.qrc` resource files
-- `resources/` — Application assets, including icons, images, HTML pages, help documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
-- `tests/` — Unit tests (Qt Test / GoogleTest)
-- `CMakeLists.txt` — Root build configuration (uses `find_package(Qt6 REQUIRED COMPONENTS Widgets ...)`)
-
 ## Testing Guidelines
-- Use Qt Test for unit testing.
-- When creating a new test, add the corresponding test executable and `add_test()` entry to `CMakeLists.txt`.
-- Ensure every Qt test is configured to run with `QT_QPA_PLATFORM=offscreen` through CTest.
-- Keep all test-related CMake configuration inside the `if(BUILD_TESTING)` block.
-- After modifying tests or CMake configuration, reconfigure, build, and run the complete test suite.
+- Use Qt Test for unit testing. Add new test cases to an existing test executable when appropriate.
+- When adding a test executable, define it in `CMakeLists.txt` and register it with CTest using `add_test()`.
+- Keep all test-related CMake configuration inside `if(BUILD_TESTING)`. Configure every Qt test to run with `QT_QPA_PLATFORM=offscreen` through CTest.
 
 ## Qt 6 & Widgets Conventions
-- **UI Framework:** Use **Qt Widgets** (`QMainWindow`, `QDialog`, `QWidget`, `QLayout`) only. Do not introduce QML or Qt Quick dependencies.
-- **Memory & Ownership:** Rely on `QObject` parent-child ownership for widgets/layouts, and `std::unique_ptr` / RAII for non-`QObject` data. Avoid raw `new`/`delete` without explicit parent ownership.
-- **Signals & Slots:** Always use compile-time function pointer syntax (`connect(sender, &Sender::signal, receiver, &Receiver::slot)`). Never use legacy `SIGNAL()` / `SLOT()` string macros.
-- **Qt 6 APIs & Strings:**
-  - Use `using namespace Qt::StringLiterals;` with `u"..."_s` (or `QStringLiteral`) for string literals.
-  - Use `QList` (which is now the unified dynamic array in Qt 6) instead of `QVector`.
-  - Avoid removed/deprecated Qt 5 classes (`QRegExp`, `QTextCodec`, `QDesktopWidget`). Use `QRegularExpression` and `QScreen` instead.
-- **Headers:** Prefer forward declarations in `.h` files to minimize `moc` and Ninja rebuild times.
+- **UI framework.** Use Qt Widgets for all application UI. Keep QML and Qt Quick dependencies out of the project.
+- **Ownership.** Prefer local variables and value members when their lifetimes fit. For dynamically allocated widgets and layouts, use Qt parent ownership or a Qt API that takes ownership. Use `std::unique_ptr` for objects that need a single C++ owner. Give each object one owner.
+- **Signals and slots.** Use typed connections, such as `connect(sender, &Sender::signal, receiver, &Receiver::slot)`. For a lambda, supply a context object whose lifetime governs the connection. Avoid the legacy `SIGNAL()` and `SLOT()` macros.
+- **Strings.** Use `tr("...")` for translatable UI text. For fixed `QString` values, use `QStringLiteral("...")` or, if the project's minimum Qt version is 6.4 or later, `u"..."_s`. Keep `using namespace Qt::StringLiterals;` out of header scope.
+- **Containers.** Prefer `QList<T>` for new code that needs a Qt dynamic array. Leave existing `QVector<T>` uses alone unless the surrounding code needs a change.
+- **Qt 6 APIs.** Use `QRegularExpression` for regular expressions, `QStringDecoder` and `QStringEncoder` for supported text encodings, and `QScreen` for screen information. When querying the screen that contains a widget, use `widget->screen()`.
+- **Headers.** Forward-declare types in headers when a declaration is sufficient. Include the defining header when C++ or Qt's meta-object compiler (`moc`) needs the complete type.
 
 ## Cross-Platform Guardrails (Critical)
-- **No Linux-only APIs:** Never include `<unistd.h>`, `<sys/...>`, or POSIX calls outside guarded `#ifdef Q_OS_LINUX` blocks. Use `QFile`, `QDir`, `QStandardPaths`, `QProcess`, and `std::filesystem`.
-- **Paths:** Never hardcode `/` or `\` separators; use `QDir` or `std::filesystem::path`.
-- **CMake Portability:** Keep `CMakeLists.txt` cross-platform; guard GCC/Clang-specific compiler flags with `if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")`.
+- **Platform APIs.** Use `QFile`, `QDir`, `QStandardPaths`, `QProcess`, or `std::filesystem` where applicable. Keep POSIX-specific headers such as `<unistd.h>` and `<sys/...>`, and the calls that depend on them, inside `#ifdef Q_OS_LINUX` blocks.
+- **Paths.** Build paths with `QDir::filePath()` or `std::filesystem::path` and its `/` operator. Avoid joining path components with literal `/` or `\` separators.
+- **CMake portability.** Keep `CMakeLists.txt` cross-platform. Guard GNU-style compiler flags with `if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "GNU")`.
 
 ## Agent Workflow Rules
-- **Verify builds:** Never conclude a task with uncompiled C++ or CMake changes. Run `cmake --build build` and fix any compiler warnings or errors.
-- **Minimal diffs:** Edit only the files necessary for the requested change. Do not reformat unrelated files.
-- **Missing context:** Inspect `CMakeLists.txt` or existing headers before assuming Qt modules, custom widget classes, or C++ standard versions.
+- **Verify changes.** After changing C++ code, tests, or CMake files, build with the platform’s Debug preset and run the complete CTest suite. Reconfigure first on a fresh checkout or after changing the build configuration. Follow the configure, build, and test commands documented above.
+- **Resolve and report.** Fix build errors, warnings, and test failures introduced by the change. Report any remaining failures or checks you could not complete, and explain why.
+- **Keep diffs focused.** Edit only the files needed for the requested change. Preserve unrelated formatting.
+- **Check project configuration.** Consult the relevant `CMakeLists.txt` for Qt modules and C++ standard requirements. Check existing headers for custom widget declarations.
+- **Temporary diagnostics.** For disposable debugging files, create a unique directory under the system temporary directory or the active build directory. Keep these files out of the source tree and commits. Clean up only files or directories created for the current investigation. If a log is useful for diagnosing an unresolved failure, keep it and report its path.

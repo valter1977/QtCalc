@@ -16,6 +16,9 @@ public:
                             const QMap<QString, VariableInfo> &constants,
                             QWidget *parent = nullptr);
 
+    QTableWidget *variablesTable() const { return m_varsTable; }
+    QTableWidget *constantsTable() const { return m_constsTable; }
+
 signals:
     void clearVariablesRequested();
 

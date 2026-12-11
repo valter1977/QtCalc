@@ -1,4 +1,5 @@
 #include "VariablesDialog.h"
+#include "ThemedSvgIconEngine.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QTableWidget>
@@ -77,7 +78,7 @@ void VariablesDialog::setupUi() {
     QHBoxLayout *btnLayout = new QHBoxLayout();
     
     m_clearBtn = new QPushButton("Clear Variables", this);
-    m_clearBtn->setIcon(QIcon(QStringLiteral(":/icons/clear.svg")));
+    m_clearBtn->setIcon(ThemedIcon::fromResource(QStringLiteral(":/icons/clear.svg")));
     m_clearBtn->setEnabled(!m_variables.isEmpty());
 
     m_closeBtn = new QPushButton("Close", this);

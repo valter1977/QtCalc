@@ -51,6 +51,8 @@ qt_add_executable(QtCalc WIN32
     src/EditorSettings.cpp
     src/LineNumberedEdit.h
     src/LineNumberedEdit.cpp
+    src/ThemedSvgIconEngine.h
+    src/ThemedSvgIconEngine.cpp
     resources/resources.qrc
 )
 
@@ -146,11 +148,14 @@ if(BUILD_TESTING)
         src/VariablesDialog.cpp
         src/HelpDialog.h
         src/HelpDialog.cpp
+        src/ThemedSvgIconEngine.h
+        src/ThemedSvgIconEngine.cpp
         resources/resources.qrc
     )
 
     target_link_libraries(TestMainWindow PRIVATE
         Qt6::Widgets
+        Qt6::Svg
         Qt6::Test
         QtCalcCore
     )

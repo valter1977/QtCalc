@@ -25,6 +25,8 @@ private slots:
     void initTestCase() {
         QCoreApplication::setOrganizationName(QStringLiteral("QtCalcTests"));
         QCoreApplication::setApplicationName(QStringLiteral("QtCalcTests"));
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, QDir::tempPath());
     }
 
     void cleanupTestCase() {
@@ -111,12 +113,11 @@ private slots:
         constants.insert("pi", {3.141592653589793, "Pi"});
 
         VariablesDialog dialog(variables, constants);
-        const QList<QTableWidget *> tables = dialog.findChildren<QTableWidget *>();
-        QCOMPARE(tables.size(), 2);
-        QTableWidget *variablesTable = tables.at(0);
+        QTableWidget *variablesTable = dialog.variablesTable();
+        QVERIFY(variablesTable != nullptr);
         QVERIFY(variablesTable->isSortingEnabled());
         dialog.show();
-        QTRY_VERIFY(variablesTable->isVisible());
+        QCoreApplication::processEvents();
 
         QHeaderView *header = variablesTable->horizontalHeader();
         const int valueColumn = 1;

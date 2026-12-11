@@ -3,6 +3,7 @@
 #include "VariablesDialog.h"
 #include "HelpDialog.h"
 #include "SettingsDialog.h"
+#include "ThemedSvgIconEngine.h"
 
 #include <QToolBar>
 #include <QToolButton>
@@ -89,7 +90,7 @@ void MainWindow::setupUi() {
     QLabel *inputHeader = new QLabel("<b>SCRIPT</b>", this);
     inputHeader->setMargin(4);
 
-    m_actSample = new QAction(QIcon(QStringLiteral(":/icons/document.svg")), "Example", this);
+    m_actSample = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/document.svg")), "Example", this);
     m_actSample->setToolTip("Load sample script");
 
     QToolButton *sampleBtn = new QToolButton(this);
@@ -119,7 +120,7 @@ void MainWindow::setupUi() {
     QLabel *outputHeader = new QLabel("<b>RESULTS</b>", this);
     outputHeader->setMargin(4);
 
-    m_actCopyResults = new QAction(QIcon(QStringLiteral(":/icons/list.svg")), "Copy", this);
+    m_actCopyResults = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Copy", this);
     m_actCopyResults->setToolTip("Copy results to clipboard");
 
     QToolButton *copyBtn = new QToolButton(this);
@@ -166,21 +167,21 @@ void MainWindow::setupToolbar() {
     toolbar->setMovable(false);
     toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
-    m_actVariables = toolbar->addAction(QIcon(QStringLiteral(":/icons/list.svg")), "Variables");
+    m_actVariables = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Variables");
     m_actVariables->setToolTip("List variables & constants");
 
     m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), "Help");
     m_actHelp->setToolTip("Show help file");
 
-    m_actSettings = toolbar->addAction(QIcon(QStringLiteral(":/icons/settings.svg")), "Settings");
+    m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
     m_actSettings->setToolTip("Configure editor font and colors");
 
     toolbar->addSeparator();
 
-    m_actClear = toolbar->addAction(QIcon(QStringLiteral(":/icons/clear.svg")), "Clear");
+    m_actClear = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/clear.svg")), "Clear");
     m_actClear->setToolTip("Clear input & output");
 
-    m_actReset = toolbar->addAction(QIcon(QStringLiteral(":/icons/reset.svg")), "Reset");
+    m_actReset = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/reset.svg")), "Reset");
     m_actReset->setToolTip("Clear all variables");
     m_actReset->setEnabled(false);
 

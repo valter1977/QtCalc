@@ -12,6 +12,8 @@
 #include <QToolBar>
 #include <QHeaderView>
 #include <QTableWidget>
+#include <QToolButton>
+#include <QTemporaryFile>
 #include "MainWindow.h"
 #include "LineNumberedEdit.h"
 #include "SettingsDialog.h"
@@ -261,6 +263,70 @@ private slots:
         combo->setCurrentText("full");
         QString outFull = outputEdit->toPlainText();
         QCOMPARE(outFull, "3.1415926535897931");
+    }
+
+    void testScriptLoadSaveButtonsAndUtf8() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        QVERIFY(input != nullptr);
+
+        QList<QToolButton *> toolButtons = mainWindow.findChildren<QToolButton *>();
+        bool foundOpen = false;
+        bool foundSave = false;
+        bool foundSample = false;
+        for (QToolButton *btn : toolButtons) {
+            if (btn->defaultAction()) {
+                QString text = btn->defaultAction()->text();
+                if (text == "Open") foundOpen = true;
+                else if (text == "Save") foundSave = true;
+                else if (text == "Example") foundSample = true;
+            }
+        }
+        QVERIFY(foundOpen);
+        QVERIFY(foundSave);
+        QVERIFY(foundSample);
+
+        QString testScript = QStringLiteral("# Test UTF-8 script\nπ := 3.14159\nübung := 42\nπ * übung");
+        input->setPlainText(testScript);
+
+        QTemporaryFile tempFile;
+        QVERIFY(tempFile.open());
+        QString tempFileName = tempFile.fileName();
+        tempFile.close();
+
+        mainWindow.saveScriptToFile(tempFileName);
+
+        QFile rawFile(tempFileName);
+        QVERIFY(rawFile.open(QIODevice::ReadOnly));
+        QByteArray rawData = rawFile.readAll();
+        rawFile.close();
+        QVERIFY(rawData.contains("π"));
+        QVERIFY(rawData.contains("übung"));
+
+        input->setPlainText(QString());
+        mainWindow.loadScriptFromFile(tempFileName);
+        QCOMPARE(input->toPlainText(), testScript);
+    }
+
+    void testSaveButtonDisabledWhenInputEmpty() {
+        MainWindow mainWindow;
+        QAction *saveAction = nullptr;
+        for (QAction *action : mainWindow.findChildren<QAction *>()) {
+            if (action->text() == "Save") {
+                saveAction = action;
+                break;
+            }
+        }
+        QVERIFY(saveAction != nullptr);
+
+        QCOMPARE(mainWindow.inputEdit()->toPlainText(), QString());
+        QVERIFY(!saveAction->isEnabled());
+
+        mainWindow.inputEdit()->setPlainText("2 + 2");
+        QVERIFY(saveAction->isEnabled());
+
+        mainWindow.inputEdit()->clear();
+        QVERIFY(!saveAction->isEnabled());
     }
 };
 

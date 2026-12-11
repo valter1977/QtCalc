@@ -32,6 +32,12 @@ private slots:
     void clearAll();
     void copyResults();
     void loadSampleNotebook();
+    void loadScript();
+    void saveScript();
+
+public:
+    void loadScriptFromFile(const QString &fileName);
+    void saveScriptToFile(const QString &fileName);
 
 private:
     void setupUi();
@@ -52,6 +58,8 @@ private:
     QAction *m_actClear = nullptr;
     QAction *m_actCopyResults = nullptr;
     QAction *m_actSample = nullptr;
+    QAction *m_actOpen = nullptr;
+    QAction *m_actSave = nullptr;
 
     QLabel *m_statusLabel = nullptr;
     QCheckBox *m_keepOutputCheckBox = nullptr;

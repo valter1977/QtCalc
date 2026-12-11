@@ -20,46 +20,16 @@
 #include <QTextCursor>
 #include <QStyle>
 #include <QMessageBox>
+#include <QFileDialog>
+#include <QStringConverter>
+#include <QFile>
+#include <QTextStream>
 #include <QIcon>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPixmap>
 #include <QtMath>
 
-namespace {
-QIcon createSettingsIcon() {
-    constexpr int iconSize = 32;
-    constexpr qreal center = iconSize / 2.0;
-    constexpr qreal pi = 3.14159265358979323846;
-    constexpr qreal radii[] = {12.0, 12.0, 9.0, 9.0};
-    constexpr int toothCount = 12;
-    constexpr int pointsPerTooth = 4;
-
-    QPainterPath gear;
-    for (int i = 0; i < toothCount * pointsPerTooth; ++i) {
-        const qreal angle = 2.0 * pi * i / (toothCount * pointsPerTooth) - pi / 2.0;
-        const qreal radius = radii[i % pointsPerTooth];
-        const QPointF point(center + radius * qCos(angle), center + radius * qSin(angle));
-        if (i == 0) {
-            gear.moveTo(point);
-        } else {
-            gear.lineTo(point);
-        }
-    }
-    gear.closeSubpath();
-    gear.addEllipse(QPointF(center, center), 4.0, 4.0);
-    gear.setFillRule(Qt::OddEvenFill);
-
-    QPixmap pixmap(iconSize, iconSize);
-    pixmap.fill(Qt::transparent);
-    QPainter painter(&pixmap);
-    painter.setRenderHint(QPainter::Antialiasing);
-    painter.setPen(Qt::NoPen);
-    painter.setBrush(QApplication::palette().color(QPalette::WindowText));
-    painter.drawPath(gear);
-    return QIcon(pixmap);
-}
-}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
@@ -98,8 +68,27 @@ void MainWindow::setupUi() {
     sampleBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     sampleBtn->setAutoRaise(true);
 
+    m_actOpen = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/open.svg")), "Open", this);
+    m_actOpen->setToolTip("Load script from file");
+
+    QToolButton *openBtn = new QToolButton(this);
+    openBtn->setDefaultAction(m_actOpen);
+    openBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    openBtn->setAutoRaise(true);
+
+    m_actSave = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/save.svg")), "Save", this);
+    m_actSave->setToolTip("Save script to file");
+    m_actSave->setEnabled(false);
+
+    QToolButton *saveBtn = new QToolButton(this);
+    saveBtn->setDefaultAction(m_actSave);
+    saveBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    saveBtn->setAutoRaise(true);
+
     inputHeaderLayout->addWidget(inputHeader);
     inputHeaderLayout->addStretch();
+    inputHeaderLayout->addWidget(openBtn);
+    inputHeaderLayout->addWidget(saveBtn);
     inputHeaderLayout->addWidget(sampleBtn);
 
     m_inputEdit = new LineNumberedEdit(this);
@@ -190,6 +179,8 @@ void MainWindow::setupToolbar() {
     connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
     connect(m_actSample, &QAction::triggered, this, &MainWindow::loadSampleNotebook);
+    connect(m_actOpen, &QAction::triggered, this, &MainWindow::loadScript);
+    connect(m_actSave, &QAction::triggered, this, &MainWindow::saveScript);
     connect(m_actReset, &QAction::triggered, this, &MainWindow::resetVariables);
     connect(m_actClear, &QAction::triggered, this, &MainWindow::clearAll);
 }
@@ -197,6 +188,13 @@ void MainWindow::setupToolbar() {
 void MainWindow::setupConnections() {
     // Evaluate expressions on Return key press
     connect(m_inputEdit, &LineNumberedEdit::returnPressed, this, &MainWindow::evaluateExpressions);
+
+    connect(m_inputEdit, &QPlainTextEdit::textChanged, this, [this]() {
+        if (m_actSave) {
+            m_actSave->setEnabled(!m_inputEdit->toPlainText().isEmpty());
+        }
+        updateStatusBar();
+    });
 
     // Synchronize vertical scrolling between input and output edits
     connect(m_inputEdit->verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int val) {
@@ -356,4 +354,45 @@ void MainWindow::loadSampleNotebook() {
 
     m_inputEdit->setPlainText(sampleText);
     evaluateExpressions();
+}
+
+void MainWindow::loadScript() {
+    const QString fileName = QFileDialog::getOpenFileName(this, "Open Script", QString(), "Calculator Scripts (*.txt *.calc);;All Files (*.*)");
+    if (!fileName.isEmpty()) {
+        loadScriptFromFile(fileName);
+    }
+}
+
+void MainWindow::loadScriptFromFile(const QString &fileName) {
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, "Error", "Could not open file for reading:\n" + file.errorString());
+        return;
+    }
+
+    QTextStream in(&file);
+    in.setEncoding(QStringConverter::Utf8);
+    m_inputEdit->setPlainText(in.readAll());
+    evaluateExpressions();
+    statusBar()->showMessage("Script loaded from " + fileName, 2000);
+}
+
+void MainWindow::saveScript() {
+    const QString fileName = QFileDialog::getSaveFileName(this, "Save Script", QString(), "Calculator Scripts (*.txt *.calc);;All Files (*.*)");
+    if (!fileName.isEmpty()) {
+        saveScriptToFile(fileName);
+    }
+}
+
+void MainWindow::saveScriptToFile(const QString &fileName) {
+    QFile file(fileName);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
+        QMessageBox::warning(this, "Error", "Could not open file for writing:\n" + file.errorString());
+        return;
+    }
+
+    QTextStream out(&file);
+    out.setEncoding(QStringConverter::Utf8);
+    out << m_inputEdit->toPlainText();
+    statusBar()->showMessage("Script saved to " + fileName, 2000);
 }

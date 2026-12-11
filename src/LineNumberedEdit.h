@@ -3,6 +3,7 @@
 
 #include <QPlainTextEdit>
 #include <QWidget>
+#include "EditorSettings.h"
 
 class QKeyEvent;
 
@@ -12,6 +13,7 @@ class LineNumberedEdit : public QPlainTextEdit {
 public:
     explicit LineNumberedEdit(QWidget *parent = nullptr);
 
+    void applySettings();
     void lineNumberAreaPaintEvent(QPaintEvent *event);
     int lineNumberAreaWidth();
 
@@ -29,6 +31,7 @@ private slots:
 
 private:
     QWidget *m_lineNumberArea = nullptr;
+    EditorSettings m_editorSettings;
 };
 
 class LineNumberArea : public QWidget {

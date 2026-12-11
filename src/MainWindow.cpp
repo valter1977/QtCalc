@@ -2,6 +2,7 @@
 #include "LineNumberedEdit.h"
 #include "VariablesDialog.h"
 #include "HelpDialog.h"
+#include "SettingsDialog.h"
 
 #include <QToolBar>
 #include <QToolButton>
@@ -18,6 +19,46 @@
 #include <QTextCursor>
 #include <QStyle>
 #include <QMessageBox>
+#include <QIcon>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPixmap>
+#include <QtMath>
+
+namespace {
+QIcon createSettingsIcon() {
+    constexpr int iconSize = 32;
+    constexpr qreal center = iconSize / 2.0;
+    constexpr qreal pi = 3.14159265358979323846;
+    constexpr qreal radii[] = {12.0, 12.0, 9.0, 9.0};
+    constexpr int toothCount = 12;
+    constexpr int pointsPerTooth = 4;
+
+    QPainterPath gear;
+    for (int i = 0; i < toothCount * pointsPerTooth; ++i) {
+        const qreal angle = 2.0 * pi * i / (toothCount * pointsPerTooth) - pi / 2.0;
+        const qreal radius = radii[i % pointsPerTooth];
+        const QPointF point(center + radius * qCos(angle), center + radius * qSin(angle));
+        if (i == 0) {
+            gear.moveTo(point);
+        } else {
+            gear.lineTo(point);
+        }
+    }
+    gear.closeSubpath();
+    gear.addEllipse(QPointF(center, center), 4.0, 4.0);
+    gear.setFillRule(Qt::OddEvenFill);
+
+    QPixmap pixmap(iconSize, iconSize);
+    pixmap.fill(Qt::transparent);
+    QPainter painter(&pixmap);
+    painter.setRenderHint(QPainter::Antialiasing);
+    painter.setPen(Qt::NoPen);
+    painter.setBrush(QApplication::palette().color(QPalette::WindowText));
+    painter.drawPath(gear);
+    return QIcon(pixmap);
+}
+}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
@@ -131,6 +172,9 @@ void MainWindow::setupToolbar() {
     m_actFunctions = toolbar->addAction(style()->standardIcon(QStyle::SP_MessageBoxInformation), "Help");
     m_actFunctions->setToolTip("Show documentation for mathematical functions, operators, and constants");
 
+    m_actSettings = toolbar->addAction(createSettingsIcon(), "Settings");
+    m_actSettings->setToolTip("Configure editor font and colors");
+
     toolbar->addSeparator();
 
     m_actReset = toolbar->addAction(style()->standardIcon(QStyle::SP_BrowserReload), "Reset");
@@ -142,6 +186,7 @@ void MainWindow::setupToolbar() {
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showHelpDialog);
+    connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
     connect(m_actSample, &QAction::triggered, this, &MainWindow::loadSampleNotebook);
     connect(m_actReset, &QAction::triggered, this, &MainWindow::resetVariables);
@@ -208,15 +253,12 @@ void MainWindow::evaluateExpressions() {
             if (line.text.isEmpty()) {
                 continue;
             }
-            format.setForeground(palette().color(QPalette::PlaceholderText));
-            cursor.setBlockCharFormat(format);
-            cursor.insertText(line.source, format);
+            cursor.insertText(line.source);
         } else if (line.kind == ScriptLineKind::Error) {
             format.setForeground(QColor("#d32f2f"));
             format.setFontWeight(QFont::Bold);
             cursor.insertText(line.text, format);
         } else {
-            format.setForeground(palette().color(QPalette::Text));
             const QString value = QString::number(line.value, 'g', precision);
             if (line.kind == ScriptLineKind::Assignment) {
                 cursor.insertText(QString("%1 = %2").arg(line.text, value), format);
@@ -256,6 +298,14 @@ void MainWindow::showVariablesDialog() {
 void MainWindow::showHelpDialog() {
     HelpDialog dialog(this);
     dialog.exec();
+}
+
+void MainWindow::showSettingsDialog() {
+    SettingsDialog dialog(this);
+    if (dialog.exec() == QDialog::Accepted) {
+        m_inputEdit->applySettings();
+        m_outputEdit->applySettings();
+    }
 }
 
 void MainWindow::resetVariables() {

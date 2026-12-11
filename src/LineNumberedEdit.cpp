@@ -1,5 +1,7 @@
 #include "LineNumberedEdit.h"
+#include <QApplication>
 #include <QPainter>
+#include <QPalette>
 #include <QTextBlock>
 #include <QFontDatabase>
 #include <QKeyEvent>
@@ -45,19 +47,43 @@ static QHash<QChar, QChar> loadCharacterSequences() {
 LineNumberedEdit::LineNumberedEdit(QWidget *parent) : QPlainTextEdit(parent) {
     m_lineNumberArea = new LineNumberArea(this);
 
-    // Disable word-wrapping
     setLineWrapMode(QPlainTextEdit::NoWrap);
-
-    // Set monospace font
-    QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
-    font.setPointSize(11);
-    setFont(font);
+    applySettings();
 
     connect(this, &LineNumberedEdit::blockCountChanged, this, &LineNumberedEdit::updateLineNumberAreaWidth);
     connect(this, &LineNumberedEdit::updateRequest, this, &LineNumberedEdit::updateLineNumberArea);
     connect(this, &LineNumberedEdit::cursorPositionChanged, this, &LineNumberedEdit::highlightCurrentLine);
+    connect(document(), &QTextDocument::contentsChanged, this, &LineNumberedEdit::highlightCurrentLine);
 
     updateLineNumberAreaWidth(0);
+    highlightCurrentLine();
+}
+
+void LineNumberedEdit::applySettings() {
+    m_editorSettings = EditorSettings::load();
+
+    QFont editorFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (!m_editorSettings.useSystemFont) {
+        editorFont.setFamily(m_editorSettings.fontFamily);
+        editorFont.setPointSize(qBound(6, m_editorSettings.fontSize, 48));
+    }
+    setFont(editorFont);
+
+    if (m_editorSettings.useSystemColors) {
+        setPalette(QPalette());
+    } else {
+        QPalette editorPalette = QApplication::palette(this);
+        editorPalette.setColor(QPalette::Base, m_editorSettings.backgroundColor);
+        editorPalette.setColor(QPalette::AlternateBase, m_editorSettings.backgroundColor);
+        editorPalette.setColor(QPalette::Text, m_editorSettings.textColor);
+        editorPalette.setColor(QPalette::PlaceholderText, m_editorSettings.textColor);
+        setPalette(editorPalette);
+    }
+
+    updateLineNumberAreaWidth(0);
+    highlightCurrentLine();
+    viewport()->update();
+    m_lineNumberArea->update();
 }
 
 int LineNumberedEdit::lineNumberAreaWidth() {
@@ -171,23 +197,21 @@ void LineNumberedEdit::keyPressEvent(QKeyEvent *event) {
 void LineNumberedEdit::highlightCurrentLine() {
     QList<QTextEdit::ExtraSelection> extraSelections;
 
-    if (!isReadOnly() && !document()->isEmpty()) {
+    if (!document()->isEmpty()) {
         QTextEdit::ExtraSelection selection;
-        QColor baseColor = palette().color(QPalette::Base);
-        QColor highlightColor = palette().color(QPalette::Highlight);
-        bool isDark = baseColor.lightness() < 128;
-
-        QColor lineColor;
-        if (isDark) {
-            // In dark themes, .lighter() makes the highlight bright/washed out, causing minimal
-            // contrast with light text. Use a semi-transparent overlay or darker shade instead.
-            lineColor = highlightColor;
-            lineColor.setAlpha(60);
+        if (m_editorSettings.useSystemHighlightColors) {
+            const QColor baseColor = palette().color(QPalette::Base);
+            QColor lineColor = palette().color(QPalette::Highlight);
+            if (baseColor.lightness() < 128) {
+                lineColor.setAlpha(60);
+            } else {
+                lineColor = lineColor.lighter(180);
+            }
+            selection.format.setBackground(lineColor);
         } else {
-            lineColor = highlightColor.lighter(180);
+            selection.format.setBackground(m_editorSettings.currentLineBackgroundColor);
+            selection.format.setForeground(m_editorSettings.currentLineTextColor);
         }
-
-        selection.format.setBackground(lineColor);
         selection.format.setProperty(QTextFormat::FullWidthSelection, true);
         selection.cursor = textCursor();
         selection.cursor.clearSelection();

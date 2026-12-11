@@ -45,6 +45,10 @@ qt_add_executable(QtCalc WIN32
     src/VariablesDialog.cpp
     src/HelpDialog.h
     src/HelpDialog.cpp
+    src/SettingsDialog.h
+    src/SettingsDialog.cpp
+    src/EditorSettings.h
+    src/EditorSettings.cpp
     src/LineNumberedEdit.h
     src/LineNumberedEdit.cpp
     resources/resources.qrc
@@ -88,6 +92,8 @@ if(BUILD_TESTING)
         tests/TestLineNumberedEdit.cpp
         src/LineNumberedEdit.h
         src/LineNumberedEdit.cpp
+        src/EditorSettings.h
+        src/EditorSettings.cpp
         resources/resources.qrc
     )
 
@@ -113,6 +119,10 @@ if(BUILD_TESTING)
         tests/TestMainWindow.cpp
         src/MainWindow.h
         src/MainWindow.cpp
+        src/SettingsDialog.h
+        src/SettingsDialog.cpp
+        src/EditorSettings.h
+        src/EditorSettings.cpp
         src/LineNumberedEdit.h
         src/LineNumberedEdit.cpp
         src/VariablesDialog.h

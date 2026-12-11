@@ -2,17 +2,105 @@
 #include <QAction>
 #include <QComboBox>
 #include <QCheckBox>
+#include <QDialogButtonBox>
+#include <QFontDatabase>
 #include <QMessageBox>
+#include <QPushButton>
+#include <QSettings>
+#include <QSpinBox>
 #include <QTimer>
 #include <QToolBar>
 #include "MainWindow.h"
 #include "LineNumberedEdit.h"
+#include "SettingsDialog.h"
+#include "EditorSettings.h"
 #include "VariablesDialog.h"
 
 class TestMainWindow : public QObject {
     Q_OBJECT
 
 private slots:
+    void initTestCase() {
+        QCoreApplication::setOrganizationName(QStringLiteral("QtCalcTests"));
+        QCoreApplication::setApplicationName(QStringLiteral("QtCalcTests"));
+    }
+
+    void cleanupTestCase() {
+        QSettings settings;
+        settings.clear();
+        settings.sync();
+    }
+
+    void testCustomSettingsApplyToBothEditors() {
+        struct RestoreSettings {
+            EditorSettings settings;
+            ~RestoreSettings() { settings.save(); }
+        } restore{EditorSettings::load()};
+
+        EditorSettings customSettings = restore.settings;
+        customSettings.useSystemFont = false;
+        customSettings.fontFamily = QFontDatabase::systemFont(QFontDatabase::FixedFont).family();
+        customSettings.fontSize = 17;
+        customSettings.useSystemColors = false;
+        customSettings.backgroundColor = QColor("#112233");
+        customSettings.textColor = QColor("#aabbcc");
+        customSettings.useSystemHighlightColors = false;
+        customSettings.currentLineBackgroundColor = QColor("#334455");
+        customSettings.currentLineTextColor = QColor("#ddeeff");
+        QVERIFY(customSettings.save());
+
+        MainWindow mainWindow;
+        for (LineNumberedEdit *edit : {mainWindow.inputEdit(), mainWindow.outputEdit()}) {
+            QCOMPARE(edit->font().pointSize(), 17);
+            QCOMPARE(edit->palette().color(QPalette::Base), customSettings.backgroundColor);
+            QCOMPARE(edit->palette().color(QPalette::Text), customSettings.textColor);
+            edit->setPlainText(QStringLiteral("test"));
+            QCOMPARE(edit->extraSelections().size(), 1);
+            QCOMPARE(edit->extraSelections().first().format.background().color(),
+                     customSettings.currentLineBackgroundColor);
+            QCOMPARE(edit->extraSelections().first().format.foreground().color(),
+                     customSettings.currentLineTextColor);
+        }
+        QCOMPARE(mainWindow.inputEdit()->font().family(), mainWindow.outputEdit()->font().family());
+    }
+
+    void testSettingsDialogSavesFontPreferences() {
+        struct RestoreSettings {
+            EditorSettings settings;
+            ~RestoreSettings() { settings.save(); }
+        } restore{EditorSettings::load()};
+
+        MainWindow mainWindow;
+        QToolBar *toolbar = mainWindow.findChild<QToolBar *>();
+        QVERIFY(toolbar != nullptr);
+        QAction *settingsAction = nullptr;
+        for (QAction *action : toolbar->actions()) {
+            if (action->text() == "Settings") {
+                settingsAction = action;
+                break;
+            }
+        }
+        QVERIFY(settingsAction != nullptr);
+        QVERIFY(!settingsAction->icon().isNull());
+
+        SettingsDialog dialog(&mainWindow);
+        QCheckBox *useSystemFont = dialog.findChild<QCheckBox *>("useSystemFontCheckBox");
+        QSpinBox *fontSize = dialog.findChild<QSpinBox *>("fontSizeSpinBox");
+        QVERIFY(useSystemFont != nullptr);
+        QVERIFY(fontSize != nullptr);
+        useSystemFont->setChecked(false);
+        fontSize->setValue(17);
+        dialog.accept();
+
+        const EditorSettings savedSettings = EditorSettings::load();
+        QVERIFY(!savedSettings.useSystemFont);
+        QCOMPARE(savedSettings.fontSize, 17);
+        mainWindow.inputEdit()->applySettings();
+        mainWindow.outputEdit()->applySettings();
+        QCOMPARE(mainWindow.inputEdit()->font().pointSize(), 17);
+        QCOMPARE(mainWindow.outputEdit()->font().pointSize(), 17);
+    }
+
     void testVariablesDialog() {
         QMap<QString, VariableInfo> variables;
         variables.insert("radius", {5.5, "Radius"});
@@ -107,6 +195,7 @@ private slots:
         input->setPlainText("pi");
         mainWindow.evaluateExpressions();
         QCOMPARE(output->toPlainText(), "3.1415927");
+        QCOMPARE(output->extraSelections().size(), 1);
 
         keepOutput->setChecked(true);
         input->setPlainText("e");

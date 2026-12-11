@@ -10,6 +10,8 @@
 #include <QSpinBox>
 #include <QTimer>
 #include <QToolBar>
+#include <QHeaderView>
+#include <QTableWidget>
 #include "MainWindow.h"
 #include "LineNumberedEdit.h"
 #include "SettingsDialog.h"
@@ -103,13 +105,27 @@ private slots:
 
     void testVariablesDialog() {
         QMap<QString, VariableInfo> variables;
-        variables.insert("radius", {5.5, "Radius"});
+        variables.insert("alpha", {10.0, "First"});
+        variables.insert("beta", {2.0, "Second"});
         QMap<QString, VariableInfo> constants;
         constants.insert("pi", {3.141592653589793, "Pi"});
 
         VariablesDialog dialog(variables, constants);
-        QTest::qWait(50);
+        const QList<QTableWidget *> tables = dialog.findChildren<QTableWidget *>();
+        QCOMPARE(tables.size(), 2);
+        QTableWidget *variablesTable = tables.at(0);
+        QVERIFY(variablesTable->isSortingEnabled());
+        dialog.show();
+        QTRY_VERIFY(variablesTable->isVisible());
 
+        QHeaderView *header = variablesTable->horizontalHeader();
+        const int valueColumn = 1;
+        const int clickX = header->sectionPosition(valueColumn) + header->sectionSize(valueColumn) / 2;
+        QTest::mouseClick(header->viewport(), Qt::LeftButton, Qt::NoModifier,
+                          QPoint(clickX, header->height() / 2));
+
+        QCOMPARE(variablesTable->item(0, valueColumn)->text(), QStringLiteral("2"));
+        QCOMPARE(variablesTable->item(1, valueColumn)->text(), QStringLiteral("10"));
     }
 
     void testResetActionClearsVariablesOnly() {

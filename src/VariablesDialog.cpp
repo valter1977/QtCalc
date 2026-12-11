@@ -6,6 +6,25 @@
 #include <QPushButton>
 #include <QTabWidget>
 #include <QLabel>
+#include <QStyle>
+
+namespace {
+class NumericTableWidgetItem : public QTableWidgetItem {
+public:
+    using QTableWidgetItem::QTableWidgetItem;
+
+    bool operator<(const QTableWidgetItem &other) const override {
+        bool thisIsNumber = false;
+        bool otherIsNumber = false;
+        const double thisValue = text().toDouble(&thisIsNumber);
+        const double otherValue = other.text().toDouble(&otherIsNumber);
+        if (thisIsNumber && otherIsNumber) {
+            return thisValue < otherValue;
+        }
+        return QTableWidgetItem::operator<(other);
+    }
+};
+}
 
 VariablesDialog::VariablesDialog(const QMap<QString, VariableInfo> &variables,
                                  const QMap<QString, VariableInfo> &constants,
@@ -62,7 +81,7 @@ void VariablesDialog::setupUi() {
     m_clearBtn->setEnabled(!m_variables.isEmpty());
 
     m_closeBtn = new QPushButton("Close", this);
-    m_closeBtn->setIcon(QIcon(QStringLiteral(":/icons/close.svg")));
+    m_closeBtn->setIcon(style()->standardIcon(QStyle::SP_DialogCloseButton));
     m_closeBtn->setDefault(true);
 
     btnLayout->addWidget(m_clearBtn);
@@ -83,12 +102,14 @@ void VariablesDialog::setupUi() {
 }
 
 void VariablesDialog::populateTables() {
+    m_varsTable->setSortingEnabled(false);
+    m_constsTable->setSortingEnabled(false);
     m_varsTable->setRowCount(0);
     int row = 0;
     for (auto it = m_variables.constBegin(); it != m_variables.constEnd(); ++it) {
         m_varsTable->insertRow(row);
         m_varsTable->setItem(row, 0, new QTableWidgetItem(it.key()));
-        m_varsTable->setItem(row, 1, new QTableWidgetItem(QString::number(it.value().value, 'g', 12)));
+        m_varsTable->setItem(row, 1, new NumericTableWidgetItem(QString::number(it.value().value, 'g', 12)));
         m_varsTable->setItem(row, 2, new QTableWidgetItem(it.value().description));
         m_varsTable->item(row, 1)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ++row;
@@ -99,7 +120,7 @@ void VariablesDialog::populateTables() {
     for (auto it = m_constants.constBegin(); it != m_constants.constEnd(); ++it) {
         m_constsTable->insertRow(row);
         m_constsTable->setItem(row, 0, new QTableWidgetItem(it.key()));
-        m_constsTable->setItem(row, 1, new QTableWidgetItem(QString::number(it.value().value, 'g', 12)));
+        m_constsTable->setItem(row, 1, new NumericTableWidgetItem(QString::number(it.value().value, 'g', 12)));
         m_constsTable->setItem(row, 2, new QTableWidgetItem(it.value().description));
         m_constsTable->item(row, 1)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ++row;
@@ -107,4 +128,6 @@ void VariablesDialog::populateTables() {
 
     m_varsTable->resizeColumnsToContents();
     m_constsTable->resizeColumnsToContents();
+    m_varsTable->setSortingEnabled(true);
+    m_constsTable->setSortingEnabled(true);
 }

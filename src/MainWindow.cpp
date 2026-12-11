@@ -169,7 +169,7 @@ void MainWindow::setupToolbar() {
     m_actVariables = toolbar->addAction(QIcon(QStringLiteral(":/icons/list.svg")), "Variables");
     m_actVariables->setToolTip("List variables & constants");
 
-    m_actHelp = toolbar->addAction(QIcon(QStringLiteral(":/icons/help.svg")), "Help");
+    m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), "Help");
     m_actHelp->setToolTip("Show help file");
 
     m_actSettings = toolbar->addAction(QIcon(QStringLiteral(":/icons/settings.svg")), "Settings");

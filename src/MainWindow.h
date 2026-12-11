@@ -46,7 +46,7 @@ private:
     LineNumberedEdit *m_outputEdit = nullptr;
 
     QAction *m_actVariables = nullptr;
-    QAction *m_actFunctions = nullptr;
+    QAction *m_actHelp = nullptr;
     QAction *m_actSettings = nullptr;
     QAction *m_actReset = nullptr;
     QAction *m_actClear = nullptr;

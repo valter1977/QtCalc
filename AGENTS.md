@@ -6,13 +6,19 @@
 - Currently developed and built on **Linux** (ensure all new code remains portable across Windows, macOS, and Linux).
 
 ## Build & Verification Commands
-Always build after modifying C++ or CMake files:
-- **Configure (if `build/` is missing):** `cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON`
-- **Build:** `cmake --build build`
-Run tests if any are available:
-- **Test (if tests are configured):** `ctest --test-dir build --output-on-failure`
+Always build and run tests (if configured) after modifying C++ or CMake files.
 
-*(Note: Ninja automatically parallelizes builds across all CPU cores. Do not re-run `cmake -B build` without `-G Ninja`.)*
+### IDE / Visual Studio Agents
+- If running inside an IDE with native CMake integration (such as Visual Studio), prefer the IDE's built-in **Build** and **Test Explorer / CTest** tools first.
+- If using terminal commands on Windows and `cmake` or `cl.exe` is not on `PATH`, locate an existing configured build directory under `build/` (e.g., `build/windows-msvc-debug`) or initialize the Visual Studio Developer environment before invoking CLI tools.
+
+### Command-Line Workflow (Presets)
+Use the active platform preset (`linux-debug` on Linux, `windows-msvc-debug` on Windows):
+- **Configure (if build directory is missing):** `cmake --preset <preset>`
+- **Build:** `cmake --build --preset <preset>`
+- **Test:** `ctest --preset <preset>`
+
+*(Note: Ninja automatically parallelizes builds across all CPU cores. Do not re-configure manually without `--preset` or `-G Ninja`.)*
 
 ## Architecture & Directory Layout
 - `src/` — Application source and headers (`.cpp`, `.h`)

@@ -11,7 +11,7 @@ VariablesDialog::VariablesDialog(const QMap<QString, VariableInfo> &variables,
                                  const QMap<QString, VariableInfo> &constants,
                                  QWidget *parent)
     : QDialog(parent), m_variables(variables), m_constants(constants) {
-    setWindowTitle("Variables & Constants in Memory");
+    setWindowTitle("Variables & Constants");
     resize(640, 400);
     setupUi();
     populateTables();
@@ -33,7 +33,6 @@ void VariablesDialog::setupUi() {
     m_varsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
     m_varsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_varsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_varsTable->setAlternatingRowColors(true);
 
     varsLayout->addWidget(m_varsTable);
     tabs->addTab(varsTab, QString("Variables (%1)").arg(m_variables.size()));
@@ -49,7 +48,6 @@ void VariablesDialog::setupUi() {
     m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
     m_constsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_constsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    m_constsTable->setAlternatingRowColors(true);
 
     constsLayout->addWidget(m_constsTable);
     tabs->addTab(constsTab, QString("Constants (%1)").arg(m_constants.size()));
@@ -60,10 +58,11 @@ void VariablesDialog::setupUi() {
     QHBoxLayout *btnLayout = new QHBoxLayout();
     
     m_clearBtn = new QPushButton("Clear Variables", this);
-    m_clearBtn->setIcon(QIcon::fromTheme("edit-clear"));
+    m_clearBtn->setIcon(QIcon(QStringLiteral(":/icons/clear.svg")));
     m_clearBtn->setEnabled(!m_variables.isEmpty());
 
     m_closeBtn = new QPushButton("Close", this);
+    m_closeBtn->setIcon(QIcon(QStringLiteral(":/icons/close.svg")));
     m_closeBtn->setDefault(true);
 
     btnLayout->addWidget(m_clearBtn);

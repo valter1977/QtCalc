@@ -12,7 +12,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 # Qt dependencies
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Svg)
 
 qt_standard_project_setup()
 
@@ -54,11 +54,28 @@ qt_add_executable(QtCalc WIN32
     resources/resources.qrc
 )
 
-target_link_libraries(QtCalc PRIVATE Qt6::Widgets QtCalcCore)
+target_link_libraries(QtCalc PRIVATE Qt6::Widgets Qt6::Svg QtCalcCore)
 
 target_include_directories(QtCalc PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
+
+if(WIN32)
+    # Locate windeployqt next to Qt's qmake/moc binaries
+    get_target_property(_qmake_executable Qt6::qmake IMPORTED_LOCATION)
+    get_filename_component(_qt_bin_dir "${_qmake_executable}" DIRECTORY)
+    find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${_qt_bin_dir}")
+
+    if(WINDEPLOYQT_EXECUTABLE)
+        add_custom_command(TARGET QtCalc POST_BUILD
+            COMMAND "$<$<CONFIG:Release>:${WINDEPLOYQT_EXECUTABLE}>"
+                    "$<$<CONFIG:Release>:--no-compiler-runtime>"
+                    "$<$<CONFIG:Release>:--no-translations>"
+                    "$<$<CONFIG:Release>:$<TARGET_FILE:QtCalc>>"
+            COMMENT "Deploying Qt6 runtime dependencies for Release build..."
+        )
+    endif()
+endif()
 
 # Tests
 if(BUILD_TESTING)

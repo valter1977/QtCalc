@@ -89,8 +89,8 @@ void MainWindow::setupUi() {
     QLabel *inputHeader = new QLabel("<b>SCRIPT</b>", this);
     inputHeader->setMargin(4);
 
-    m_actSample = new QAction(style()->standardIcon(QStyle::SP_FileIcon), "Example", this);
-    m_actSample->setToolTip("Load example script");
+    m_actSample = new QAction(QIcon(QStringLiteral(":/icons/document.svg")), "Example", this);
+    m_actSample->setToolTip("Load sample script");
 
     QToolButton *sampleBtn = new QToolButton(this);
     sampleBtn->setDefaultAction(m_actSample);
@@ -119,7 +119,7 @@ void MainWindow::setupUi() {
     QLabel *outputHeader = new QLabel("<b>RESULTS</b>", this);
     outputHeader->setMargin(4);
 
-    m_actCopyResults = new QAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Copy", this);
+    m_actCopyResults = new QAction(QIcon(QStringLiteral(":/icons/list.svg")), "Copy", this);
     m_actCopyResults->setToolTip("Copy results to clipboard");
 
     QToolButton *copyBtn = new QToolButton(this);
@@ -166,26 +166,26 @@ void MainWindow::setupToolbar() {
     toolbar->setMovable(false);
     toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
-    m_actVariables = toolbar->addAction(style()->standardIcon(QStyle::SP_FileDialogContentsView), "List Variables");
-    m_actVariables->setToolTip("View all variables and constants currently stored in memory");
+    m_actVariables = toolbar->addAction(QIcon(QStringLiteral(":/icons/list.svg")), "Variables");
+    m_actVariables->setToolTip("List variables & constants");
 
-    m_actFunctions = toolbar->addAction(style()->standardIcon(QStyle::SP_MessageBoxInformation), "Help");
-    m_actFunctions->setToolTip("Show documentation for mathematical functions, operators, and constants");
+    m_actHelp = toolbar->addAction(QIcon(QStringLiteral(":/icons/help.svg")), "Help");
+    m_actHelp->setToolTip("Show help file");
 
-    m_actSettings = toolbar->addAction(createSettingsIcon(), "Settings");
+    m_actSettings = toolbar->addAction(QIcon(QStringLiteral(":/icons/settings.svg")), "Settings");
     m_actSettings->setToolTip("Configure editor font and colors");
 
     toolbar->addSeparator();
 
-    m_actReset = toolbar->addAction(style()->standardIcon(QStyle::SP_BrowserReload), "Reset");
+    m_actClear = toolbar->addAction(QIcon(QStringLiteral(":/icons/clear.svg")), "Clear");
+    m_actClear->setToolTip("Clear input & output");
+
+    m_actReset = toolbar->addAction(QIcon(QStringLiteral(":/icons/reset.svg")), "Reset");
     m_actReset->setToolTip("Clear all variables");
     m_actReset->setEnabled(false);
 
-    m_actClear = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogDiscardButton), "Clear");
-    m_actClear->setToolTip("Clear input & output");
-
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
-    connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showHelpDialog);
+    connect(m_actHelp, &QAction::triggered, this, &MainWindow::showHelpDialog);
     connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
     connect(m_actSample, &QAction::triggered, this, &MainWindow::loadSampleNotebook);
@@ -338,11 +338,11 @@ void MainWindow::loadSampleNotebook() {
         "# Real numbers and arithmetic exponentiation (^ or **)\n"
         "2^10 + 2**10\n"
         "\n"
-        "# Variable definitions\n"
-        "radius := 5.5 // Radius of the cylinder base\n"
-        "height := 12.0 # Height of the cylinder\n"
-        "base_area := pi * radius^2 // Area of circular base\n"
-        "volume := base_area * height # Total volume of cylinder\n"
+        "# Variables\n"
+        "radius := 5.5           # radius of cylinder base\n"
+        "height := 12.0          # height of cylinder\n"
+        "area := pi * radius^2   # area of circular base\n"
+        "volume := area * height # total volume of cylinder\n"
         "\n"
         "# Mathematical functions\n"
         "sqrt(volume)\n"

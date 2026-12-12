@@ -4,58 +4,118 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
+#include <utility>
 
-bool FunctionRegistry::isBuiltIn(const std::string &name) {
-	static const std::vector<std::string> functions = {
-		"sqrt", "cbrt", "abs", "sin", "cos", "tan", "asin", "acos", "atan", "atan2",
-		"sinh", "cosh", "tanh", "exp", "log", "ln", "log10", "log2", "pow", "floor",
-		"ceil", "round", "trunc", "min", "max", "hypot"
-	};
-	return std::find(functions.begin(), functions.end(), name) != functions.end();
+QString FunctionDefinition::callPattern(const QString &name) const {
+	return QStringLiteral("%1(%2)").arg(name, parameters.join(QStringLiteral(", ")));
 }
 
-double FunctionRegistry::call(const std::string &name, const std::vector<double> &args) {
-	const double result = callUnchecked(name, args);
+FunctionRegistry::FunctionRegistry() {
+	const auto unary = [this](const QString &name, const QString &parameter,
+							  const QString &description,
+							  std::function<double(const std::vector<double> &)> implementation) {
+		registerFunction(name, {{parameter}, description, std::move(implementation)});
+	};
+	const auto binary = [this](const QString &name, const QString &firstParameter,
+							   const QString &secondParameter, const QString &description,
+							   std::function<double(const std::vector<double> &)> implementation) {
+		registerFunction(name, {{firstParameter, secondParameter}, description, std::move(implementation)});
+	};
+
+	unary("sqrt", "x", "Square root of a non-negative number.", [](const auto &a) {
+		if (a[0] < 0) throw DomainException("Domain error: sqrt of negative number");
+		return std::sqrt(a[0]);
+	});
+	unary("cbrt", "x", "Cube root of x", [](const auto &a) { return std::cbrt(a[0]); });
+	unary("abs", "x", "Absolute value of x", [](const auto &a) { return std::abs(a[0]); });
+	unary("sin", "x", "Sine of x (angle in radians)", [](const auto &a) { return std::sin(a[0]); });
+	unary("cos", "x", "Cosine of x (angle in radians)", [](const auto &a) { return std::cos(a[0]); });
+	unary("tan", "x", "Tangent of x (angle in radians)", [](const auto &a) {
+		if (std::abs(std::cos(a[0])) < 1e-15) throw DomainException("Domain error: tan undefined at angle");
+		return std::tan(a[0]);
+	});
+	unary("asin", "x", "Inverse sine of x, for x in [-1, 1]", [](const auto &a) {
+		if (a[0] < -1.0 || a[0] > 1.0) throw DomainException("Domain error: asin out of range [-1, 1]");
+		return std::asin(a[0]);
+	});
+	unary("acos", "x", "Inverse cosine of x, for x in [-1, 1]", [](const auto &a) {
+		if (a[0] < -1.0 || a[0] > 1.0) throw DomainException("Domain error: acos out of range [-1, 1]");
+		return std::acos(a[0]);
+	});
+	unary("atan", "x", "Inverse tangent of x", [](const auto &a) { return std::atan(a[0]); });
+	binary("atan2", "y", "x", "Angle in radians from the positive x-axis to the point (x, y)",
+		   [](const auto &a) { return std::atan2(a[0], a[1]); });
+	unary("sinh", "x", "Hyperbolic sine of x", [](const auto &a) { return std::sinh(a[0]); });
+	unary("cosh", "x", "Hyperbolic cosine of x", [](const auto &a) { return std::cosh(a[0]); });
+	unary("tanh", "x", "Hyperbolic tangent of x", [](const auto &a) { return std::tanh(a[0]); });
+	unary("exp", "x", "The exponential function e^x", [](const auto &a) { return std::exp(a[0]); });
+	unary("log", "x", "Natural logarithm of a positive number", [](const auto &a) {
+		if (a[0] <= 0) throw DomainException("Domain error: log of non-positive number");
+		return std::log(a[0]);
+	});
+	unary("ln", "x", "Natural logarithm of a positive number (alias for log)", [](const auto &a) {
+		if (a[0] <= 0) throw DomainException("Domain error: log of non-positive number");
+		return std::log(a[0]);
+	});
+	unary("log10", "x", "Base-10 logarithm of a positive number", [](const auto &a) {
+		if (a[0] <= 0) throw DomainException("Domain error: log10 of non-positive number");
+		return std::log10(a[0]);
+	});
+	unary("log2", "x", "Base-2 logarithm of a positive number", [](const auto &a) {
+		if (a[0] <= 0) throw DomainException("Domain error: log2 of non-positive number");
+		return std::log2(a[0]);
+	});
+	binary("pow", "a", "x", "Raises a to the power x",
+		   [](const auto &a) { return std::pow(a[0], a[1]); });
+	unary("floor", "x", "Rounds x down to the nearest integer", [](const auto &a) { return std::floor(a[0]); });
+	unary("ceil", "x", "Rounds x up to the nearest integer", [](const auto &a) { return std::ceil(a[0]); });
+	unary("round", "x", "Rounds x to the nearest integer", [](const auto &a) { return std::round(a[0]); });
+	unary("trunc", "x", "Truncates x toward zero", [](const auto &a) { return std::trunc(a[0]); });
+	binary("min", "a", "b", "Returns the smaller of a and b",
+		   [](const auto &a) { return std::min(a[0], a[1]); });
+	binary("max", "a", "b", "Returns the larger of a and b",
+		   [](const auto &a) { return std::max(a[0], a[1]); });
+	binary("hypot", "x", "y", "Returns the length of the hypotenuse for legs x and y",
+		   [](const auto &a) { return std::hypot(a[0], a[1]); });
+}
+
+const QMap<QString, FunctionDefinition> &FunctionRegistry::functions() const {
+	return m_functions;
+}
+
+bool FunctionRegistry::hasFunction(const QString &name) const {
+	return m_functions.contains(name);
+}
+
+double FunctionRegistry::call(const QString &name, const std::vector<double> &args) const {
+	const auto it = m_functions.constFind(name);
+	if (it == m_functions.constEnd()) {
+		throw UndefinedNameException("Unknown function '" + name.toStdString() + "'");
+	}
+	if (args.size() != static_cast<std::size_t>(it.value().parameters.size())) {
+		throw SyntaxException("Function '" + name.toStdString() + "' expects " +
+							  std::to_string(it.value().parameters.size()) + " argument(s), got " +
+							  std::to_string(args.size()));
+	}
+
+	const double result = it.value().implementation(args);
 	if (!std::isfinite(result)) {
 		throw ArithmeticException("Arithmetic overflow or invalid numeric result");
 	}
 	return result;
 }
 
-double FunctionRegistry::callUnchecked(const std::string &name, const std::vector<double> &args) {
-	auto checkArgs = [&](std::size_t expected) {
-		if (args.size() != expected) {
-			throw SyntaxException("Function '" + name + "' expects " +
-									 std::to_string(expected) + " argument(s), got " +
-									 std::to_string(args.size()));
+void FunctionRegistry::registerFunction(const QString &name, FunctionDefinition definition) {
+	if (name.isEmpty() || definition.description.trimmed().isEmpty() || !definition.implementation) {
+		throw std::invalid_argument("A function requires a name, description, and implementation");
+	}
+	for (int i = 0; i < definition.parameters.size(); ++i) {
+		if (definition.parameters[i].trimmed().isEmpty() || definition.parameters.count(definition.parameters[i]) != 1) {
+			throw std::invalid_argument("Function parameter names must be non-empty and unique");
 		}
-	};
-
-	if (name == "sqrt") { checkArgs(1); if (args[0] < 0) throw DomainException("Domain error: sqrt of negative number"); return std::sqrt(args[0]); }
-	if (name == "cbrt") { checkArgs(1); return std::cbrt(args[0]); }
-	if (name == "abs") { checkArgs(1); return std::abs(args[0]); }
-	if (name == "sin") { checkArgs(1); return std::sin(args[0]); }
-	if (name == "cos") { checkArgs(1); return std::cos(args[0]); }
-	if (name == "tan") { checkArgs(1); if (std::abs(std::cos(args[0])) < 1e-15) throw DomainException("Domain error: tan undefined at angle"); return std::tan(args[0]); }
-	if (name == "asin") { checkArgs(1); if (args[0] < -1.0 || args[0] > 1.0) throw DomainException("Domain error: asin out of range [-1, 1]"); return std::asin(args[0]); }
-	if (name == "acos") { checkArgs(1); if (args[0] < -1.0 || args[0] > 1.0) throw DomainException("Domain error: acos out of range [-1, 1]"); return std::acos(args[0]); }
-	if (name == "atan") { checkArgs(1); return std::atan(args[0]); }
-	if (name == "atan2") { checkArgs(2); return std::atan2(args[0], args[1]); }
-	if (name == "sinh") { checkArgs(1); return std::sinh(args[0]); }
-	if (name == "cosh") { checkArgs(1); return std::cosh(args[0]); }
-	if (name == "tanh") { checkArgs(1); return std::tanh(args[0]); }
-	if (name == "exp") { checkArgs(1); return std::exp(args[0]); }
-	if (name == "log" || name == "ln") { checkArgs(1); if (args[0] <= 0) throw DomainException("Domain error: log of non-positive number"); return std::log(args[0]); }
-	if (name == "log10") { checkArgs(1); if (args[0] <= 0) throw DomainException("Domain error: log10 of non-positive number"); return std::log10(args[0]); }
-	if (name == "log2") { checkArgs(1); if (args[0] <= 0) throw DomainException("Domain error: log2 of non-positive number"); return std::log2(args[0]); }
-	if (name == "pow") { checkArgs(2); return std::pow(args[0], args[1]); }
-	if (name == "floor") { checkArgs(1); return std::floor(args[0]); }
-	if (name == "ceil") { checkArgs(1); return std::ceil(args[0]); }
-	if (name == "round") { checkArgs(1); return std::round(args[0]); }
-	if (name == "trunc") { checkArgs(1); return std::trunc(args[0]); }
-	if (name == "min") { checkArgs(2); return std::min(args[0], args[1]); }
-	if (name == "max") { checkArgs(2); return std::max(args[0], args[1]); }
-	if (name == "hypot") { checkArgs(2); return std::hypot(args[0], args[1]); }
-
-	throw UndefinedNameException("Unknown function '" + name + "'");
+	}
+	if (m_functions.contains(name)) {
+		throw std::invalid_argument("Function name is already registered: " + name.toStdString());
+	}
+	m_functions.insert(name, std::move(definition));
 }

@@ -53,5 +53,5 @@ double FunctionExpression::evaluate(const Evaluator &evaluator) const {
 	for (const ExpressionPtr &argument : m_arguments) {
 		values.push_back(argument->evaluate(evaluator));
 	}
-	return FunctionRegistry::call(m_name, values);
+	return evaluator.callFunction(QString::fromStdString(m_name), values);
 }

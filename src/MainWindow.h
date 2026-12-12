@@ -10,6 +10,7 @@ class QAction;
 class QLabel;
 class QCheckBox;
 class QComboBox;
+class HelpDialog;
 class PlotDialog;
 
 class MainWindow : public QMainWindow {
@@ -27,6 +28,7 @@ public slots:
 
 private slots:
     void showVariablesDialog();
+    void showFunctionsDialog();
     void showHelpDialog();
     void showSettingsDialog();
     void resetVariables();
@@ -54,6 +56,7 @@ private:
     LineNumberedEdit *m_outputEdit = nullptr;
 
     QAction *m_actVariables = nullptr;
+    QAction *m_actFunctions = nullptr;
     QAction *m_actHelp = nullptr;
     QAction *m_actSettings = nullptr;
     QAction *m_actReset = nullptr;
@@ -68,6 +71,7 @@ private:
     QCheckBox *m_keepOutputCheckBox = nullptr;
     QComboBox *m_precisionComboBox = nullptr;
     bool m_syncingScroll = false;
+    HelpDialog *m_helpDialog = nullptr;
     PlotDialog *m_plotDialog = nullptr;
 };
 

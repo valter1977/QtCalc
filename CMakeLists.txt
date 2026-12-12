@@ -46,6 +46,8 @@ qt_add_executable(QtCalc WIN32
     src/MainWindow.cpp
     src/VariablesDialog.h
     src/VariablesDialog.cpp
+    src/FunctionsDialog.h
+    src/FunctionsDialog.cpp
     src/HelpDialog.h
     src/HelpDialog.cpp
     src/SettingsDialog.h
@@ -153,6 +155,8 @@ if(BUILD_TESTING)
         src/LineNumberedEdit.cpp
         src/VariablesDialog.h
         src/VariablesDialog.cpp
+        src/FunctionsDialog.h
+        src/FunctionsDialog.cpp
         src/HelpDialog.h
         src/HelpDialog.cpp
         src/ThemedSvgIconEngine.h

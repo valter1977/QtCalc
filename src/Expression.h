@@ -2,7 +2,6 @@
 #define EXPRESSION_H
 
 #include "EvalExceptions.h"
-#include "FunctionRegistry.h"
 #include "VariableStore.h"
 
 #include <cmath>

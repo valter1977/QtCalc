@@ -98,6 +98,34 @@ private slots:
         QCOMPARE(eval.evaluateLine("atan2(0, -1)").value, 3.14159265358979323846);
     }
 
+    void testFunctionCatalogAndRegistration() {
+        Evaluator eval;
+        const auto &functions = eval.functions();
+        QCOMPARE(functions.size(), 26);
+        QCOMPARE(functions.value(QStringLiteral("sqrt")).callPattern(QStringLiteral("sqrt")), QStringLiteral("sqrt(x)"));
+        QCOMPARE(functions.value(QStringLiteral("atan2")).callPattern(QStringLiteral("atan2")), QStringLiteral("atan2(y, x)"));
+        for (auto it = functions.constBegin(); it != functions.constEnd(); ++it) {
+            QVERIFY(!it.value().description.trimmed().isEmpty());
+            QVERIFY(static_cast<bool>(it.value().implementation));
+        }
+
+        for (auto it = functions.constBegin(); it != functions.constEnd(); ++it) {
+            const EvalResult assignment = eval.evaluateLine(it.key() + QStringLiteral(" := 1"));
+            QVERIFY(!assignment.success);
+            QVERIFY(!eval.hasVariable(it.key()));
+        }
+
+        eval.registerFunction(QStringLiteral("doubleIt"), {
+            {QStringLiteral("value")},
+            QStringLiteral("Doubles the input value."),
+            [](const std::vector<double> &arguments) { return arguments[0] * 2.0; }
+        });
+        QCOMPARE(eval.evaluateLine(QStringLiteral("doubleIt(4)")).value, 8.0);
+        QCOMPARE(eval.functions().value(QStringLiteral("doubleIt")).callPattern(QStringLiteral("doubleIt")),
+                 QStringLiteral("doubleIt(value)"));
+        QVERIFY(!eval.evaluateLine(QStringLiteral("doubleIt := 1")).success);
+    }
+
     void testCommentsAndBlankLines() {
         Evaluator eval;
         

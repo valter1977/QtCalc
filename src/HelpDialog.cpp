@@ -1,31 +1,59 @@
 #include "HelpDialog.h"
-#include <QVBoxLayout>
-#include <QTextBrowser>
-#include <QPushButton>
+#include "EditorSettings.h"
+
 #include <QFile>
+#include <QFontDatabase>
+#include <QPushButton>
+#include <QShowEvent>
+#include <QTextBrowser>
 #include <QTextStream>
+#include <QVBoxLayout>
 
 HelpDialog::HelpDialog(QWidget *parent) : QDialog(parent) {
-    setWindowTitle("Calculator Functions & Documentation");
+    setWindowTitle("Calculator Help");
+    setModal(false);
     resize(600, 480);
 
     QVBoxLayout *layout = new QVBoxLayout(this);
 
-    QTextBrowser *browser = new QTextBrowser(this);
-    browser->setOpenExternalLinks(true);
+    m_browser = new QTextBrowser(this);
+    m_browser->setOpenExternalLinks(true);
 
     QFile file(QStringLiteral(":/help.html"));
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&file);
         in.setEncoding(QStringConverter::Utf8);
-        browser->setHtml(in.readAll());
+        m_browser->setHtml(in.readAll());
     } else {
-        browser->setHtml("<p><i>Failed to load help documentation.</i></p>");
+        m_browser->setHtml("<p><i>Failed to load help documentation.</i></p>");
     }
 
-    layout->addWidget(browser);
+    layout->addWidget(m_browser);
 
     QPushButton *closeBtn = new QPushButton("Close", this);
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
     layout->addWidget(closeBtn, 0, Qt::AlignRight);
+}
+
+void HelpDialog::updateEditorFont() {
+    const EditorSettings settings = EditorSettings::load();
+    QFont editorFont = QFontDatabase::systemFont(QFontDatabase::FixedFont);
+    if (!settings.useSystemFont) {
+        editorFont.setPointSize(qBound(6, settings.fontSize, 48));
+    }
+
+    QFont browserFont = m_browser->font();
+    if (editorFont.pointSize() > 0) {
+        browserFont.setPointSize(editorFont.pointSize());
+    } else if (editorFont.pixelSize() > 0) {
+        browserFont.setPixelSize(editorFont.pixelSize());
+    } else {
+        browserFont.setPointSize(qBound(6, settings.fontSize, 48));
+    }
+    m_browser->setFont(browserFont);
+}
+
+void HelpDialog::showEvent(QShowEvent *event) {
+    updateEditorFont();
+    QDialog::showEvent(event);
 }

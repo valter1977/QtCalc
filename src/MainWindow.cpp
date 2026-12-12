@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "LineNumberedEdit.h"
 #include "VariablesDialog.h"
+#include "FunctionsDialog.h"
 #include "HelpDialog.h"
 #include "SettingsDialog.h"
 #include "ThemedSvgIconEngine.h"
@@ -160,14 +161,11 @@ void MainWindow::setupToolbar() {
     m_actVariables = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Variables");
     m_actVariables->setToolTip("List variables & constants");
 
-    m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), "Help");
-    m_actHelp->setToolTip("Show help file");
-
-    m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
-    m_actSettings->setToolTip("Configure editor font and colors");
+    m_actFunctions = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Functions");
+    m_actFunctions->setToolTip("List functions");
 
     m_actPlot = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/plot.svg")), "Plotter");
-    m_actPlot->setToolTip("Open plotter dialog");
+    m_actPlot->setToolTip("Open plotter");
 
     toolbar->addSeparator();
 
@@ -178,7 +176,16 @@ void MainWindow::setupToolbar() {
     m_actReset->setToolTip("Clear all variables");
     m_actReset->setEnabled(false);
 
+    toolbar->addSeparator();
+
+    m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
+    m_actSettings->setToolTip("Configure program settings");
+
+    m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), "Help");
+    m_actHelp->setToolTip("Show help file");
+
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
+    connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showFunctionsDialog);
     connect(m_actHelp, &QAction::triggered, this, &MainWindow::showHelpDialog);
     connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
     connect(m_actPlot, &QAction::triggered, this, &MainWindow::showPlotDialog);
@@ -332,9 +339,18 @@ void MainWindow::showVariablesDialog() {
     dialog.exec();
 }
 
-void MainWindow::showHelpDialog() {
-    HelpDialog dialog(this);
+void MainWindow::showFunctionsDialog() {
+    FunctionsDialog dialog(m_evaluator.functions(), this);
     dialog.exec();
+}
+
+void MainWindow::showHelpDialog() {
+    if (m_helpDialog == nullptr) {
+        m_helpDialog = new HelpDialog(this);
+    }
+    m_helpDialog->show();
+    m_helpDialog->raise();
+    m_helpDialog->activateWindow();
 }
 
 void MainWindow::showSettingsDialog() {
@@ -342,6 +358,9 @@ void MainWindow::showSettingsDialog() {
     if (dialog.exec() == QDialog::Accepted) {
         m_inputEdit->applySettings();
         m_outputEdit->applySettings();
+        if (m_helpDialog != nullptr) {
+            m_helpDialog->updateEditorFont();
+        }
     }
 }
 

@@ -1,6 +1,7 @@
 #ifndef EVALUATOR_H
 #define EVALUATOR_H
 
+#include "FunctionRegistry.h"
 #include "VariableStore.h"
 
 #include <QString>
@@ -55,13 +56,18 @@ public:
 
     const QMap<QString, VariableInfo> &variables() const;
     const QMap<QString, VariableInfo> &constants() const;
+    const QMap<QString, FunctionDefinition> &functions() const;
 
     void setVariable(const QString &name, double value, const QString &description = QString());
+    void registerFunction(const QString &name, FunctionDefinition definition);
     bool hasVariable(const QString &name) const;
     bool hasConstant(const QString &name) const;
+    bool hasFunction(const QString &name) const;
+    double callFunction(const QString &name, const std::vector<double> &arguments) const;
 
 private:
     VariableStore m_store;
+    FunctionRegistry m_functionRegistry;
 };
 
 #endif // EVALUATOR_H

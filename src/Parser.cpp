@@ -76,8 +76,8 @@ EvalResult Parser::parseStatement() {
 
 		if (lookAheadToken.type == TokenType::Assign) {
 			const std::string variableName = m_currentToken.text;
-			if (FunctionRegistry::isBuiltIn(variableName)) {
-				throw SyntaxException("Cannot assign to built-in function '" + variableName + "'", m_currentToken.position);
+			if (m_evaluator.hasFunction(QString::fromStdString(variableName))) {
+				throw SyntaxException("Cannot assign to function '" + variableName + "'", m_currentToken.position);
 			}
 			// NOTE: Assigning to identifiers matching built-in constants is intentionally allowed.
 			// The assigned variable takes precedence and hides the built-in constant during lookup

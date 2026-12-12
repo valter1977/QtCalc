@@ -19,6 +19,7 @@
 #include "SettingsDialog.h"
 #include "EditorSettings.h"
 #include "VariablesDialog.h"
+#include "FunctionsDialog.h"
 #include "PlotDialog.h"
 #include "qcustomplot.h"
 
@@ -111,6 +112,43 @@ private slots:
         mainWindow.outputEdit()->applySettings();
         QCOMPARE(mainWindow.inputEdit()->font().pointSize(), 17);
         QCOMPARE(mainWindow.outputEdit()->font().pointSize(), 17);
+    }
+
+    void testFunctionsDialogToolbarAction() {
+        MainWindow mainWindow;
+        QAction *functionsAction = nullptr;
+        for (QAction *action : mainWindow.findChildren<QAction *>()) {
+            if (action->text() == QStringLiteral("Functions")) {
+                functionsAction = action;
+                break;
+            }
+        }
+        QVERIFY(functionsAction != nullptr);
+
+        QTimer::singleShot(0, []() {
+            auto *dialog = qobject_cast<FunctionsDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog != nullptr);
+            QTableWidget *table = dialog->functionsTable();
+            QVERIFY(table != nullptr);
+            QCOMPARE(table->columnCount(), 2);
+            QCOMPARE(table->rowCount(), 26);
+            QCOMPARE(table->horizontalHeaderItem(0)->text(), QStringLiteral("Function Call Pattern"));
+            QCOMPARE(table->horizontalHeaderItem(1)->text(), QStringLiteral("Description"));
+
+            bool foundSqrt = false;
+            bool foundAtan2 = false;
+            for (int row = 0; row < table->rowCount(); ++row) {
+                if (table->item(row, 0)->text() == QStringLiteral("sqrt(x)")) {
+                    foundSqrt = !table->item(row, 1)->text().isEmpty();
+                } else if (table->item(row, 0)->text() == QStringLiteral("atan2(y, x)")) {
+                    foundAtan2 = !table->item(row, 1)->text().isEmpty();
+                }
+            }
+            QVERIFY(foundSqrt);
+            QVERIFY(foundAtan2);
+            dialog->accept();
+        });
+        functionsAction->trigger();
     }
 
     void testVariablesDialog() {
@@ -379,7 +417,7 @@ private slots:
         MainWindow mainWindow;
         QAction *plotAction = nullptr;
         for (QAction *action : mainWindow.findChildren<QAction *>()) {
-            if (action->text() == "Plot") {
+            if (action->text() == "Plotter") {
                 plotAction = action;
                 break;
             }

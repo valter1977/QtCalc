@@ -19,6 +19,8 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 
 		const QString trimmed = line.trimmed();
 		if (trimmed.isEmpty() || trimmed.startsWith('#') || trimmed.startsWith("//")) {
+			lineResult.kind = ScriptLineKind::Comment;
+			result.lines.append(lineResult);
 			continue;
 		}
 

@@ -210,6 +210,34 @@ private slots:
         QVERIFY(!eval.hasVariable("t"));
     }
 
+    void testPlotStatementRangesWithDefaultVariables() {
+        Evaluator eval;
+        ScriptEngine engine(eval);
+
+        ScriptResult result = engine.evaluate(
+            "plot sin(x), 0, 10\n"
+            "para sin(t), cos(t), 0, 2*pi");
+        QCOMPARE(result.errorCount, 0);
+        QCOMPARE(result.plots.size(), 2);
+
+        const double twoPi = 2.0 * 3.14159265358979323846;
+        QCOMPARE(result.plots[0].variableName, QString("x"));
+        QCOMPARE(result.plots[0].minimum, 0.0);
+        QCOMPARE(result.plots[0].maximum, 10.0);
+        QCOMPARE(result.plots[0].points.constFirst().x(), 0.0);
+        QCOMPARE(result.plots[0].points.constLast().x(), 10.0);
+
+        QCOMPARE(result.plots[1].variableName, QString("t"));
+        QCOMPARE(result.plots[1].minimum, 0.0);
+        QCOMPARE(result.plots[1].maximum, twoPi);
+        QVERIFY(qAbs(result.plots[1].points.constFirst().x()) < 1e-12);
+        QCOMPARE(result.plots[1].points.constFirst().y(), 1.0);
+        QVERIFY(qAbs(result.plots[1].points.constLast().x()) < 1e-12);
+        QCOMPARE(result.plots[1].points.constLast().y(), 1.0);
+        QVERIFY(!eval.hasVariable("x"));
+        QVERIFY(!eval.hasVariable("t"));
+    }
+
     void testPlotStatementDefaults() {
         Evaluator eval;
         ScriptEngine engine(eval);
@@ -272,7 +300,7 @@ private slots:
         QVERIFY(qAbs(result.plots[2].points.constLast().x() - twoPi * twoPi) < 1e-12);
         QVERIFY(qAbs(result.plots[2].points.constLast().y() - twoPi) < 1e-12);
 
-        ScriptResult invalid = engine.evaluate("para t, t, 0, 2");
+        ScriptResult invalid = engine.evaluate("para t, t, 2, 0");
         QCOMPARE(invalid.errorCount, 1);
         QVERIFY(eval.hasVariable("t"));
         QCOMPARE(eval.variables().value("t").value, 42.0);
@@ -332,6 +360,11 @@ private slots:
         EvalResult res2 = eval.evaluateLine("α * 2");
         QVERIFY(res2.success);
         QCOMPARE(res2.value, 20.0);
+
+        const EvalResult undefinedGreek = eval.evaluateLine("Δ");
+        QVERIFY(!undefinedGreek.success);
+        QCOMPARE(undefinedGreek.errorMessage,
+                 QStringLiteral("Error: Undefined variable or constant 'Δ'"));
 
         // Cyrillic letters
         EvalResult res3 = eval.evaluateLine("переменная := 42");

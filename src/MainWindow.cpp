@@ -374,14 +374,15 @@ void MainWindow::copyResults() {
 
 void MainWindow::loadSampleNotebook() {
     QString sampleText =
-        "# Qt Calculator Example Notebook\n"
-        "\n"
+        "# Qt Calculator Example Notebook\n\n"
         "# Variables\n"
         "radius := 5.5           # radius\n"
         "height := 12.0          # height\n"
         "area := pi * radius^2   # area\n"
-        "volume := area * height # volume\n"
-        "\n"
+        "volume := area * height # volume\n\n"
+        "# Constants and Units\n"
+        "sin(30*deg)\n"
+        "me * qe^4 / (8 * h^2 * ε0^2) / eV\n\n"
         "# Plotting\n"
         "plot sqrt(abs(x)), x, -radius, radius\n"
         "para radius * sin(t), radius * cos(t)\n";

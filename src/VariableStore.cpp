@@ -26,8 +26,10 @@ void VariableStore::initConstants() {
 	m_constants["R"] = {8.314462618, "Molar gas constant (J/(mol·K))"};
 	m_constants["me"] = {9.1093837e-31, "Electron rest mass (kg)"};
 	m_constants["mp"] = {1.67262192e-27, "Proton rest mass (kg)"};
-	m_constants["eps"] = {8.854187817e-12, "Vacuum permittivity (F/m)"};
 	m_constants["mu"] = {1.25663706212e-6, "Vacuum permeability (N/A²)"};
+	m_constants["μ0"] = { 1.25663706212e-6, "Vacuum permeability (N/A²)" };
+	m_constants["eps"] = {8.854187817e-12, "Vacuum permittivity (F/m)"};
+	m_constants["ε0"] = {8.854187817e-12, "Vacuum permittivity (F/m)"};
 }
 
 const QMap<QString, VariableInfo> &VariableStore::variables() const { return m_variables; }

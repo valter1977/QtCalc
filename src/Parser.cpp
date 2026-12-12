@@ -146,20 +146,24 @@ EvalResult Parser::parsePlotStatement(bool isParametric) {
 	}
 
 	const QStringList arguments = splitPlotArguments(remainder);
-	const bool hasExplicitRange = isParametric ? arguments.size() == 5 : arguments.size() == 4;
-	const bool hasVariable = isParametric ? arguments.size() >= 3 : arguments.size() >= 2;
+	const bool hasVariable = isParametric
+		? (arguments.size() == 3 || arguments.size() == 5)
+		: (arguments.size() == 2 || arguments.size() == 4);
+	const bool hasExplicitRange = isParametric
+		? (arguments.size() == 4 || arguments.size() == 5)
+		: (arguments.size() == 3 || arguments.size() == 4);
 	const QString expressionX = arguments.value(0).trimmed();
 	const QString expressionY = isParametric ? arguments.value(1).trimmed() : QString();
 	const QString variableName = hasVariable
 		? arguments[isParametric ? 2 : 1].trimmed()
 		: (isParametric ? QStringLiteral("t") : QStringLiteral("x"));
 	const bool validArgumentCount = isParametric
-		? (arguments.size() == 2 || arguments.size() == 3 || arguments.size() == 5)
-		: (arguments.size() == 1 || arguments.size() == 2 || arguments.size() == 4);
+		? (arguments.size() == 2 || arguments.size() == 3 || arguments.size() == 4 || arguments.size() == 5)
+		: (arguments.size() == 1 || arguments.size() == 2 || arguments.size() == 3 || arguments.size() == 4);
 	if (!validArgumentCount) {
 		throw SyntaxException(isParametric
-			? "para expects 2, 3, or 5 arguments: x-expression, y-expression[, variable[, minimum, maximum]]"
-			: "plot expects 1, 2, or 4 arguments: expression[, variable[, minimum, maximum]]");
+			? "para expects 2, 3, 4, or 5 arguments: x-expression, y-expression[, variable][, minimum, maximum]"
+			: "plot expects 1, 2, 3, or 4 arguments: expression[, variable][, minimum, maximum]");
 	}
 
 	if (expressionX.isEmpty() || (isParametric && expressionY.isEmpty())) {
@@ -179,7 +183,7 @@ EvalResult Parser::parsePlotStatement(bool isParametric) {
 	double minimum = isParametric ? 0.0 : -10.0;
 	double maximum = isParametric ? 2.0 * std::acos(-1.0) : 10.0;
 	if (hasExplicitRange) {
-		const int minimumIndex = isParametric ? 3 : 2;
+		const int minimumIndex = (isParametric ? 2 : 1) + (hasVariable ? 1 : 0);
 		try {
 			minimum = m_evaluator.evaluateExpressionText(arguments[minimumIndex]);
 			maximum = m_evaluator.evaluateExpressionText(arguments[minimumIndex + 1]);

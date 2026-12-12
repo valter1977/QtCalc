@@ -8,27 +8,25 @@
         Type an expression in the <strong>SCRIPT</strong> area and press <kbd>Return</kbd> to evaluate.
         The numerical result appears in the <strong>RESULTS</strong> area. The calculator engine supports
         real numbers, arithmetic operators and common mathematical functions. Both <code>^</code> and <code>**</code>
-        are recognized for exponentiation.
+        are recognized for exponentiation. Example:
     </p>
+
+    <pre>
+5 + 21 / (8 - 3)**2
+</pre>
 
     <p>
         You can type multiple expressions, one per line. Each expression
         produces corresponding output. Press <kbd>Shift</kbd>-<kbd>Return</kbd> to insert a new line.
-        Example:
     </p>
-
-<pre>
-5 * (8 - 3) ^ 2
-sqrt(27)
-</pre>
 
     <h2>Variables and Constants</h2>
 
     <p>
         You can use variables for intermediate results. Assign a variable by using the <code>:=</code>
-        operator (it is automatically inserted when you type colon). An assigned variables can be used already
+        operator (it is automatically inserted when you type colon). An assigned variable can be used already
         in subsequent expressions and remains in memory (until all variables are excplicity cleared by
-        <strong>Reset</strong>. Example:
+        <strong>Reset</strong>). Example:
     </p>
 
 <pre>
@@ -39,7 +37,7 @@ volume := area * height # volume
 </pre>
 
     <p>
-        Every line can also include a comment after <code>#</code> or <code>//</code>. In the case of a variable
+        As shown, every line can also include a comment after <code>#</code> or <code>//</code>. In the case of a variable
         assignment, the comment becomes the description of the variable and is listed in the variables dialog.
     </p>
 
@@ -47,28 +45,33 @@ volume := area * height # volume
         There are many built-in constants available:
     </p>
 
-<pre>
-me * qe^4 / (8 * h^2 * eps^2) / eV
+    <pre>
+me * qe^4 / (8 * h^2 * ε0^2) / eV
 </pre>
 
     <p>
-        You are allowed to assign variables with the same name. That would temporarily hide the
+        You are allowed to create variables of the same name. That would temporarily hide the
         correspondingly named constants.
     </p>
 
     <h2>Plotting</h2>
 
     <p>
-        Create an explicit plot using the <code>plot</code> statement:
+        Create an explicit plot using the <code>plot</code> statement in any of these forms:
     </p>
-<pre>
+    <pre>
+plot sqrt(x)
+plot sqrt(x), 0, 5
 plot sqrt(x), x, 0, 5
 </pre>
     <p>
-        Create a parametric plot using the <code>para</code> statement:
+        Create a parametric plot using the <code>para</code> statement in any of these forms:
     </p>
-<pre>
-para sin(t), cos(t), t, 0, 2 * pi
+    <pre>
+para sin(t), cos(t)
+para sin(t), cos(t), 0, 2*pi
+para sin(t), cos(t), t
+para sin(t), cos(t), t, 0, 2*pi
 </pre>
     <p>
         If not specified, the corresponding independent variables are <code>x</code> and <code>t</code>

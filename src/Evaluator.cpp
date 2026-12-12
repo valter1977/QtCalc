@@ -58,7 +58,7 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
         Parser parser(trimmed, *this, comment);
         return parser.parseStatement();
     } catch (const EvalException &error) {
-        const QString message = QString::fromLocal8Bit(error.what());
+        const QString message = QString::fromUtf8(error.what());
         EvalResult result;
         result.success = false;
         result.kind = EvalKind::Error;
@@ -67,7 +67,7 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
         result.sourcePosition = error.position();
         return result;
     } catch (const std::exception &error) {
-        const QString message = QString::fromLocal8Bit(error.what());
+        const QString message = QString::fromUtf8(error.what());
         EvalResult result;
         result.success = false;
         result.kind = EvalKind::Error;

@@ -20,6 +20,9 @@ qt_standard_project_setup()
 include(CTest)
 
 qt_add_library(QtCalcCore STATIC
+    src/EvalExceptions.h
+    src/Expression.h
+    src/Expression.cpp
     src/Evaluator.h
     src/Evaluator.cpp
     src/VariableStore.h

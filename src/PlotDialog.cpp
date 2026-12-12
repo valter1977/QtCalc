@@ -77,7 +77,7 @@ void PlotDialog::addPlot(const QString &expression,
 	m_plot->xAxis->setLabel(variableName);
 	double xMinimum = minimum;
 	double xMaximum = maximum;
-	if (qFuzzyCompare(xMinimum, xMaximum)) {
+	if (xMinimum == xMaximum) {
 		xMinimum -= 1.0;
 		xMaximum += 1.0;
 	}
@@ -88,14 +88,21 @@ void PlotDialog::addPlot(const QString &expression,
 								qMax(m_plot->xAxis->range().upper, xMaximum));
 	}
 
-	if (!points.isEmpty()) {
-		double yMinimum = points.constFirst().y();
-		double yMaximum = yMinimum;
-		for (const QPointF &point : points) {
+	bool foundFiniteY = false;
+	double yMinimum = 0.0;
+	double yMaximum = 0.0;
+	for (const QPointF &point : points) {
+		if (!std::isfinite(point.y())) continue;
+		if (!foundFiniteY) {
+			yMinimum = yMaximum = point.y();
+			foundFiniteY = true;
+		} else {
 			yMinimum = qMin(yMinimum, point.y());
 			yMaximum = qMax(yMaximum, point.y());
 		}
-		if (qFuzzyCompare(yMinimum, yMaximum)) {
+	}
+	if (foundFiniteY) {
+		if (yMinimum == yMaximum) {
 			yMinimum -= 1.0;
 			yMaximum += 1.0;
 		}
@@ -137,17 +144,22 @@ void PlotDialog::addParametricPlot(const QString &xExpression,
 	curve->setData(tValues, xValues, yValues, true);
 
 	auto coordinateRange = [&points](bool useX) {
-		if (points.isEmpty()) {
-			return QCPRange(-1.0, 1.0);
-		}
-		double minimum = useX ? points.constFirst().x() : points.constFirst().y();
-		double maximum = minimum;
+		bool found = false;
+		double minimum = 0.0;
+		double maximum = 0.0;
 		for (const QPointF &point : points) {
 			const double value = useX ? point.x() : point.y();
-			minimum = qMin(minimum, value);
-			maximum = qMax(maximum, value);
+			if (!std::isfinite(value)) continue;
+			if (!found) {
+				minimum = maximum = value;
+				found = true;
+			} else {
+				minimum = qMin(minimum, value);
+				maximum = qMax(maximum, value);
+			}
 		}
-		if (qFuzzyCompare(minimum, maximum)) {
+		if (!found) return QCPRange(-1.0, 1.0);
+		if (minimum == maximum) {
 			minimum -= 1.0;
 			maximum += 1.0;
 		} else {

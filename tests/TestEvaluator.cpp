@@ -25,6 +25,8 @@ private slots:
         // Power (^ or **)
         QCOMPARE(eval.evaluateLine("2 ^ 3").value, 8.0);
         QCOMPARE(eval.evaluateLine("2 ** 3").value, 8.0);
+        QCOMPARE(eval.evaluateLine("2^-2").value, 0.25);
+        QCOMPARE(eval.evaluateLine("-2^2").value, -4.0);
     }
 
     void testConstants() {
@@ -74,8 +76,9 @@ private slots:
         QCOMPARE(eval.evaluateLine("sin(0)").value, 0.0);
         QCOMPARE(eval.evaluateLine("cos(0)").value, 1.0);
         QCOMPARE(eval.evaluateLine("tan(0)").value, 0.0);
-        QCOMPARE(eval.evaluateLine("rad(180)").value, 3.14159265358979323846);
-        QCOMPARE(eval.evaluateLine("deg(pi)").value, 180.0);
+        QCOMPARE(eval.evaluateLine("deg").value, 3.14159265358979323846 / 180.0);
+        QVERIFY(!eval.evaluateLine("rad(180)").success);
+        QVERIFY(!eval.evaluateLine("deg(180)").success);
 
         // Logarithms & Exp
         QCOMPARE(eval.evaluateLine("exp(0)").value, 1.0);
@@ -155,6 +158,11 @@ private slots:
         QVERIFY(eval.evaluateLine("sqrt(abs(-16))").success);
         QVERIFY(!eval.evaluateLine("1 / 0").success);
         QVERIFY(!eval.evaluateLine("10 % 0").success);
+        QVERIFY(eval.evaluateLine("1 / 1e-16").success);
+        QCOMPARE(eval.evaluateLine("plot(sin(x), x, -1e308, 1e308)").success, false);
+        EvalResult plotName = eval.evaluateLine("plot := 7");
+        QVERIFY(plotName.success);
+        QCOMPARE(eval.evaluateLine("plot").value, 7.0);
         QVERIFY(!eval.evaluateLine("exp(10000)").success);
         QVERIFY(!eval.evaluateLine("1e999").success);
 

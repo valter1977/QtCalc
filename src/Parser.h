@@ -3,6 +3,7 @@
 
 #include "Lexer.h"
 #include "Evaluator.h"
+#include "Expression.h"
 
 #include <QString>
 #include <vector>
@@ -11,6 +12,7 @@ class Parser {
 public:
 	Parser(const QString &input, Evaluator &evaluator, const QString &comment = QString());
 	EvalResult parseStatement();
+	double evaluateExpressionOnly();
 
 private:
 	QString m_comment;
@@ -20,11 +22,11 @@ private:
 	Token m_currentToken;
 
 	void nextToken();
-	double parseExpression();
-	double parseTerm();
-	double parseFactor();
-	double parsePower();
-	double parsePrimary();
+	ExpressionPtr parseExpression();
+	ExpressionPtr parseTerm();
+	ExpressionPtr parseFactor();
+	ExpressionPtr parsePower();
+	ExpressionPtr parsePrimary();
 	EvalResult parsePlotStatement(bool isParametric);
 };
 

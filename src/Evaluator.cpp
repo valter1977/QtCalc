@@ -1,5 +1,7 @@
 ﻿#include "Evaluator.h"
 #include "Parser.h"
+#include "Expression.h"
+#include "EvalExceptions.h"
 
 #include <algorithm>
 #include <exception>
@@ -13,6 +15,11 @@ void Evaluator::removeVariable(const QString &name) { m_store.removeVariable(nam
 void Evaluator::setVariable(const QString &name, double value, const QString &description) { m_store.setVariable(name, value, description); }
 bool Evaluator::hasVariable(const QString &name) const { return m_store.hasVariable(name); }
 bool Evaluator::hasConstant(const QString &name) const { return m_store.hasConstant(name); }
+double Evaluator::evaluateExpression(const Expression &expression) const { return expression.evaluate(*this); }
+double Evaluator::evaluateExpressionText(const QString &text) {
+    Parser parser(text.trimmed(), *this);
+    return parser.evaluateExpressionOnly();
+}
 
 EvalResult Evaluator::evaluateLine(const QString &line) {
     const int hashIndex = line.indexOf('#');
@@ -50,26 +57,22 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
     try {
         Parser parser(trimmed, *this, comment);
         return parser.parseStatement();
+    } catch (const EvalException &error) {
+        const QString message = QString::fromLocal8Bit(error.what());
+        EvalResult result;
+        result.success = false;
+        result.kind = EvalKind::Error;
+        result.errorMessage = QString("Error: %1").arg(message);
+        result.errorCategory = error.category();
+        result.sourcePosition = error.position();
+        return result;
     } catch (const std::exception &error) {
         const QString message = QString::fromLocal8Bit(error.what());
         EvalResult result;
         result.success = false;
         result.kind = EvalKind::Error;
         result.errorMessage = QString("Error: %1").arg(message);
-
-        if (message.contains("Domain error", Qt::CaseSensitive)) {
-            result.errorCategory = EvalErrorCategory::Domain;
-        } else if (message.contains("Division by zero", Qt::CaseSensitive) ||
-                   message.contains("Modulo by zero", Qt::CaseSensitive) ||
-                   message.contains("overflow", Qt::CaseSensitive)) {
-            result.errorCategory = EvalErrorCategory::Arithmetic;
-        } else if (message.contains("Undefined variable", Qt::CaseSensitive)) {
-            result.errorCategory = EvalErrorCategory::UndefinedName;
-        } else if (message.contains("Unknown function", Qt::CaseSensitive)) {
-            result.errorCategory = EvalErrorCategory::UndefinedName;
-        } else {
-            result.errorCategory = EvalErrorCategory::Syntax;
-        }
+        result.errorCategory = EvalErrorCategory::Unknown;
         return result;
     }
 }

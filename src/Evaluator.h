@@ -5,6 +5,9 @@
 
 #include <QString>
 #include <QMap>
+#include <cstddef>
+
+class Expression;
 
 enum class EvalKind {
     Comment,
@@ -44,6 +47,8 @@ public:
     Evaluator();
 
     EvalResult evaluateLine(const QString &line);
+    double evaluateExpressionText(const QString &text);
+    double evaluateExpression(const Expression &expression) const;
 
     void clearVariables();
     void removeVariable(const QString &name);

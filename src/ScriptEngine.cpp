@@ -1,6 +1,7 @@
 #include "ScriptEngine.h"
 
 #include <cmath>
+#include <limits>
 
 namespace {
 constexpr int kPlotSamples = 501;
@@ -56,8 +57,11 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 			QString plotError;
 			for (int index = 0; index < kPlotSamples; ++index) {
 				const double fraction = static_cast<double>(index) / (kPlotSamples - 1);
-				const double x = evaluated.plotMinimum +
-							 fraction * (evaluated.plotMaximum - evaluated.plotMinimum);
+				const double x = index == 0
+					? evaluated.plotMinimum
+					: (index == kPlotSamples - 1
+						? evaluated.plotMaximum
+						: (1.0 - fraction) * evaluated.plotMinimum + fraction * evaluated.plotMaximum);
 				m_evaluator.setVariable(evaluated.variableName, x);
 				const EvalResult pointX = m_evaluator.evaluateLine(evaluated.expressionText);
 				if (!pointX.success || pointX.kind != EvalKind::Value || !std::isfinite(pointX.value)) {
@@ -65,15 +69,24 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 						plotError = pointX.errorMessage;
 						break;
 					}
+					const double nan = std::numeric_limits<double>::quiet_NaN();
+					if (evaluated.isParametricPlot) {
+						plot.points.append(QPointF(nan, nan));
+					} else {
+						plot.points.append(QPointF(x, nan));
+					}
 					continue;
 				}
 				if (evaluated.isParametricPlot) {
 					const EvalResult pointY = m_evaluator.evaluateLine(evaluated.secondExpressionText);
 					if (pointY.success && pointY.kind == EvalKind::Value && std::isfinite(pointY.value)) {
 						plot.points.append(QPointF(pointX.value, pointY.value));
-					} else if (pointY.errorCategory == EvalErrorCategory::UndefinedName) {
-						plotError = pointY.errorMessage;
-						break;
+					} else {
+						if (pointY.errorCategory == EvalErrorCategory::UndefinedName) {
+							plotError = pointY.errorMessage;
+							break;
+						}
+						plot.points.append(QPointF(pointX.value, std::numeric_limits<double>::quiet_NaN()));
 					}
 				} else {
 					plot.points.append(QPointF(x, pointX.value));

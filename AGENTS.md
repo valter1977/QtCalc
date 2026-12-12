@@ -1,7 +1,6 @@
 # QtCalc Agent Instructions
 
 ## Project and Targets
-
 QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. Keep new code portable across Linux, Windows, and macOS. The repository provides presets for Linux and Windows.
 
 | Target or file | Responsibility |
@@ -16,7 +15,6 @@ QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. 
 - `tests/` — Qt Test sources. Executable definitions and CTest registrations live in the root `CMakeLists.txt`.
 
 ## Build & Verify
-
 Run commands from the repository root.
 
 ### IDE / Visual Studio Agents
@@ -56,3 +54,8 @@ Use the active platform preset (`linux-debug` on Linux, `windows-msvc-debug` on 
 - **Keep diffs focused.** Edit only the files needed for the requested change. Preserve unrelated formatting.
 - **Check project configuration.** Consult the relevant `CMakeLists.txt` for Qt modules and C++ standard requirements. Check existing headers for custom widget declarations.
 - **Temporary diagnostics.** For disposable debugging files, create a unique directory under the system temporary directory or the active build directory. Keep these files out of the source tree and commits. Clean up only files or directories created for the current investigation. If a log is useful for diagnosing an unresolved failure, keep it and report its path.
+
+## Code Formatting & Line Endings
+Use Unix line endings (`LF`) for all source files. Only use `CRLF` for Windows-specific scripts.
+Follow the indentation, charset, and trailing-newline rules defined in `.editorconfig`. When modifying existing files,
+preserve `LF` line endings. Never introduce mixed `CRLF`/`LF` endings.

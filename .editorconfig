@@ -1,0 +1,25 @@
+root = true
+
+[*]
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+charset = utf-8
+
+# C++ & Qt Source
+[*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,ipp,qml,qss}]
+indent_style = space
+indent_size = 4
+
+# CMake & XML-based Qt files (.ui, .qrc, .ts)
+[{CMakeLists.txt,*.cmake,*.ui,*.qrc,*.ts,*.json,*.yml,*.yaml}]
+indent_style = space
+indent_size = 2
+
+# Keep trailing whitespace in Markdown (used for line breaks)
+[*.md]
+trim_trailing_whitespace = false
+
+# Windows scripts and resource files
+[*.{bat,cmd,ps1,rc}]
+end_of_line = crlf

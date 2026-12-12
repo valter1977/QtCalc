@@ -42,6 +42,21 @@ private slots:
         QCOMPARE(edit.textCursor().position(), 5);
     }
 
+    void testReadonlyDisablesCurrentLineHighlight() {
+        LineNumberedEdit edit;
+        edit.setPlainText("first\nsecond");
+        QCOMPARE(edit.extraSelections().size(), 1);
+
+        edit.setReadOnly(true);
+        QCOMPARE(edit.extraSelections().size(), 0);
+
+        edit.setPlainText("updated");
+        QCOMPARE(edit.extraSelections().size(), 0);
+
+        edit.setReadOnly(false);
+        QCOMPARE(edit.extraSelections().size(), 1);
+    }
+
     void testOtherCharactersAndReadOnly() {
         // Read-only editor should not transform
         LineNumberedEdit readOnlyEdit;

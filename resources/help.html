@@ -1,52 +1,81 @@
-<h2>Qt Calculator Reference</h2>
+<html>
+<body>
+    <h1>Qt Calculator</h1>
 
-<h3>Expressions & Variables</h3>
-<ul>
-    <li>You can enter multiple expressions (one per line).</li>
-    <li>Assign variables using <code>:=</code>: e.g., <code>area := pi * 5.3 ** 2</code>.</li>
-    <li>Variables can be used already in subsequent expressions and remain in computer memory
-        until the program is running or until all variables are cleared.</li>
-    <li>Every line can include a comments after <code>#</code> or <code>//</code>.</li>
-</ul>
+    <h2>Basics</h2>
 
-<h3>Operators</h3>
-<table border="1" cellpadding="5" cellspacing="0" width="100%">
-    <tr><th>Operator</th><th>Description</th><th>Example</th></tr>
-    <tr><td><code>+</code>, <code>-</code></td><td>Addition, Subtraction, Unary minus</td><td><code>-5 + 10</code></td></tr>
-    <tr><td><code>*</code>, <code>/</code>, <code>%</code></td><td>Multiplication, Division, Modulo</td><td><code>10 % 3</code></td></tr>
-    <tr><td><code>^</code> or <code>**</code></td><td>Exponentiation (power)</td><td><code>2^8</code> or <code>2**8</code> (256)</td></tr>
-    <tr><td><code>:=</code></td><td>Variable Assignment</td><td><code>a := 42</code></td></tr>
-</table>
+    <p>
+        Type an expression in the <strong>SCRIPT</strong> area and press <kbd>Return</kbd> to evaluate.
+        The numerical result appears in the <strong>RESULTS</strong> area. The calculator engine supports
+        real numbers, arithmetic operators and common mathematical functions. Both <code>^</code> and <code>**</code>
+        are recognized for exponentiation.
+    </p>
 
-<h3>Supported Functions</h3>
-<table border="1" cellpadding="5" cellspacing="0" width="100%">
-    <tr><th>Category</th><th>Functions</th><th>Example</th></tr>
-    <tr><td>Square & Roots</td><td><code>sqrt(x)</code>, <code>cbrt(x)</code>, <code>pow(x, y)</code></td><td><code>sqrt(16)</code> &rarr; 4</td></tr>
-    <tr><td>Trigonometry</td><td><code>sin(x)</code>, <code>cos(x)</code>, <code>tan(x)</code> (radians)</td><td><code>sin(pi / 2)</code> &rarr; 1</td></tr>
-    <tr><td>Inverse Trig</td><td><code>asin(x)</code>, <code>acos(x)</code>, <code>atan(x)</code>, <code>atan2(y, x)</code></td><td><code>atan(1) * 4</code> &rarr; 3.14159...</td></tr>
-    <tr><td>Hyperbolic</td><td><code>sinh(x)</code>, <code>cosh(x)</code>, <code>tanh(x)</code></td><td><code>cosh(0)</code> &rarr; 1</td></tr>
-    <tr><td>Log & Exponential</td><td><code>exp(x)</code>, <code>log(x)</code>, <code>ln(x)</code>, <code>log10(x)</code>, <code>log2(x)</code></td><td><code>log10(100)</code> &rarr; 2</td></tr>
-    <tr><td>Rounding & Abs</td><td><code>abs(x)</code>, <code>floor(x)</code>, <code>ceil(x)</code>, <code>round(x)</code>, <code>trunc(x)</code></td><td><code>floor(3.9)</code> &rarr; 3</td></tr>
-    <tr><td>Min / Max / Angle</td><td><code>min(a, b)</code>, <code>max(a, b)</code>, <code>rad(deg)</code>, <code>deg(rad)</code></td><td><code>rad(180)</code> &rarr; pi</td></tr>
-</table>
+    <p>
+        You can type multiple expressions, one per line. Each expression
+        produces corresponding output. Press <kbd>Shift</kbd>-<kbd>Return</kbd> to insert a new line.
+        Example:
+    </p>
 
-<h3>Constants</h3>
-<table border="1" cellpadding="5" cellspacing="0" width="100%">
-    <tr><th>Symbol</th><th>Value</th><th>Description</th></tr>
-    <tr><td><code>pi</code></td><td>3.14159265359</td><td>Archimedes' constant / Pi</td></tr>
-    <tr><td><code>e</code></td><td>2.71828182846</td><td>Euler's number (base of natural logarithms)</td></tr>
-    <tr><td><code>tau</code></td><td>6.28318530718</td><td>Circle constant (2 * pi)</td></tr>
-    <tr><td><code>phi</code></td><td>1.61803398875</td><td>Golden ratio</td></tr>
-    <tr><td><code>c</code></td><td>299,792,458</td><td>Speed of light in vacuum (m/s)</td></tr>
-    <tr><td><code>h</code></td><td>6.62607015e-34</td><td>Planck constant (J·s)</td></tr>
-    <tr><td><code>hbar</code></td><td>1.054571817e-34</td><td>Reduced Planck constant (J·s)</td></tr>
-    <tr><td><code>G</code></td><td>6.67430e-11</td><td>Newtonian constant of gravitation</td></tr>
-    <tr><td><code>g</code></td><td>9.80665</td><td>Standard acceleration due to gravity (m/s²)</td></tr>
-    <tr><td><code>kb</code></td><td>1.380649e-23</td><td>Boltzmann constant (J/K)</td></tr>
-    <tr><td><code>Na</code></td><td>6.02214076e23</td><td>Avogadro constant (1/mol)</td></tr>
-    <tr><td><code>R</code></td><td>8.314462618</td><td>Molar gas constant (J/(mol·K))</td></tr>
-    <tr><td><code>me</code></td><td>9.1093837e-31</td><td>Electron rest mass (kg)</td></tr>
-    <tr><td><code>mp</code></td><td>1.67262192e-27</td><td>Proton rest mass (kg)</td></tr>
-    <tr><td><code>eps0</code></td><td>8.854187817e-12</td><td>Vacuum permittivity (F/m)</td></tr>
-    <tr><td><code>mu0</code></td><td>1.25663706212e-6</td><td>Vacuum permeability (N/A²)</td></tr>
-</table>
+<pre>
+5 * (8 - 3) ^ 2
+sqrt(27)
+</pre>
+
+    <h2>Variables and Constants</h2>
+
+    <p>
+        You can use variables for intermediate results. Assign a variable by using the <code>:=</code>
+        operator (it is automatically inserted when you type colon). An assigned variables can be used already
+        in subsequent expressions and remains in memory (until all variables are excplicity cleared by
+        <strong>Reset</strong>. Example:
+    </p>
+
+<pre>
+radius := 5.5           # radius
+height := 12.0          # height
+area := pi * radius^2   # area
+volume := area * height # volume
+</pre>
+
+    <p>
+        Every line can also include a comment after <code>#</code> or <code>//</code>. In the case of a variable
+        assignment, the comment becomes the description of the variable and is listed in the variables dialog.
+    </p>
+
+    <p>
+        There are many built-in constants available:
+    </p>
+
+<pre>
+me * qe^4 / (8 * h^2 * eps^2) / eV
+</pre>
+
+    <p>
+        You are allowed to assign variables with the same name. That would temporarily hide the
+        correspondingly named constants.
+    </p>
+
+    <h2>Plotting</h2>
+
+    <p>
+        Create an explicit plot using the <code>plot</code> statement:
+    </p>
+<pre>
+plot sqrt(x), x, 0, 5
+</pre>
+    <p>
+        Create a parametric plot using the <code>para</code> statement:
+    </p>
+<pre>
+para sin(t), cos(t), t, 0, 2 * pi
+</pre>
+    <p>
+        If not specified, the corresponding independent variables are <code>x</code> and <code>t</code>
+        whereas their default ranges are <code>-10</code>&hellip;<code>10</code> and <code>0</code>&hellip;<code>2*pi</code>, respectively.
+    </p>
+</body>
+</html>
+
+
+

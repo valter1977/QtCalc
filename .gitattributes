@@ -37,6 +37,7 @@ CMakeUserPresets.json text eol=lf
 *.yaml text eol=lf
 *.clang-format text eol=lf
 *.clang-tidy text eol=lf
+*.html text eol=lf
 
 # Windows-Specific Files (Keep CRLF for MSVC/Batch compatibility)
 *.bat text eol=crlf

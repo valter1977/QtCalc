@@ -7,7 +7,7 @@
 
 bool FunctionRegistry::isBuiltIn(const std::string &name) {
 	static const std::vector<std::string> functions = {
-		"sqrt", "cbrt", "abs", "fabs", "sin", "cos", "tan", "asin", "acos", "atan", "atan2",
+		"sqrt", "cbrt", "abs", "sin", "cos", "tan", "asin", "acos", "atan", "atan2",
 		"sinh", "cosh", "tanh", "exp", "log", "ln", "log10", "log2", "pow", "floor",
 		"ceil", "round", "trunc", "min", "max", "hypot"
 	};
@@ -33,7 +33,7 @@ double FunctionRegistry::callUnchecked(const std::string &name, const std::vecto
 
 	if (name == "sqrt") { checkArgs(1); if (args[0] < 0) throw DomainException("Domain error: sqrt of negative number"); return std::sqrt(args[0]); }
 	if (name == "cbrt") { checkArgs(1); return std::cbrt(args[0]); }
-	if (name == "abs" || name == "fabs") { checkArgs(1); return std::abs(args[0]); }
+	if (name == "abs") { checkArgs(1); return std::abs(args[0]); }
 	if (name == "sin") { checkArgs(1); return std::sin(args[0]); }
 	if (name == "cos") { checkArgs(1); return std::cos(args[0]); }
 	if (name == "tan") { checkArgs(1); if (std::abs(std::cos(args[0])) < 1e-15) throw DomainException("Domain error: tan undefined at angle"); return std::tan(args[0]); }

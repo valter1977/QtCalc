@@ -14,6 +14,7 @@ public:
     explicit LineNumberedEdit(QWidget *parent = nullptr);
 
     void applySettings();
+    void setReadOnly(bool readOnly);
     void lineNumberAreaPaintEvent(QPaintEvent *event);
     int lineNumberAreaWidth();
 

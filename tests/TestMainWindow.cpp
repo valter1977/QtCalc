@@ -63,11 +63,15 @@ private slots:
             QCOMPARE(edit->palette().color(QPalette::Base), customSettings.backgroundColor);
             QCOMPARE(edit->palette().color(QPalette::Text), customSettings.textColor);
             edit->setPlainText(QStringLiteral("test"));
-            QCOMPARE(edit->extraSelections().size(), 1);
-            QCOMPARE(edit->extraSelections().first().format.background().color(),
-                     customSettings.currentLineBackgroundColor);
-            QCOMPARE(edit->extraSelections().first().format.foreground().color(),
-                     customSettings.currentLineTextColor);
+            if (edit->isReadOnly()) {
+                QCOMPARE(edit->extraSelections().size(), 0);
+            } else {
+                QCOMPARE(edit->extraSelections().size(), 1);
+                QCOMPARE(edit->extraSelections().first().format.background().color(),
+                         customSettings.currentLineBackgroundColor);
+                QCOMPARE(edit->extraSelections().first().format.foreground().color(),
+                         customSettings.currentLineTextColor);
+            }
         }
         QCOMPARE(mainWindow.inputEdit()->font().family(), mainWindow.outputEdit()->font().family());
     }
@@ -118,10 +122,21 @@ private slots:
 
         VariablesDialog dialog(variables, constants);
         QTableWidget *variablesTable = dialog.variablesTable();
+        QTableWidget *constantsTable = dialog.constantsTable();
         QVERIFY(variablesTable != nullptr);
+        QVERIFY(constantsTable != nullptr);
         QVERIFY(variablesTable->isSortingEnabled());
+        QCOMPARE(variablesTable->selectionMode(), QAbstractItemView::NoSelection);
+        QCOMPARE(constantsTable->selectionMode(), QAbstractItemView::NoSelection);
         dialog.show();
         QCoreApplication::processEvents();
+
+        QTest::mouseClick(variablesTable->viewport(), Qt::LeftButton, Qt::NoModifier,
+                          variablesTable->visualItemRect(variablesTable->item(0, 0)).center());
+        QVERIFY(variablesTable->selectedItems().isEmpty());
+        QTest::mouseClick(constantsTable->viewport(), Qt::LeftButton, Qt::NoModifier,
+                          constantsTable->visualItemRect(constantsTable->item(0, 0)).center());
+        QVERIFY(constantsTable->selectedItems().isEmpty());
 
         QHeaderView *header = variablesTable->horizontalHeader();
         const int valueColumn = 1;
@@ -131,6 +146,45 @@ private slots:
 
         QCOMPARE(variablesTable->item(0, valueColumn)->text(), QStringLiteral("2"));
         QCOMPARE(variablesTable->item(1, valueColumn)->text(), QStringLiteral("10"));
+    }
+
+    void testVariablesDialogClearDoesNotReevaluateScript() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        LineNumberedEdit *output = mainWindow.outputEdit();
+        input->setPlainText(QStringLiteral("answer := 42\nanswer"));
+        mainWindow.evaluateExpressions();
+        const QString outputBeforeClear = output->toPlainText();
+
+        QAction *variablesAction = nullptr;
+        for (QAction *action : mainWindow.findChildren<QAction *>()) {
+            if (action->text() == QStringLiteral("Variables")) {
+                variablesAction = action;
+                break;
+            }
+        }
+        QVERIFY(variablesAction != nullptr);
+
+        QTimer::singleShot(0, []() {
+            auto *dialog = qobject_cast<VariablesDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog != nullptr);
+            QPushButton *clearButton = nullptr;
+            for (QPushButton *button : dialog->findChildren<QPushButton *>()) {
+                if (button->text() == QStringLiteral("Clear Variables")) {
+                    clearButton = button;
+                    break;
+                }
+            }
+            QVERIFY(clearButton != nullptr);
+            clearButton->click();
+            dialog->accept();
+        });
+        variablesAction->trigger();
+
+        QCOMPARE(output->toPlainText(), outputBeforeClear);
+        input->setPlainText(QStringLiteral("answer"));
+        mainWindow.evaluateExpressions();
+        QVERIFY(output->toPlainText().contains(QStringLiteral("Undefined variable")));
     }
 
     void testResetActionClearsVariablesOnly() {
@@ -216,7 +270,7 @@ private slots:
         input->setPlainText("pi");
         mainWindow.evaluateExpressions();
         QCOMPARE(output->toPlainText(), "3.1415927");
-        QCOMPARE(output->extraSelections().size(), 1);
+        QCOMPARE(output->extraSelections().size(), 0);
 
         keepOutput->setChecked(true);
         input->setPlainText("e");
@@ -227,6 +281,17 @@ private slots:
         keepOutput->setChecked(false);
         mainWindow.evaluateExpressions();
         QCOMPARE(output->toPlainText(), "2.7182818");
+    }
+
+    void testCommentsAndEmptyLinesAreNotPrinted() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        LineNumberedEdit *output = mainWindow.outputEdit();
+
+        input->setPlainText("# Heading\n\n   // Another comment\n2 + 3 # inline comment\n\t\n6 * 7 // inline comment");
+        mainWindow.evaluateExpressions();
+
+        QCOMPARE(output->toPlainText(), "5\n42");
     }
 
     void testPrecisionComboBox() {

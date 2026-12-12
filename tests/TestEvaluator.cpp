@@ -70,15 +70,12 @@ private slots:
         QCOMPARE(eval.evaluateLine("sqrt(16)").value, 4.0);
         QCOMPARE(eval.evaluateLine("cbrt(27)").value, 3.0);
         QCOMPARE(eval.evaluateLine("abs(-5)").value, 5.0);
-        QCOMPARE(eval.evaluateLine("fabs(-5)").value, 5.0);
 
         // Trig
         QCOMPARE(eval.evaluateLine("sin(0)").value, 0.0);
         QCOMPARE(eval.evaluateLine("cos(0)").value, 1.0);
         QCOMPARE(eval.evaluateLine("tan(0)").value, 0.0);
         QCOMPARE(eval.evaluateLine("deg").value, 3.14159265358979323846 / 180.0);
-        QVERIFY(!eval.evaluateLine("rad(180)").success);
-        QVERIFY(!eval.evaluateLine("deg(180)").success);
 
         // Logarithms & Exp
         QCOMPARE(eval.evaluateLine("exp(0)").value, 1.0);

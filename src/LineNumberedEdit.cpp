@@ -59,6 +59,15 @@ LineNumberedEdit::LineNumberedEdit(QWidget *parent) : QPlainTextEdit(parent) {
     highlightCurrentLine();
 }
 
+void LineNumberedEdit::setReadOnly(bool readOnly) {
+    QPlainTextEdit::setReadOnly(readOnly);
+    if (readOnly) {
+        setExtraSelections({});
+    } else {
+        highlightCurrentLine();
+    }
+}
+
 void LineNumberedEdit::applySettings() {
     m_editorSettings = EditorSettings::load();
 
@@ -197,7 +206,7 @@ void LineNumberedEdit::keyPressEvent(QKeyEvent *event) {
 void LineNumberedEdit::highlightCurrentLine() {
     QList<QTextEdit::ExtraSelection> extraSelections;
 
-    if (!document()->isEmpty()) {
+    if (!isReadOnly() && !document()->isEmpty()) {
         QTextEdit::ExtraSelection selection;
         if (m_editorSettings.useSystemHighlightColors) {
             const QColor baseColor = palette().color(QPalette::Base);

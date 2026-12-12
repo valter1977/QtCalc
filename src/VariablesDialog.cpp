@@ -52,6 +52,7 @@ void VariablesDialog::setupUi() {
     m_varsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
     m_varsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
     m_varsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_varsTable->setSelectionMode(QAbstractItemView::NoSelection);
     m_varsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     varsLayout->addWidget(m_varsTable);
@@ -67,6 +68,7 @@ void VariablesDialog::setupUi() {
     m_constsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
     m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
     m_constsTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_constsTable->setSelectionMode(QAbstractItemView::NoSelection);
     m_constsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     constsLayout->addWidget(m_constsTable);

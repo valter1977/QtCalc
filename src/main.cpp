@@ -50,7 +50,7 @@ public:
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setStyle(new QtCalcStyle);
-    app.setWindowIcon(ThemedIcon::fromResource(QStringLiteral(":/icons/calculator.svg")));
+    app.setWindowIcon(QIcon(QStringLiteral(":/icons/calculator.svg")));
 
     QCoreApplication::setOrganizationName(QStringLiteral("QtCalc"));
     QCoreApplication::setApplicationName(QStringLiteral("QtCalc"));

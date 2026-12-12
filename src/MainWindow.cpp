@@ -166,8 +166,8 @@ void MainWindow::setupToolbar() {
     m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
     m_actSettings->setToolTip("Configure editor font and colors");
 
-    m_actPlot = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/plot.svg")), "Plot");
-    m_actPlot->setToolTip("Open the function plot dialog");
+    m_actPlot = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/plot.svg")), "Plotter");
+    m_actPlot->setToolTip("Open plotter dialog");
 
     toolbar->addSeparator();
 
@@ -270,10 +270,10 @@ void MainWindow::evaluateExpressions() {
     }
 
     for (const ScriptLineResult &line : scriptResult.lines) {
-        if (line.kind == ScriptLineKind::Plot) {
+        if (line.kind == ScriptLineKind::Plot || line.kind == ScriptLineKind::Comment) {
             continue;
         }
-        if (line.kind == ScriptLineKind::Comment && line.text.isEmpty()) {
+        if (line.source.trimmed().isEmpty()) {
             continue;
         }
         if (!firstInsert) {
@@ -282,12 +282,7 @@ void MainWindow::evaluateExpressions() {
         firstInsert = false;
 
         QTextCharFormat format;
-        if (line.kind == ScriptLineKind::Comment) {
-            if (line.text.isEmpty()) {
-                continue;
-            }
-            cursor.insertText(line.source);
-        } else if (line.kind == ScriptLineKind::Error) {
+        if (line.kind == ScriptLineKind::Error) {
             format.setForeground(QColor("#d32f2f"));
             format.setFontWeight(QFont::Bold);
             cursor.insertText(line.text, format);
@@ -332,7 +327,7 @@ void MainWindow::showVariablesDialog() {
     VariablesDialog dialog(m_evaluator.variables(), m_evaluator.constants(), this);
     connect(&dialog, &VariablesDialog::clearVariablesRequested, this, [this]() {
         m_evaluator.clearVariables();
-        evaluateExpressions();
+        updateStatusBar();
     });
     dialog.exec();
 }
@@ -380,23 +375,16 @@ void MainWindow::copyResults() {
 void MainWindow::loadSampleNotebook() {
     QString sampleText =
         "# Qt Calculator Example Notebook\n"
-        "# Real numbers and arithmetic exponentiation (^ or **)\n"
-        "2^10 + 2**10\n"
         "\n"
         "# Variables\n"
-        "radius := 5.5           # radius of cylinder base\n"
-        "height := 12.0          # height of cylinder\n"
-        "area := pi * radius^2   # area of circular base\n"
-        "volume := area * height # total volume of cylinder\n"
+        "radius := 5.5           # radius\n"
+        "height := 12.0          # height\n"
+        "area := pi * radius^2   # area\n"
+        "volume := area * height # volume\n"
         "\n"
-        "# Mathematical functions\n"
-        "sqrt(volume)\n"
-        "log(1000) + ln(e)\n"
-        "sin(pi / 4) + cos(pi / 4)\n"
-        "\n"
-        "# Multi-argument functions\n"
-        "hypot(3, 4)\n"
-        "max(volume, 1000)\n";
+        "# Plotting\n"
+        "plot sqrt(abs(x)), x, -radius, radius\n"
+        "para radius * sin(t), radius * cos(t)\n";
 
     m_inputEdit->setPlainText(sampleText);
     evaluateExpressions();

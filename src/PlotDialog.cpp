@@ -2,10 +2,17 @@
 
 #include "qcustomplot.h"
 
+#include <QAction>
 #include <QColor>
+#include <QFileDialog>
+#include <QMessageBox>
 #include <QPen>
+#include <QResizeEvent>
+#include <QToolBar>
 #include <QVBoxLayout>
 #include <QtMath>
+
+#include "ThemedSvgIconEngine.h"
 
 #include <cmath>
 
@@ -20,13 +27,46 @@ PlotDialog::PlotDialog(QWidget *parent)
 	m_plot->yAxis->setLabel("y");
 	m_plot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom | QCP::iSelectPlottables);
 
+	connect(m_plot->xAxis, static_cast<void (QCPAxis::*)(const QCPRange &)>(&QCPAxis::rangeChanged),
+			this, [this](const QCPRange &range) { preserveEqualScaleAfterXAxisChange(range); });
+	connect(m_plot->yAxis, static_cast<void (QCPAxis::*)(const QCPRange &)>(&QCPAxis::rangeChanged),
+			this, [this](const QCPRange &range) { preserveEqualScaleAfterYAxisChange(range); });
+
+	m_toolbar = new QToolBar("Plot Toolbar", this);
+	m_toolbar->setMovable(false);
+	m_toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+
+	m_equalScaleAction = m_toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/circle.svg")),
+											  "Equal Scale");
+	m_equalScaleAction->setToolTip("Use equal scale units on both axes");
+	m_equalScaleAction->setCheckable(true);
+	connect(m_equalScaleAction, &QAction::toggled,
+			this, &PlotDialog::enableEqualScale);
+
+	m_saveImageAction = m_toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/save.svg")),
+											 "Save Image");
+	m_saveImageAction->setToolTip("Save the displayed chart as an image");
+	connect(m_saveImageAction, &QAction::triggered,
+			this, &PlotDialog::saveDisplayedChart);
+
 	auto *layout = new QVBoxLayout(this);
 	layout->setContentsMargins(0, 0, 0, 0);
+	layout->setSpacing(0);
+	layout->addWidget(m_toolbar);
 	layout->addWidget(m_plot);
 }
 
 void PlotDialog::clearPlots() {
+	if (m_equalScaleAction != nullptr) {
+		m_equalScaleAction->setChecked(false);
+	}
+	m_equalScaleEnabled = false;
+	m_havePlotBounds = false;
+	m_havePlotYBounds = false;
 	if (m_plot->plottableCount() == 0) {
+		m_plot->xAxis->setRange(-1.0, 1.0);
+		m_plot->yAxis->setRange(-1.0, 1.0);
+		m_plot->replot();
 		return;
 	}
 
@@ -73,6 +113,7 @@ void PlotDialog::addPlot(const QString &expression,
 		yValues.append(point.y());
 	}
 	graph->setData(xValues, yValues);
+	expandPlotBounds(minimum, maximum, points);
 
 	m_plot->xAxis->setLabel(variableName);
 	double xMinimum = minimum;
@@ -115,7 +156,7 @@ void PlotDialog::addPlot(const QString &expression,
 		}
 	}
 
-	m_plot->replot();
+	disableEqualScaleAndAutoscale();
 }
 
 void PlotDialog::addParametricPlot(const QString &xExpression,
@@ -142,6 +183,7 @@ void PlotDialog::addParametricPlot(const QString &xExpression,
 		yValues.append(point.y());
 	}
 	curve->setData(tValues, xValues, yValues, true);
+	expandPlotBounds(points);
 
 	auto coordinateRange = [&points](bool useX) {
 		bool found = false;
@@ -183,5 +225,202 @@ void PlotDialog::addParametricPlot(const QString &xExpression,
 		m_plot->yAxis->setRange(qMin(m_plot->yAxis->range().lower, yRange.lower),
 							qMax(m_plot->yAxis->range().upper, yRange.upper));
 	}
+	disableEqualScaleAndAutoscale();
+}
+
+void PlotDialog::enableEqualScale(bool enabled) {
+	m_equalScaleEnabled = enabled;
+	if (!enabled) {
+		disableEqualScaleAndAutoscale();
+		return;
+	}
+	applyEqualScaleRanges();
+}
+
+void PlotDialog::applyEqualScaleRanges() {
+	if (!m_equalScaleEnabled || m_plot == nullptr) {
+		return;
+	}
+
+	double minimumX = m_plot->xAxis->range().lower;
+	double maximumX = m_plot->xAxis->range().upper;
+	double minimumY = m_plot->yAxis->range().lower;
+	double maximumY = m_plot->yAxis->range().upper;
+
+	if (m_havePlotBounds) {
+		minimumX = m_plotMinimumX;
+		maximumX = m_plotMaximumX;
+		minimumY = m_plotMinimumY;
+		maximumY = m_plotMaximumY;
+
+		const double xSpan = maximumX - minimumX;
+		const double ySpan = maximumY - minimumY;
+		const double xMargin = xSpan > 0.0 ? xSpan * 0.05 : 1.0;
+		const double yMargin = ySpan > 0.0 ? ySpan * 0.05 : 1.0;
+		minimumX -= xMargin;
+		maximumX += xMargin;
+		minimumY -= yMargin;
+		maximumY += yMargin;
+	}
+
+	const double xSpan = qMax(maximumX - minimumX, 1e-12);
+	const double ySpan = qMax(maximumY - minimumY, 1e-12);
+	const QRect axisRect = m_plot->axisRect()->rect();
+	const double width = qMax(axisRect.width(), 1);
+	const double height = qMax(axisRect.height(), 1);
+	const double pixelsPerUnit = qMin(width / xSpan, height / ySpan);
+
+	const double equalXSpan = width / pixelsPerUnit;
+	const double equalYSpan = height / pixelsPerUnit;
+	const double centerX = (minimumX + maximumX) * 0.5;
+	const double centerY = (minimumY + maximumY) * 0.5;
+
+	m_updatingEqualScale = true;
+	m_plot->xAxis->setRange(centerX - equalXSpan * 0.5,
+							centerX + equalXSpan * 0.5);
+	m_plot->yAxis->setRange(centerY - equalYSpan * 0.5,
+							centerY + equalYSpan * 0.5);
+	m_updatingEqualScale = false;
 	m_plot->replot();
+}
+
+void PlotDialog::preserveEqualScaleAfterXAxisChange(const QCPRange &newRange) {
+	if (!m_equalScaleEnabled || m_updatingEqualScale || m_plot == nullptr) {
+		return;
+	}
+	const QRect axisRect = m_plot->axisRect()->rect();
+	const double width = qMax(axisRect.width(), 1);
+	const double height = qMax(axisRect.height(), 1);
+	const double xSpan = qMax(qAbs(newRange.size()), 1e-12);
+	const double ySpan = height * xSpan / width;
+	const double centerY = m_plot->yAxis->range().center();
+
+	m_updatingEqualScale = true;
+	m_plot->yAxis->setRange(centerY - ySpan * 0.5,
+							centerY + ySpan * 0.5);
+	m_updatingEqualScale = false;
+}
+
+void PlotDialog::preserveEqualScaleAfterYAxisChange(const QCPRange &newRange) {
+	if (!m_equalScaleEnabled || m_updatingEqualScale || m_plot == nullptr) {
+		return;
+	}
+	const QRect axisRect = m_plot->axisRect()->rect();
+	const double width = qMax(axisRect.width(), 1);
+	const double height = qMax(axisRect.height(), 1);
+	const double ySpan = qMax(qAbs(newRange.size()), 1e-12);
+	const double xSpan = width * ySpan / height;
+	const double centerX = m_plot->xAxis->range().center();
+
+	m_updatingEqualScale = true;
+	m_plot->xAxis->setRange(centerX - xSpan * 0.5,
+							centerX + xSpan * 0.5);
+	m_updatingEqualScale = false;
+}
+
+void PlotDialog::disableEqualScaleAndAutoscale() {
+	m_equalScaleEnabled = false;
+	if (m_equalScaleAction != nullptr && m_equalScaleAction->isChecked()) {
+		m_equalScaleAction->setChecked(false);
+	}
+	if (m_plot != nullptr) {
+		m_plot->rescaleAxes();
+		m_plot->replot();
+	}
+}
+
+void PlotDialog::expandPlotBounds(const QList<QPointF> &points) {
+	for (const QPointF &point : points) {
+		if (!std::isfinite(point.x()) || !std::isfinite(point.y())) {
+			continue;
+		}
+		if (!m_havePlotBounds) {
+			m_plotMinimumX = m_plotMaximumX = point.x();
+			m_havePlotBounds = true;
+		} else {
+			m_plotMinimumX = qMin(m_plotMinimumX, point.x());
+			m_plotMaximumX = qMax(m_plotMaximumX, point.x());
+		}
+		if (!m_havePlotYBounds) {
+			m_plotMinimumY = m_plotMaximumY = point.y();
+			m_havePlotYBounds = true;
+		} else {
+			m_plotMinimumY = qMin(m_plotMinimumY, point.y());
+			m_plotMaximumY = qMax(m_plotMaximumY, point.y());
+		}
+	}
+}
+
+void PlotDialog::expandPlotBounds(double xMinimum, double xMaximum,
+								  const QList<QPointF> &points) {
+	if (std::isfinite(xMinimum) && std::isfinite(xMaximum)) {
+		if (!m_havePlotBounds) {
+			m_plotMinimumX = qMin(xMinimum, xMaximum);
+			m_plotMaximumX = qMax(xMinimum, xMaximum);
+			m_havePlotBounds = true;
+		} else {
+			m_plotMinimumX = qMin(m_plotMinimumX, qMin(xMinimum, xMaximum));
+			m_plotMaximumX = qMax(m_plotMaximumX, qMax(xMinimum, xMaximum));
+		}
+	}
+	for (const QPointF &point : points) {
+		if (!std::isfinite(point.y())) {
+			continue;
+		}
+		if (!m_havePlotYBounds) {
+			m_plotMinimumY = m_plotMaximumY = point.y();
+			m_havePlotYBounds = true;
+		} else {
+			m_plotMinimumY = qMin(m_plotMinimumY, point.y());
+			m_plotMaximumY = qMax(m_plotMaximumY, point.y());
+		}
+		m_havePlotBounds = true;
+	}
+}
+
+void PlotDialog::saveDisplayedChart() {
+	QString selectedFilter;
+	const QString fileName = QFileDialog::getSaveFileName(
+		this,
+		"Save Chart Image",
+		QString(),
+		"PNG Image (*.png);;JPEG Image (*.jpg *.jpeg);;BMP Image (*.bmp)",
+		&selectedFilter);
+	if (fileName.isEmpty()) {
+		return;
+	}
+
+	bool saved = false;
+	QString outputName = fileName;
+	const QString lowerName = outputName.toLower();
+	if (!lowerName.endsWith(".png") && !lowerName.endsWith(".jpg")
+			&& !lowerName.endsWith(".jpeg") && !lowerName.endsWith(".bmp")) {
+		if (selectedFilter.startsWith("JPEG")) {
+			outputName += QStringLiteral(".jpg");
+		} else if (selectedFilter.startsWith("BMP")) {
+			outputName += QStringLiteral(".bmp");
+		} else {
+			outputName += QStringLiteral(".png");
+		}
+	}
+
+	const QString lowerOutputName = outputName.toLower();
+	if (lowerOutputName.endsWith(".jpg") || lowerOutputName.endsWith(".jpeg")) {
+		saved = m_plot->saveJpg(outputName);
+	} else if (lowerOutputName.endsWith(".bmp")) {
+		saved = m_plot->saveBmp(outputName);
+	} else {
+		saved = m_plot->savePng(outputName);
+	}
+
+	if (!saved) {
+		QMessageBox::warning(this, "Save Image", "Could not save the displayed chart.");
+	}
+}
+
+void PlotDialog::resizeEvent(QResizeEvent *event) {
+	QDialog::resizeEvent(event);
+	if (m_plot != nullptr) {
+		disableEqualScaleAndAutoscale();
+	}
 }

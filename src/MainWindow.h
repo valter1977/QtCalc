@@ -10,6 +10,7 @@ class QAction;
 class QLabel;
 class QCheckBox;
 class QComboBox;
+class PlotDialog;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -34,6 +35,7 @@ private slots:
     void loadSampleNotebook();
     void loadScript();
     void saveScript();
+    void showPlotDialog();
 
 public:
     void loadScriptFromFile(const QString &fileName);
@@ -60,11 +62,13 @@ private:
     QAction *m_actSample = nullptr;
     QAction *m_actOpen = nullptr;
     QAction *m_actSave = nullptr;
+    QAction *m_actPlot = nullptr;
 
     QLabel *m_statusLabel = nullptr;
     QCheckBox *m_keepOutputCheckBox = nullptr;
     QComboBox *m_precisionComboBox = nullptr;
     bool m_syncingScroll = false;
+    PlotDialog *m_plotDialog = nullptr;
 };
 
 #endif // MAINWINDOW_H

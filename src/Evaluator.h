@@ -10,6 +10,7 @@ enum class EvalKind {
     Comment,
     Value,
     Assignment,
+    Plot,
     Error
 };
 
@@ -27,6 +28,10 @@ struct EvalResult {
     double value = 0.0;
     QString errorMessage;
     QString varName;
+    QString expressionText;
+    QString variableName;
+    double plotMinimum = 0.0;
+    double plotMaximum = 0.0;
     bool isAssignment = false;
     EvalErrorCategory errorCategory = EvalErrorCategory::Unknown;
     std::size_t sourcePosition = 0;
@@ -39,6 +44,7 @@ public:
     EvalResult evaluateLine(const QString &line);
 
     void clearVariables();
+    void removeVariable(const QString &name);
 
     const QMap<QString, VariableInfo> &variables() const;
     const QMap<QString, VariableInfo> &constants() const;

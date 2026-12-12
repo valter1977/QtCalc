@@ -17,6 +17,7 @@ public:
 	const QMap<QString, VariableInfo> &constants() const;
 
 	void setVariable(const QString &name, double value, const QString &description = QString());
+	void removeVariable(const QString &name);
 	void clearVariables();
 	bool hasVariable(const QString &name) const;
 	bool hasConstant(const QString &name) const;

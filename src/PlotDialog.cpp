@@ -1,0 +1,112 @@
+#include "PlotDialog.h"
+
+#include "qcustomplot.h"
+
+#include <QColor>
+#include <QPen>
+#include <QVBoxLayout>
+#include <QtMath>
+
+#include <cmath>
+
+PlotDialog::PlotDialog(QWidget *parent)
+	: QDialog(parent) {
+	setWindowTitle("Plot");
+	resize(800, 520);
+
+	m_plot = new QCustomPlot(this);
+	m_plot->legend->setVisible(true);
+	m_plot->xAxis->setLabel("x");
+	m_plot->yAxis->setLabel("y");
+	m_plot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom | QCP::iSelectPlottables);
+
+	auto *layout = new QVBoxLayout(this);
+	layout->setContentsMargins(0, 0, 0, 0);
+	layout->addWidget(m_plot);
+}
+
+void PlotDialog::clearPlots() {
+	if (m_plot->graphCount() == 0) {
+		return;
+	}
+
+	m_plot->clearGraphs();
+	m_plot->xAxis->setLabel("x");
+	m_plot->yAxis->setLabel("y");
+	m_plot->xAxis->setRange(-1.0, 1.0);
+	m_plot->yAxis->setRange(-1.0, 1.0);
+	if (isVisible()) {
+		m_plot->replot();
+	}
+}
+
+void PlotDialog::setPlotFont(const QFont &font) {
+	setFont(font);
+	m_plot->setFont(font);
+	m_plot->xAxis->setTickLabelFont(font);
+	m_plot->xAxis->setLabelFont(font);
+	m_plot->yAxis->setTickLabelFont(font);
+	m_plot->yAxis->setLabelFont(font);
+	m_plot->legend->setFont(font);
+	m_plot->replot();
+}
+
+void PlotDialog::addPlot(const QString &expression,
+						 const QString &variableName,
+						 double minimum,
+						 double maximum,
+						 const QList<QPointF> &points) {
+	QCPGraph *graph = m_plot->addGraph();
+	const int curveIndex = m_plot->graphCount() - 1;
+	const qreal hue = std::fmod(curveIndex * 137.50776405003785, 360.0) / 360.0;
+	graph->setPen(QPen(QColor::fromHsvF(hue, 0.78, 0.88), 2.0));
+	graph->setName(expression);
+	graph->setLineStyle(QCPGraph::lsLine);
+	graph->setScatterStyle(QCPScatterStyle::ssNone);
+
+	QVector<double> xValues;
+	QVector<double> yValues;
+	xValues.reserve(points.size());
+	yValues.reserve(points.size());
+	for (const QPointF &point : points) {
+		xValues.append(point.x());
+		yValues.append(point.y());
+	}
+	graph->setData(xValues, yValues);
+
+	m_plot->xAxis->setLabel(variableName);
+	double xMinimum = minimum;
+	double xMaximum = maximum;
+	if (qFuzzyCompare(xMinimum, xMaximum)) {
+		xMinimum -= 1.0;
+		xMaximum += 1.0;
+	}
+	if (m_plot->graphCount() == 1) {
+		m_plot->xAxis->setRange(xMinimum, xMaximum);
+	} else {
+		m_plot->xAxis->setRange(qMin(m_plot->xAxis->range().lower, xMinimum),
+								qMax(m_plot->xAxis->range().upper, xMaximum));
+	}
+
+	if (!points.isEmpty()) {
+		double yMinimum = points.constFirst().y();
+		double yMaximum = yMinimum;
+		for (const QPointF &point : points) {
+			yMinimum = qMin(yMinimum, point.y());
+			yMaximum = qMax(yMaximum, point.y());
+		}
+		if (qFuzzyCompare(yMinimum, yMaximum)) {
+			yMinimum -= 1.0;
+			yMaximum += 1.0;
+		}
+		const double margin = (yMaximum - yMinimum) * 0.05;
+		if (m_plot->graphCount() == 1) {
+			m_plot->yAxis->setRange(yMinimum - margin, yMaximum + margin);
+		} else {
+			m_plot->yAxis->setRange(qMin(m_plot->yAxis->range().lower, yMinimum - margin),
+									qMax(m_plot->yAxis->range().upper, yMaximum + margin));
+		}
+	}
+
+	m_plot->replot();
+}

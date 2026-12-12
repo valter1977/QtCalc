@@ -6,12 +6,22 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QPointF>
 
 enum class ScriptLineKind {
 	Comment,
 	Expression,
 	Assignment,
+	Plot,
 	Error
+};
+
+struct PlotLine {
+	QString expression;
+	QString variableName;
+	double minimum = 0.0;
+	double maximum = 0.0;
+	QList<QPointF> points;
 };
 
 struct ScriptLineResult {
@@ -23,6 +33,7 @@ struct ScriptLineResult {
 
 struct ScriptResult {
 	QList<ScriptLineResult> lines;
+	QList<PlotLine> plots;
 	int evaluatedLineCount = 0;
 	int errorCount = 0;
 };

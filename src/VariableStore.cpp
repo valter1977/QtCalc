@@ -34,6 +34,10 @@ void VariableStore::setVariable(const QString &name, double value, const QString
 	m_variables[name] = {value, description};
 }
 
+void VariableStore::removeVariable(const QString &name) {
+	m_variables.remove(name);
+}
+
 void VariableStore::clearVariables() { m_variables.clear(); }
 bool VariableStore::hasVariable(const QString &name) const { return m_variables.contains(name); }
 bool VariableStore::hasConstant(const QString &name) const { return m_constants.contains(name); }

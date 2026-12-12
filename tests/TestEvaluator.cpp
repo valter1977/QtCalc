@@ -180,6 +180,52 @@ private slots:
         QCOMPARE(result.lines[2].value, 8.0);
     }
 
+    void testPlotStatements() {
+        Evaluator eval;
+        ScriptEngine engine(eval);
+
+        ScriptResult result = engine.evaluate(
+            "plot(sin(x)+cos(x), x, 0, pi)\n"
+            "plot sin(x), t, 0, 2*pi");
+
+        QCOMPARE(result.plots.size(), 2);
+        QCOMPARE(result.errorCount, 0);
+        QCOMPARE(result.lines.size(), 2);
+        QCOMPARE(result.lines[0].kind, ScriptLineKind::Plot);
+        QCOMPARE(result.lines[1].kind, ScriptLineKind::Plot);
+
+        QCOMPARE(result.plots[0].variableName, QString("x"));
+        QCOMPARE(result.plots[0].minimum, 0.0);
+        QCOMPARE(result.plots[0].maximum, 3.14159265358979323846);
+        QVERIFY(result.plots[0].points.size() == 501);
+        QCOMPARE(result.plots[0].points.constFirst().x(), 0.0);
+        QVERIFY(!eval.hasVariable("x"));
+
+        QCOMPARE(result.plots[1].variableName, QString("t"));
+        QVERIFY(!eval.hasVariable("t"));
+    }
+
+    void testPlotPreservesExistingVariableAndRejectsInvalidSyntax() {
+        Evaluator eval;
+        eval.setVariable("x", 42.0, "Existing x");
+        ScriptEngine engine(eval);
+
+        ScriptResult result = engine.evaluate("plot x**2, x, -1, 1");
+        QCOMPARE(result.plots.size(), 1);
+        QCOMPARE(result.plots[0].points.constFirst().x(), -1.0);
+        QVERIFY(eval.hasVariable("x"));
+        QCOMPARE(eval.variables().value("x").value, 42.0);
+        QCOMPARE(eval.variables().value("x").description, QString("Existing x"));
+
+        ScriptResult invalid = engine.evaluate("plot(sin(x), x, 10, 0)");
+        QCOMPARE(invalid.errorCount, 1);
+        QVERIFY(invalid.lines[0].kind == ScriptLineKind::Error);
+
+        ScriptResult missingArguments = engine.evaluate("plot sin(x), x, 0");
+        QCOMPARE(missingArguments.errorCount, 1);
+        QVERIFY(missingArguments.lines[0].kind == ScriptLineKind::Error);
+    }
+
     void testUnicodeIdentifiers() {
         Evaluator eval;
 

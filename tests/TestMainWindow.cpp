@@ -19,6 +19,8 @@
 #include "SettingsDialog.h"
 #include "EditorSettings.h"
 #include "VariablesDialog.h"
+#include "PlotDialog.h"
+#include "qcustomplot.h"
 
 class TestMainWindow : public QObject {
     Q_OBJECT
@@ -306,6 +308,44 @@ private slots:
         input->setPlainText(QString());
         mainWindow.loadScriptFromFile(tempFileName);
         QCOMPARE(input->toPlainText(), testScript);
+    }
+
+    void testPlotToolbarActionAndDialogLifecycle() {
+        MainWindow mainWindow;
+        QAction *plotAction = nullptr;
+        for (QAction *action : mainWindow.findChildren<QAction *>()) {
+            if (action->text() == "Plot") {
+                plotAction = action;
+                break;
+            }
+        }
+        QVERIFY(plotAction != nullptr);
+
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        input->setPlainText("plot(sin(x)+cos(x), x, 0, 10)");
+        mainWindow.evaluateExpressions();
+
+        PlotDialog *dialog = mainWindow.findChild<PlotDialog *>();
+        QVERIFY(dialog != nullptr);
+
+        plotAction->trigger();
+        QVERIFY(dialog->isVisible());
+        QCOMPARE(dialog->font(), input->font());
+
+        dialog->move(120, 140);
+        const QPoint originalPosition = dialog->pos();
+        input->setPlainText("plot(sin(x), x, 0, 5)\nplot(cos(x), x, 0, 5)");
+        mainWindow.evaluateExpressions();
+        QCOMPARE(dialog->pos(), originalPosition);
+        auto *plot = dialog->findChild<QCustomPlot *>();
+        QVERIFY(plot != nullptr);
+        QCOMPARE(plot->graphCount(), 2);
+        QVERIFY(plot->graph(0)->pen().color() != plot->graph(1)->pen().color());
+
+        dialog->close();
+        QVERIFY(!dialog->isVisible());
+        plotAction->trigger();
+        QVERIFY(dialog->isVisible());
     }
 
     void testSaveButtonDisabledWhenInputEmpty() {

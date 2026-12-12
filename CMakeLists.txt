@@ -12,7 +12,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 # Qt dependencies
-find_package(Qt6 REQUIRED COMPONENTS Widgets Svg)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Svg PrintSupport)
 
 qt_standard_project_setup()
 
@@ -53,10 +53,14 @@ qt_add_executable(QtCalc WIN32
     src/LineNumberedEdit.cpp
     src/ThemedSvgIconEngine.h
     src/ThemedSvgIconEngine.cpp
+    src/PlotDialog.h
+    src/PlotDialog.cpp
+    src/qcustomplot.cpp
+    src/qcustomplot.h
     resources/resources.qrc
 )
 
-target_link_libraries(QtCalc PRIVATE Qt6::Widgets Qt6::Svg QtCalcCore)
+target_link_libraries(QtCalc PRIVATE Qt6::Widgets Qt6::Svg Qt6::PrintSupport QtCalcCore)
 
 target_include_directories(QtCalc PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
@@ -150,12 +154,17 @@ if(BUILD_TESTING)
         src/HelpDialog.cpp
         src/ThemedSvgIconEngine.h
         src/ThemedSvgIconEngine.cpp
+        src/PlotDialog.h
+        src/PlotDialog.cpp
+        src/qcustomplot.cpp
+        src/qcustomplot.h
         resources/resources.qrc
     )
 
     target_link_libraries(TestMainWindow PRIVATE
         Qt6::Widgets
         Qt6::Svg
+        Qt6::PrintSupport
         Qt6::Test
         QtCalcCore
     )

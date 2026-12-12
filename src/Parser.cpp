@@ -4,6 +4,46 @@
 #include <stdexcept>
 
 namespace {
+
+QStringList splitPlotArguments(const QString &arguments) {
+	QStringList parts;
+	QString current;
+	int depth = 0;
+
+	for (const QChar c : arguments) {
+		if (c == '(') {
+			++depth;
+		} else if (c == ')') {
+			--depth;
+			if (depth < 0) {
+				throw std::runtime_error("Unmatched ')' in plot statement");
+			}
+		}
+
+		if (c == ',' && depth == 0) {
+			parts.append(current.trimmed());
+			current.clear();
+		} else {
+			current += c;
+		}
+	}
+
+	if (depth != 0) {
+		throw std::runtime_error("Unmatched '(' in plot statement");
+	}
+	parts.append(current.trimmed());
+	return parts;
+}
+
+bool isIdentifierOnly(const QString &text) {
+	Lexer lexer(text.trimmed());
+	const Token identifier = lexer.nextToken();
+	if (identifier.type != TokenType::Identifier) {
+		return false;
+	}
+	return lexer.nextToken().type == TokenType::Eof;
+}
+
 double validateFinite(double value) {
     if (!std::isfinite(value)) {
         throw std::runtime_error("Arithmetic overflow or invalid numeric result");
@@ -13,7 +53,7 @@ double validateFinite(double value) {
 }
 
 Parser::Parser(const QString &input, Evaluator &evaluator, const QString &comment)
-	: m_comment(comment), m_evaluator(evaluator), m_lexer(input) {
+	: m_comment(comment), m_input(input), m_evaluator(evaluator), m_lexer(input) {
 	nextToken();
 }
 
@@ -55,6 +95,10 @@ EvalResult Parser::parseStatement() {
 		}
 	}
 
+	if (m_currentToken.type == TokenType::Identifier && m_currentToken.text == "plot") {
+		return parsePlotStatement();
+	}
+
 	const double value = parseExpression();
 	if (m_currentToken.type != TokenType::Eof) {
 		throw std::runtime_error("Unexpected tokens after expression");
@@ -64,6 +108,61 @@ EvalResult Parser::parseStatement() {
 	result.success = true;
 	result.kind = EvalKind::Value;
 	result.value = value;
+	return result;
+}
+
+EvalResult Parser::parsePlotStatement() {
+	QString remainder = m_input.trimmed();
+	Lexer plotLexer(remainder);
+	const Token plotToken = plotLexer.nextToken();
+	if (plotToken.type != TokenType::Identifier || plotToken.text != "plot") {
+		throw std::runtime_error("Expected plot statement");
+	}
+
+	remainder = remainder.mid(static_cast<int>(plotToken.position) + 4).trimmed();
+	if (remainder.startsWith('(')) {
+		if (!remainder.endsWith(')')) {
+			throw std::runtime_error("Expected ')' after plot arguments");
+		}
+		remainder = remainder.mid(1, remainder.size() - 2).trimmed();
+	}
+
+	const QStringList arguments = splitPlotArguments(remainder);
+	if (arguments.size() != 4) {
+		throw std::runtime_error("plot expects 4 arguments: expression, variable, minimum, maximum");
+	}
+
+	const QString expression = arguments[0].trimmed();
+	const QString variableName = arguments[1].trimmed();
+	if (expression.isEmpty()) {
+		throw std::runtime_error("plot expression cannot be empty");
+	}
+	if (!isIdentifierOnly(variableName)) {
+		throw std::runtime_error("plot variable must be an identifier");
+	}
+	if (expression.contains(":=")) {
+		throw std::runtime_error("plot expression cannot contain assignments");
+	}
+
+	const EvalResult minimumResult = m_evaluator.evaluateLine(arguments[2]);
+	if (!minimumResult.success || minimumResult.kind != EvalKind::Value) {
+		throw std::runtime_error("plot minimum must be a numeric expression");
+	}
+	const EvalResult maximumResult = m_evaluator.evaluateLine(arguments[3]);
+	if (!maximumResult.success || maximumResult.kind != EvalKind::Value) {
+		throw std::runtime_error("plot maximum must be a numeric expression");
+	}
+	if (!(maximumResult.value >= minimumResult.value)) {
+		throw std::runtime_error("plot maximum must be greater than or equal to minimum");
+	}
+
+	EvalResult result;
+	result.success = true;
+	result.kind = EvalKind::Plot;
+	result.expressionText = expression;
+	result.variableName = variableName;
+	result.plotMinimum = minimumResult.value;
+	result.plotMaximum = maximumResult.value;
 	return result;
 }
 

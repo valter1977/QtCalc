@@ -14,6 +14,7 @@ public:
 
 private:
 	QString m_comment;
+	QString m_input;
 	Evaluator &m_evaluator;
 	Lexer m_lexer;
 	Token m_currentToken;
@@ -24,6 +25,7 @@ private:
 	double parseFactor();
 	double parsePower();
 	double parsePrimary();
+	EvalResult parsePlotStatement();
 };
 
 #endif

@@ -4,6 +4,7 @@
 #include "HelpDialog.h"
 #include "SettingsDialog.h"
 #include "ThemedSvgIconEngine.h"
+#include "PlotDialog.h"
 
 #include <QToolBar>
 #include <QToolButton>
@@ -165,6 +166,9 @@ void MainWindow::setupToolbar() {
     m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
     m_actSettings->setToolTip("Configure editor font and colors");
 
+    m_actPlot = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/plot.svg")), "Plot");
+    m_actPlot->setToolTip("Open the function plot dialog");
+
     toolbar->addSeparator();
 
     m_actClear = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/clear.svg")), "Clear");
@@ -177,6 +181,7 @@ void MainWindow::setupToolbar() {
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actHelp, &QAction::triggered, this, &MainWindow::showHelpDialog);
     connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
+    connect(m_actPlot, &QAction::triggered, this, &MainWindow::showPlotDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
     connect(m_actSample, &QAction::triggered, this, &MainWindow::loadSampleNotebook);
     connect(m_actOpen, &QAction::triggered, this, &MainWindow::loadScript);
@@ -219,6 +224,10 @@ void MainWindow::setupConnections() {
 }
 
 void MainWindow::evaluateExpressions() {
+    if (m_plotDialog) {
+        m_plotDialog->clearPlots();
+    }
+
     const bool keepOutput = m_keepOutputCheckBox && m_keepOutputCheckBox->isChecked();
     const int scrollPos = m_outputEdit->verticalScrollBar()->value();
 
@@ -232,6 +241,21 @@ void MainWindow::evaluateExpressions() {
     bool firstInsert = !keepOutput || m_outputEdit->toPlainText().isEmpty();
     const ScriptResult scriptResult = m_scriptEngine.evaluate(m_inputEdit->toPlainText());
 
+    if (!scriptResult.plots.isEmpty()) {
+        if (!m_plotDialog) {
+            m_plotDialog = new PlotDialog(this);
+        }
+        m_plotDialog->setPlotFont(m_inputEdit->font());
+    }
+    for (const PlotLine &plot : scriptResult.plots) {
+        m_plotDialog->addPlot(plot.expression, plot.variableName,
+                              plot.minimum, plot.maximum, plot.points);
+    }
+
+    if (!scriptResult.plots.isEmpty() && !m_plotDialog->isVisible()) {
+        m_plotDialog->show();
+    }
+
     int precision = 8;
     if (m_precisionComboBox) {
         const QString precisionText = m_precisionComboBox->currentText();
@@ -242,6 +266,12 @@ void MainWindow::evaluateExpressions() {
     }
 
     for (const ScriptLineResult &line : scriptResult.lines) {
+        if (line.kind == ScriptLineKind::Plot) {
+            continue;
+        }
+        if (line.kind == ScriptLineKind::Comment && line.text.isEmpty()) {
+            continue;
+        }
         if (!firstInsert) {
             cursor.insertBlock();
         }
@@ -285,6 +315,15 @@ void MainWindow::updateStatusBar() {
     m_actReset->setEnabled(varsCount > 0);
 }
 
+void MainWindow::showPlotDialog() {
+    if (!m_plotDialog) {
+        m_plotDialog = new PlotDialog(this);
+    }
+    m_plotDialog->show();
+    m_plotDialog->raise();
+    m_plotDialog->activateWindow();
+}
+
 void MainWindow::showVariablesDialog() {
     VariablesDialog dialog(m_evaluator.variables(), m_evaluator.constants(), this);
     connect(&dialog, &VariablesDialog::clearVariablesRequested, this, [this]() {
@@ -322,6 +361,9 @@ void MainWindow::resetVariables() {
 void MainWindow::clearAll() {
     m_inputEdit->clear();
     m_outputEdit->clear();
+    if (m_plotDialog) {
+        m_plotDialog->clearPlots();
+    }
     updateStatusBar();
 }
 

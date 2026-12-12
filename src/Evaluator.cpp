@@ -9,6 +9,7 @@ Evaluator::Evaluator() = default;
 const QMap<QString, VariableInfo> &Evaluator::variables() const { return m_store.variables(); }
 const QMap<QString, VariableInfo> &Evaluator::constants() const { return m_store.constants(); }
 void Evaluator::clearVariables() { m_store.clearVariables(); }
+void Evaluator::removeVariable(const QString &name) { m_store.removeVariable(name); }
 void Evaluator::setVariable(const QString &name, double value, const QString &description) { m_store.setVariable(name, value, description); }
 bool Evaluator::hasVariable(const QString &name) const { return m_store.hasVariable(name); }
 bool Evaluator::hasConstant(const QString &name) const { return m_store.hasConstant(name); }

@@ -29,9 +29,11 @@ struct EvalResult {
     QString errorMessage;
     QString varName;
     QString expressionText;
+    QString secondExpressionText;
     QString variableName;
     double plotMinimum = 0.0;
     double plotMaximum = 0.0;
+    bool isParametricPlot = false;
     bool isAssignment = false;
     EvalErrorCategory errorCategory = EvalErrorCategory::Unknown;
     std::size_t sourcePosition = 0;

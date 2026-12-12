@@ -305,7 +305,7 @@ private slots:
         QVERIFY(rawData.contains("π"));
         QVERIFY(rawData.contains("übung"));
 
-        input->setPlainText(QString());
+        input->clear();
         mainWindow.loadScriptFromFile(tempFileName);
         QCOMPARE(input->toPlainText(), testScript);
     }
@@ -334,13 +334,31 @@ private slots:
 
         dialog->move(120, 140);
         const QPoint originalPosition = dialog->pos();
-        input->setPlainText("plot(sin(x), x, 0, 5)\nplot(cos(x), x, 0, 5)");
+        input->setPlainText("plot(sin(x), x, 0, 5)\nplot(cos(x), x, 0, 5)\npara sin(t), cos(t)");
         mainWindow.evaluateExpressions();
         QCOMPARE(dialog->pos(), originalPosition);
         auto *plot = dialog->findChild<QCustomPlot *>();
         QVERIFY(plot != nullptr);
+        QCOMPARE(plot->plottableCount(), 3);
         QCOMPARE(plot->graphCount(), 2);
         QVERIFY(plot->graph(0)->pen().color() != plot->graph(1)->pen().color());
+        auto *curve = qobject_cast<QCPCurve *>(plot->plottable(2));
+        QVERIFY(curve != nullptr);
+        QVERIFY(curve->name().contains("sin(t)"));
+        QCOMPARE(curve->data()->size(), 501);
+        QVERIFY(qAbs(curve->data()->at(0)->key) < 1e-12);
+        QCOMPARE(curve->data()->at(0)->value, 1.0);
+        QVERIFY(qAbs(curve->data()->at(curve->data()->size() - 1)->key) < 1e-12);
+        QCOMPARE(curve->data()->at(curve->data()->size() - 1)->value, 1.0);
+        QCOMPARE(plot->xAxis->label(), QString("x"));
+        QCOMPARE(plot->yAxis->label(), QString("y"));
+
+        input->setPlainText("para sin(t), cos(t)\nplot sqrt(x)");
+        mainWindow.evaluateExpressions();
+        QCOMPARE(plot->plottableCount(), 2);
+        auto *parametricCurve = qobject_cast<QCPCurve *>(plot->plottable(0));
+        QVERIFY(parametricCurve != nullptr);
+        QVERIFY(plot->graph(0)->pen().color() != parametricCurve->pen().color());
 
         dialog->close();
         QVERIFY(!dialog->isVisible());

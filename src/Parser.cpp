@@ -95,8 +95,9 @@ EvalResult Parser::parseStatement() {
 		}
 	}
 
-	if (m_currentToken.type == TokenType::Identifier && m_currentToken.text == "plot") {
-		return parsePlotStatement();
+	if (m_currentToken.type == TokenType::Identifier &&
+		(m_currentToken.text == "plot" || m_currentToken.text == "para")) {
+		return parsePlotStatement(m_currentToken.text == "para");
 	}
 
 	const double value = parseExpression();
@@ -111,15 +112,16 @@ EvalResult Parser::parseStatement() {
 	return result;
 }
 
-EvalResult Parser::parsePlotStatement() {
+EvalResult Parser::parsePlotStatement(bool isParametric) {
 	QString remainder = m_input.trimmed();
 	Lexer plotLexer(remainder);
 	const Token plotToken = plotLexer.nextToken();
-	if (plotToken.type != TokenType::Identifier || plotToken.text != "plot") {
+	const QString statementName = isParametric ? QStringLiteral("para") : QStringLiteral("plot");
+	if (plotToken.type != TokenType::Identifier || plotToken.text != statementName) {
 		throw std::runtime_error("Expected plot statement");
 	}
 
-	remainder = remainder.mid(static_cast<int>(plotToken.position) + 4).trimmed();
+	remainder = remainder.mid(static_cast<int>(plotToken.position) + statementName.size()).trimmed();
 	if (remainder.startsWith('(')) {
 		if (!remainder.endsWith(')')) {
 			throw std::runtime_error("Expected ')' after plot arguments");
@@ -128,41 +130,64 @@ EvalResult Parser::parsePlotStatement() {
 	}
 
 	const QStringList arguments = splitPlotArguments(remainder);
-	if (arguments.size() != 4) {
-		throw std::runtime_error("plot expects 4 arguments: expression, variable, minimum, maximum");
+	const bool hasExplicitRange = isParametric ? arguments.size() == 5 : arguments.size() == 4;
+	const bool hasVariable = isParametric ? arguments.size() >= 3 : arguments.size() >= 2;
+	const QString expressionX = arguments.value(0).trimmed();
+	const QString expressionY = isParametric ? arguments.value(1).trimmed() : QString();
+	const QString variableName = hasVariable
+		? arguments[isParametric ? 2 : 1].trimmed()
+		: (isParametric ? QStringLiteral("t") : QStringLiteral("x"));
+	const bool validArgumentCount = isParametric
+		? (arguments.size() == 2 || arguments.size() == 3 || arguments.size() == 5)
+		: (arguments.size() == 1 || arguments.size() == 2 || arguments.size() == 4);
+	if (!validArgumentCount) {
+		throw std::runtime_error(isParametric
+			? "para expects 2, 3, or 5 arguments: x-expression, y-expression[, variable[, minimum, maximum]]"
+			: "plot expects 1, 2, or 4 arguments: expression[, variable[, minimum, maximum]]");
 	}
 
-	const QString expression = arguments[0].trimmed();
-	const QString variableName = arguments[1].trimmed();
-	if (expression.isEmpty()) {
-		throw std::runtime_error("plot expression cannot be empty");
+	if (expressionX.isEmpty() || (isParametric && expressionY.isEmpty())) {
+		throw std::runtime_error(isParametric
+			? "para expressions cannot be empty"
+			: "plot expression cannot be empty");
 	}
 	if (!isIdentifierOnly(variableName)) {
-		throw std::runtime_error("plot variable must be an identifier");
+		throw std::runtime_error(isParametric
+			? "para variable must be an identifier"
+			: "plot variable must be an identifier");
 	}
-	if (expression.contains(":=")) {
-		throw std::runtime_error("plot expression cannot contain assignments");
+	if (expressionX.contains(":=") || (isParametric && expressionY.contains(":="))) {
+		throw std::runtime_error("plot expressions cannot contain assignments");
 	}
 
-	const EvalResult minimumResult = m_evaluator.evaluateLine(arguments[2]);
-	if (!minimumResult.success || minimumResult.kind != EvalKind::Value) {
-		throw std::runtime_error("plot minimum must be a numeric expression");
-	}
-	const EvalResult maximumResult = m_evaluator.evaluateLine(arguments[3]);
-	if (!maximumResult.success || maximumResult.kind != EvalKind::Value) {
-		throw std::runtime_error("plot maximum must be a numeric expression");
-	}
-	if (!(maximumResult.value >= minimumResult.value)) {
-		throw std::runtime_error("plot maximum must be greater than or equal to minimum");
+	double minimum = isParametric ? 0.0 : -10.0;
+	double maximum = isParametric ? 2.0 * std::acos(-1.0) : 10.0;
+	if (hasExplicitRange) {
+		const int minimumIndex = isParametric ? 3 : 2;
+		const EvalResult minimumResult = m_evaluator.evaluateLine(arguments[minimumIndex]);
+		if (!minimumResult.success || minimumResult.kind != EvalKind::Value) {
+			throw std::runtime_error("plot minimum must be a numeric expression");
+		}
+		const EvalResult maximumResult = m_evaluator.evaluateLine(arguments[minimumIndex + 1]);
+		if (!maximumResult.success || maximumResult.kind != EvalKind::Value) {
+			throw std::runtime_error("plot maximum must be a numeric expression");
+		}
+		if (!(maximumResult.value >= minimumResult.value)) {
+			throw std::runtime_error("plot maximum must be greater than or equal to minimum");
+		}
+		minimum = minimumResult.value;
+		maximum = maximumResult.value;
 	}
 
 	EvalResult result;
 	result.success = true;
 	result.kind = EvalKind::Plot;
-	result.expressionText = expression;
+	result.expressionText = expressionX;
+	result.secondExpressionText = expressionY;
 	result.variableName = variableName;
-	result.plotMinimum = minimumResult.value;
-	result.plotMaximum = maximumResult.value;
+	result.plotMinimum = minimum;
+	result.plotMaximum = maximum;
+	result.isParametricPlot = isParametric;
 	return result;
 }
 

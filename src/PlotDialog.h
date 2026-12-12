@@ -21,6 +21,9 @@ public:
 				 double minimum,
 				 double maximum,
 				 const QList<QPointF> &points);
+	void addParametricPlot(const QString &xExpression,
+					   const QString &yExpression,
+					   const QList<QPointF> &points);
 
 private:
 	QCustomPlot *m_plot = nullptr;

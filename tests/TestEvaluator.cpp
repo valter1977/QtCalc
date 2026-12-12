@@ -186,7 +186,7 @@ private slots:
 
         ScriptResult result = engine.evaluate(
             "plot(sin(x)+cos(x), x, 0, pi)\n"
-            "plot sin(x), t, 0, 2*pi");
+            "plot sin(t), t, 0, 2*pi");
 
         QCOMPARE(result.plots.size(), 2);
         QCOMPARE(result.errorCount, 0);
@@ -203,6 +203,75 @@ private slots:
 
         QCOMPARE(result.plots[1].variableName, QString("t"));
         QVERIFY(!eval.hasVariable("t"));
+    }
+
+    void testPlotStatementDefaults() {
+        Evaluator eval;
+        ScriptEngine engine(eval);
+
+        ScriptResult result = engine.evaluate("plot x^2\nplot t^2, t");
+        QCOMPARE(result.errorCount, 0);
+        QCOMPARE(result.plots.size(), 2);
+
+        QCOMPARE(result.plots[0].variableName, QString("x"));
+        QCOMPARE(result.plots[0].minimum, -10.0);
+        QCOMPARE(result.plots[0].maximum, 10.0);
+        QCOMPARE(result.plots[0].points.constFirst().x(), -10.0);
+        QCOMPARE(result.plots[0].points.constLast().x(), 10.0);
+
+        QCOMPARE(result.plots[1].variableName, QString("t"));
+        QCOMPARE(result.plots[1].minimum, -10.0);
+        QCOMPARE(result.plots[1].maximum, 10.0);
+        QCOMPARE(result.plots[1].points.constFirst().x(), -10.0);
+        QCOMPARE(result.plots[1].points.constLast().x(), 10.0);
+        QVERIFY(!eval.hasVariable("x"));
+        QVERIFY(!eval.hasVariable("t"));
+    }
+
+    void testParametricPlotStatementsAndDefaults() {
+        Evaluator eval;
+        ScriptEngine engine(eval);
+        eval.setVariable("t", 42.0, "Existing t");
+
+        ScriptResult result = engine.evaluate(
+            "para sin(t), cos(t), t, 0, 2*pi\n"
+            "para t, t^2, t\n"
+            "para t^2, t");
+        QCOMPARE(result.errorCount, 0);
+        QCOMPARE(result.plots.size(), 3);
+
+        const double twoPi = 2.0 * 3.14159265358979323846;
+        QCOMPARE(result.plots[0].variableName, QString("t"));
+        QVERIFY(result.plots[0].isParametric);
+        QCOMPARE(result.plots[0].minimum, 0.0);
+        QCOMPARE(result.plots[0].maximum, twoPi);
+        QCOMPARE(result.plots[0].points.size(), 501);
+        QVERIFY(qAbs(result.plots[0].points.constFirst().x()) < 1e-12);
+        QCOMPARE(result.plots[0].points.constFirst().y(), 1.0);
+        QVERIFY(qAbs(result.plots[0].points.constLast().x()) < 1e-12);
+        QCOMPARE(result.plots[0].points.constLast().y(), 1.0);
+
+        QCOMPARE(result.plots[1].variableName, QString("t"));
+        QCOMPARE(result.plots[1].minimum, 0.0);
+        QCOMPARE(result.plots[1].maximum, twoPi);
+        QVERIFY(qAbs(result.plots[1].points.constFirst().x()) < 1e-12);
+        QVERIFY(qAbs(result.plots[1].points.constFirst().y()) < 1e-12);
+        QVERIFY(qAbs(result.plots[1].points.constLast().x() - twoPi) < 1e-12);
+        QVERIFY(qAbs(result.plots[1].points.constLast().y() - twoPi * twoPi) < 1e-12);
+
+        QCOMPARE(result.plots[2].variableName, QString("t"));
+        QCOMPARE(result.plots[2].minimum, 0.0);
+        QCOMPARE(result.plots[2].maximum, twoPi);
+        QVERIFY(qAbs(result.plots[2].points.constFirst().x()) < 1e-12);
+        QVERIFY(qAbs(result.plots[2].points.constFirst().y()) < 1e-12);
+        QVERIFY(qAbs(result.plots[2].points.constLast().x() - twoPi * twoPi) < 1e-12);
+        QVERIFY(qAbs(result.plots[2].points.constLast().y() - twoPi) < 1e-12);
+
+        ScriptResult invalid = engine.evaluate("para t, t, 0, 2");
+        QCOMPARE(invalid.errorCount, 1);
+        QVERIFY(eval.hasVariable("t"));
+        QCOMPARE(eval.variables().value("t").value, 42.0);
+        QCOMPARE(eval.variables().value("t").description, QString("Existing t"));
     }
 
     void testPlotPreservesExistingVariableAndRejectsInvalidSyntax() {
@@ -224,6 +293,25 @@ private slots:
         ScriptResult missingArguments = engine.evaluate("plot sin(x), x, 0");
         QCOMPARE(missingArguments.errorCount, 1);
         QVERIFY(missingArguments.lines[0].kind == ScriptLineKind::Error);
+    }
+
+    void testPlotReportsUndefinedVariables() {
+        Evaluator eval;
+        ScriptEngine engine(eval);
+
+        ScriptResult invalid = engine.evaluate(
+            "plot sin(u)\n"
+            "para sin(u), cos(u)\n"
+            "para sin(t), cos(u)");
+        QCOMPARE(invalid.errorCount, 3);
+        QVERIFY(invalid.plots.isEmpty());
+        QCOMPARE(invalid.lines.size(), 3);
+        for (const ScriptLineResult &line : invalid.lines) {
+            QCOMPARE(line.kind, ScriptLineKind::Error);
+            QVERIFY(line.text.contains("Undefined variable or constant 'u'"));
+        }
+        QVERIFY(!eval.hasVariable("x"));
+        QVERIFY(!eval.hasVariable("t"));
     }
 
     void testUnicodeIdentifiers() {

@@ -18,9 +18,11 @@ enum class ScriptLineKind {
 
 struct PlotLine {
 	QString expression;
+	QString secondExpression;
 	QString variableName;
 	double minimum = 0.0;
 	double maximum = 0.0;
+	bool isParametric = false;
 	QList<QPointF> points;
 };
 

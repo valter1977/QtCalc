@@ -25,7 +25,7 @@ private:
 	double parseFactor();
 	double parsePower();
 	double parsePrimary();
-	EvalResult parsePlotStatement();
+	EvalResult parsePlotStatement(bool isParametric);
 };
 
 #endif

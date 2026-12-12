@@ -248,8 +248,12 @@ void MainWindow::evaluateExpressions() {
         m_plotDialog->setPlotFont(m_inputEdit->font());
     }
     for (const PlotLine &plot : scriptResult.plots) {
-        m_plotDialog->addPlot(plot.expression, plot.variableName,
-                              plot.minimum, plot.maximum, plot.points);
+        if (plot.isParametric) {
+            m_plotDialog->addParametricPlot(plot.expression, plot.secondExpression, plot.points);
+        } else {
+            m_plotDialog->addPlot(plot.expression, plot.variableName,
+                                  plot.minimum, plot.maximum, plot.points);
+        }
     }
 
     if (!scriptResult.plots.isEmpty() && !m_plotDialog->isVisible()) {

@@ -41,9 +41,11 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 
 			PlotLine plot;
 			plot.expression = evaluated.expressionText;
+			plot.secondExpression = evaluated.secondExpressionText;
 			plot.variableName = evaluated.variableName;
 			plot.minimum = evaluated.plotMinimum;
 			plot.maximum = evaluated.plotMaximum;
+			plot.isParametric = evaluated.isParametricPlot;
 
 			const bool hadVariable = m_evaluator.hasVariable(evaluated.variableName);
 			VariableInfo previous;
@@ -51,14 +53,30 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 				previous = m_evaluator.variables().value(evaluated.variableName);
 			}
 
+			QString plotError;
 			for (int index = 0; index < kPlotSamples; ++index) {
 				const double fraction = static_cast<double>(index) / (kPlotSamples - 1);
 				const double x = evaluated.plotMinimum +
 							 fraction * (evaluated.plotMaximum - evaluated.plotMinimum);
 				m_evaluator.setVariable(evaluated.variableName, x);
-				const EvalResult point = m_evaluator.evaluateLine(evaluated.expressionText);
-				if (point.success && point.kind == EvalKind::Value && std::isfinite(point.value)) {
-					plot.points.append(QPointF(x, point.value));
+				const EvalResult pointX = m_evaluator.evaluateLine(evaluated.expressionText);
+				if (!pointX.success || pointX.kind != EvalKind::Value || !std::isfinite(pointX.value)) {
+					if (pointX.errorCategory == EvalErrorCategory::UndefinedName) {
+						plotError = pointX.errorMessage;
+						break;
+					}
+					continue;
+				}
+				if (evaluated.isParametricPlot) {
+					const EvalResult pointY = m_evaluator.evaluateLine(evaluated.secondExpressionText);
+					if (pointY.success && pointY.kind == EvalKind::Value && std::isfinite(pointY.value)) {
+						plot.points.append(QPointF(pointX.value, pointY.value));
+					} else if (pointY.errorCategory == EvalErrorCategory::UndefinedName) {
+						plotError = pointY.errorMessage;
+						break;
+					}
+				} else {
+					plot.points.append(QPointF(x, pointX.value));
 				}
 			}
 
@@ -66,6 +84,14 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 				m_evaluator.setVariable(evaluated.variableName, previous.value, previous.description);
 			} else {
 				m_evaluator.removeVariable(evaluated.variableName);
+			}
+
+			if (!plotError.isEmpty()) {
+				++result.errorCount;
+				lineResult.kind = ScriptLineKind::Error;
+				lineResult.text = plotError;
+				result.lines.append(lineResult);
+				continue;
 			}
 
 			result.plots.append(plot);

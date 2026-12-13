@@ -12,24 +12,28 @@ void VariableStore::initConstants() {
 	m_constants["phi"] = {1.61803398874989484820, "Golden ratio"};
 	m_constants["deg"] = {3.14159265358979323846 / 180.0, "Value of a degree in radians"};
 
-	m_constants["c"] = {299792458.0, "Speed of light in vacuum (m/s)"};
+	m_constants["c"] = {299792458.0, "Speed of light in vacuum [m·s⁻¹]"};
 	m_constants["eV"] = { 1.602176634e-19, "The value of an electron volt in jouls" };
 	m_constants["ft"] = { 0.3048, "An imperial unit of length, expressed in meters" };
-	m_constants["h"] = {6.62607015e-34, "Planck's constant (J·s)"};
-	m_constants["ħ"] = {1.054571817e-34, "Reduced Planck's constant (J·s)"};
-	m_constants["hbar"] = {1.054571817e-34, "Reduced Planck's constant (J·s)"};
-	m_constants["G"] = {6.67430e-11, "Newtonian constant of gravitation (m³/(kg·s²))"};
-	m_constants["g"] = {9.80665, "Standard acceleration due to gravity (m/s²)"};
-	m_constants["kB"] = {1.380649e-23, "Boltzmann constant (J/K)"};
-	m_constants["NA"] = {6.02214076e23, "Avogadro constant (1/mol)"};
-	m_constants["qe"] = {1.602176634e-19, "Elementary charge (C)"};
-	m_constants["R"] = {8.314462618, "Molar gas constant (J/(mol·K))"};
-	m_constants["me"] = {9.1093837e-31, "Electron rest mass (kg)"};
-	m_constants["mp"] = {1.67262192e-27, "Proton rest mass (kg)"};
-	m_constants["mu"] = {1.25663706212e-6, "Vacuum permeability (N/A²)"};
-	m_constants["μ0"] = { 1.25663706212e-6, "Vacuum permeability (N/A²)" };
-	m_constants["eps"] = {8.854187817e-12, "Vacuum permittivity (F/m)"};
-	m_constants["ε0"] = {8.854187817e-12, "Vacuum permittivity (F/m)"};
+    m_constants["in"] = { 0.0254, "An imperial unit of length, expressed in meters" };
+	m_constants["h"] = {6.62607015e-34, "Planck's constant [J·s]"};
+	m_constants["ħ"] = {1.054571817e-34, "Reduced Planck's constant [J·s]"};
+	m_constants["hbar"] = {1.054571817e-34, "Reduced Planck's constant [J·s]"};
+	m_constants["G"] = {6.67430e-11, "Newtonian constant of gravitation [m³·kg⁻¹·s⁻²]"};
+	m_constants["g"] = {9.80665, "Standard acceleration due to gravity [m·s⁻²]"};
+	m_constants["kB"] = {1.380649e-23, "Boltzmann constant [J·K⁻¹]"};
+	m_constants["NA"] = {6.02214076e23, "Avogadro constant [1·mol⁻¹]"};
+	m_constants["qe"] = {1.602176634e-19, "Elementary charge [C]"};
+	m_constants["R"] = {8.314462618, "Molar gas constant [J·mol⁻¹·K⁻¹]"};
+	m_constants["me"] = {9.1093837e-31, "Electron rest mass [kg]"};
+	m_constants["mp"] = {1.67262192e-27, "Proton rest mass [kg]"};
+	m_constants["mu"] = {1.25663706212e-6, "Vacuum permeability [N·A⁻²]"};
+	m_constants["μ0"] = { 1.25663706212e-6, "Vacuum permeability [N·A⁻²]" };
+	m_constants["eps"] = {8.854187817e-12, "Vacuum permittivity [F·m⁻¹]"};
+	m_constants["ε0"] = {8.854187817e-12, "Vacuum permittivity [F·m⁻¹]"};
+    m_constants["σ"] = { 5.670374419e-8, "Stefan–Boltzmann constant [W·m⁻²·K⁻¹]" };
+    m_constants["torr"] = { 101325.0 / 760.0, "A unit of pressure, expressed in Pa" };
+    m_constants["cal"] = { 4.184, "A unit of energy, expressed in joules" };
 }
 
 const QMap<QString, VariableInfo> &VariableStore::variables() const { return m_variables; }

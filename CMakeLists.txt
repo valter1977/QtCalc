@@ -72,6 +72,14 @@ target_include_directories(QtCalc PRIVATE
 )
 
 if(WIN32)
+    file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/windows/QtCalc.ico" QTCALC_ICON_PATH)
+    configure_file(
+        resources/windows/QtCalc.rc.in
+        "${CMAKE_CURRENT_BINARY_DIR}/QtCalc.rc"
+        @ONLY
+    )
+    target_sources(QtCalc PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/QtCalc.rc")
+
     # Locate windeployqt next to Qt's qmake/moc binaries
     get_target_property(_qmake_executable Qt6::qmake IMPORTED_LOCATION)
     get_filename_component(_qt_bin_dir "${_qmake_executable}" DIRECTORY)

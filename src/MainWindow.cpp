@@ -36,7 +36,7 @@
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
     setWindowTitle("Qt Calculator");
-    resize(960, 640);
+    resize(720, 480);
 
     setupUi();
     setupToolbar();
@@ -94,7 +94,7 @@ void MainWindow::setupUi() {
     inputHeaderLayout->addWidget(sampleBtn);
 
     m_inputEdit = new LineNumberedEdit(this);
-    m_inputEdit->setPlaceholderText("Enter expressions, one per line\n\nExample:\nradius := 4.7   # radius of circle\npi * radius ** 2");
+    m_inputEdit->setPlaceholderText("Enter expressions,\none per line");
 
     inputLayout->addWidget(inputHeaderWidget);
     inputLayout->addWidget(m_inputEdit);
@@ -111,7 +111,7 @@ void MainWindow::setupUi() {
     QLabel *outputHeader = new QLabel("<b>RESULTS</b>", this);
     outputHeader->setMargin(4);
 
-    m_actCopyResults = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Copy", this);
+    m_actCopyResults = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/copy.svg")), "Copy", this);
     m_actCopyResults->setToolTip("Copy results to clipboard");
 
     QToolButton *copyBtn = new QToolButton(this);
@@ -179,7 +179,7 @@ void MainWindow::setupToolbar() {
     toolbar->addSeparator();
 
     m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
-    m_actSettings->setToolTip("Configure program settings");
+    m_actSettings->setToolTip("Configure editor font and colors");
 
     m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), "Help");
     m_actHelp->setToolTip("Show help file");

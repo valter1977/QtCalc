@@ -19,13 +19,17 @@
 PlotDialog::PlotDialog(QWidget *parent)
 	: QDialog(parent) {
 	setWindowTitle("Plot");
-	resize(800, 520);
+	resize(480, 480);
 
 	m_plot = new QCustomPlot(this);
 	m_plot->legend->setVisible(true);
 	m_plot->xAxis->setLabel("x");
 	m_plot->yAxis->setLabel("y");
-	m_plot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom | QCP::iSelectPlottables);
+	m_plot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);
+
+	QLocale locale(QLocale::C);
+	locale.setNumberOptions(QLocale::OmitGroupSeparator);
+	m_plot->setLocale(locale);
 
 	connect(m_plot->xAxis, static_cast<void (QCPAxis::*)(const QCPRange &)>(&QCPAxis::rangeChanged),
 			this, [this](const QCPRange &range) { preserveEqualScaleAfterXAxisChange(range); });

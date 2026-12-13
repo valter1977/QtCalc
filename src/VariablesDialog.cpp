@@ -1,4 +1,5 @@
 #include "VariablesDialog.h"
+#include "EditorSettings.h"
 #include "ThemedSvgIconEngine.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -8,6 +9,8 @@
 #include <QTabWidget>
 #include <QLabel>
 #include <QStyle>
+#include <QFont>
+#include <QFontDatabase>
 
 namespace {
 class NumericTableWidgetItem : public QTableWidgetItem {
@@ -35,6 +38,23 @@ VariablesDialog::VariablesDialog(const QMap<QString, VariableInfo> &variables,
     resize(640, 400);
     setupUi();
     populateTables();
+
+    const EditorSettings editorSettings = EditorSettings::load();
+    const QString editorFontFamily = editorSettings.useSystemFont
+        ? QFontDatabase::systemFont(QFontDatabase::FixedFont).family()
+        : editorSettings.fontFamily;
+    for (QTableWidget *table : {m_varsTable, m_constsTable}) {
+        for (int row = 0; row < table->rowCount(); ++row) {
+            for (int column = 0; column < 2; ++column) {
+                QTableWidgetItem *item = table->item(row, column);
+                if (item) {
+                    QFont font = table->font();
+                    font.setFamily(editorFontFamily);
+                    item->setFont(font);
+                }
+            }
+        }
+    }
 }
 
 void VariablesDialog::setupUi() {

@@ -119,7 +119,7 @@ void MainWindow::setupUi() {
     copyBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     copyBtn->setAutoRaise(true);
 
-    m_keepOutputCheckBox = new QCheckBox("Keep output", this);
+    m_keepOutputCheckBox = new QCheckBox("Append", this);
     m_keepOutputCheckBox->setChecked(false);
     m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing the old ones");
 
@@ -264,7 +264,7 @@ void MainWindow::evaluateExpressions() {
     }
 
     if (!scriptResult.plots.isEmpty() && !m_plotDialog->isVisible()) {
-        m_plotDialog->show();
+        showPlotDialog();
     }
 
     int precision = 8;
@@ -325,6 +325,15 @@ void MainWindow::showPlotDialog() {
     if (!m_plotDialog) {
         m_plotDialog = new PlotDialog(this);
     }
+
+    for (QToolBar *toolbar : findChildren<QToolBar *>()) {
+        QWidget *plotButton = toolbar->widgetForAction(m_actPlot);
+        if (plotButton) {
+            m_plotDialog->move(plotButton->mapToGlobal(QPoint(plotButton->width(), 0)));
+            break;
+        }
+    }
+
     m_plotDialog->show();
     m_plotDialog->raise();
     m_plotDialog->activateWindow();
@@ -395,10 +404,8 @@ void MainWindow::loadSampleNotebook() {
     QString sampleText =
         "# Qt Calculator Example Notebook\n\n"
         "# Variables\n"
-        "radius := 5.5           # radius\n"
-        "height := 12.0          # height\n"
-        "area := pi * radius^2   # area\n"
-        "volume := area * height # volume\n\n"
+        "radius := 5.5\n"
+        "area := pi * radius^2\n\n"
         "# Constants and Units\n"
         "sin(30*deg)\n"
         "me * qe^4 / (8 * h^2 * ε0^2) / eV\n\n"
@@ -427,7 +434,6 @@ void MainWindow::loadScriptFromFile(const QString &fileName) {
     QTextStream in(&file);
     in.setEncoding(QStringConverter::Utf8);
     m_inputEdit->setPlainText(in.readAll());
-    evaluateExpressions();
     statusBar()->showMessage("Script loaded from " + fileName, 2000);
 }
 

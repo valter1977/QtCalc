@@ -1,5 +1,8 @@
 #include "FunctionsDialog.h"
+#include "EditorSettings.h"
 
+#include <QFont>
+#include <QFontDatabase>
 #include <QHeaderView>
 #include <QPushButton>
 #include <QTableWidget>
@@ -25,6 +28,20 @@ FunctionsDialog::FunctionsDialog(const QMap<QString, FunctionDefinition> &functi
 		m_functionsTable->setItem(row, 0, new QTableWidgetItem(it.value().callPattern(it.key())));
 		m_functionsTable->setItem(row, 1, new QTableWidgetItem(it.value().description));
 	}
+
+	const EditorSettings editorSettings = EditorSettings::load();
+	const QString editorFontFamily = editorSettings.useSystemFont
+		? QFontDatabase::systemFont(QFontDatabase::FixedFont).family()
+		: editorSettings.fontFamily;
+	for (int row = 0; row < m_functionsTable->rowCount(); ++row) {
+		QTableWidgetItem *item = m_functionsTable->item(row, 0);
+		if (item) {
+			QFont font = m_functionsTable->font();
+			font.setFamily(editorFontFamily);
+			item->setFont(font);
+		}
+	}
+
 	m_functionsTable->resizeColumnToContents(0);
 	m_functionsTable->setSortingEnabled(true);
 	layout->addWidget(m_functionsTable);

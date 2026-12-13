@@ -85,7 +85,6 @@ void PlotDialog::clearPlots() {
 }
 
 void PlotDialog::setPlotFont(const QFont &font) {
-	setFont(font);
 	m_plot->setFont(font);
 	m_plot->xAxis->setTickLabelFont(font);
 	m_plot->xAxis->setLabelFont(font);

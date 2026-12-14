@@ -70,7 +70,7 @@ private slots:
         QCoreApplication::sendEvent(&readOnlyEdit, &event);
         QCOMPARE(readOnlyEdit.toPlainText(), "b"); // unchanged
 
-        // Non-sequence character should not transform
+        // A configured sequence character should cycle to the next symbol.
         LineNumberedEdit edit;
         edit.setPlainText("x");
         cursor = edit.textCursor();
@@ -78,7 +78,7 @@ private slots:
         edit.setTextCursor(cursor);
 
         QCoreApplication::sendEvent(&edit, &event);
-        QCOMPARE(edit.toPlainText(), "x"); // unchanged
+        QCOMPARE(edit.toPlainText(), QStringLiteral("ξ"));
     }
 };
 

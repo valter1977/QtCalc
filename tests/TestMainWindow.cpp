@@ -433,15 +433,15 @@ private slots:
 
         plotAction->trigger();
         QVERIFY(dialog->isVisible());
-        QCOMPARE(dialog->font(), input->font());
+        auto *plot = dialog->findChild<QCustomPlot *>();
+        QVERIFY(plot != nullptr);
+        QCOMPARE(plot->font(), input->font());
 
         dialog->move(120, 140);
         const QPoint originalPosition = dialog->pos();
         input->setPlainText("plot(sin(x), x, 0, 5)\nplot(cos(x), x, 0, 5)\npara sin(t), cos(t)");
         mainWindow.evaluateExpressions();
         QCOMPARE(dialog->pos(), originalPosition);
-        auto *plot = dialog->findChild<QCustomPlot *>();
-        QVERIFY(plot != nullptr);
         QCOMPARE(plot->plottableCount(), 3);
         QCOMPARE(plot->graphCount(), 2);
         QVERIFY(plot->graph(0)->pen().color() != plot->graph(1)->pen().color());

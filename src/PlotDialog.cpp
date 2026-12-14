@@ -22,7 +22,12 @@ PlotDialog::PlotDialog(QWidget *parent)
 	resize(480, 480);
 
 	m_plot = new QCustomPlot(this);
+	m_plot->plotLayout()->insertRow(0);
+	m_plot->plotLayout()->setRowStretchFactor(0, 0.001);
+	m_plot->plotLayout()->setRowStretchFactor(1, 1.0);
+	m_plot->plotLayout()->addElement(0, 0, m_plot->legend);
 	m_plot->legend->setVisible(true);
+	m_plot->legend->setBorderPen(Qt::NoPen);
 	m_plot->xAxis->setLabel("x");
 	m_plot->yAxis->setLabel("y");
 	m_plot->setInteractions(QCP::iRangeDrag | QCP::iRangeZoom);

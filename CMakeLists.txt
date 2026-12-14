@@ -78,6 +78,12 @@ if(WIN32)
         "${CMAKE_CURRENT_BINARY_DIR}/QtCalc.rc"
         @ONLY
     )
+
+    set_source_files_properties(
+      "${CMAKE_CURRENT_BINARY_DIR}/QtCalc.rc"
+      PROPERTIES OBJECT_DEPENDS "${QTCALC_ICON_PATH}"
+    )
+
     target_sources(QtCalc PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/QtCalc.rc")
 
     # Locate windeployqt next to Qt's qmake/moc binaries

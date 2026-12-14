@@ -22,7 +22,7 @@ void VariableStore::initConstants() {
 	m_constants["G"] = {6.67430e-11, "Newtonian constant of gravitation [m³·kg⁻¹·s⁻²]"};
 	m_constants["g"] = {9.80665, "Standard acceleration due to gravity [m·s⁻²]"};
 	m_constants["kB"] = {1.380649e-23, "Boltzmann constant [J·K⁻¹]"};
-	m_constants["NA"] = {6.02214076e23, "Avogadro constant [1·mol⁻¹]"};
+	m_constants["NA"] = {6.02214076e23, "Avogadro constant [mol⁻¹]"};
 	m_constants["qe"] = {1.602176634e-19, "Elementary charge [C]"};
 	m_constants["R"] = {8.314462618, "Molar gas constant [J·mol⁻¹·K⁻¹]"};
 	m_constants["me"] = {9.1093837e-31, "Electron rest mass [kg]"};
@@ -33,6 +33,7 @@ void VariableStore::initConstants() {
 	m_constants["ε0"] = {8.854187817e-12, "Vacuum permittivity [F·m⁻¹]"};
     m_constants["σ"] = { 5.670374419e-8, "Stefan–Boltzmann constant [W·m⁻²·K⁻¹]" };
     m_constants["torr"] = { 101325.0 / 760.0, "A unit of pressure, expressed in Pa" };
+    m_constants["atm"] = { 101325.0, "A unit of pressure, expressed in Pa" };
     m_constants["cal"] = { 4.184, "A unit of energy, expressed in joules" };
 }
 

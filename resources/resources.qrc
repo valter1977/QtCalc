@@ -20,5 +20,6 @@
         <file alias="save.svg">icons/save.svg</file>
         <file alias="plot.svg">icons/plot.svg</file>
         <file alias="circle.svg">icons/circle.svg</file>
+        <file alias="play.svg">icons/play.svg</file>
     </qresource>
 </RCC>

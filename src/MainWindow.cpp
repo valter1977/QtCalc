@@ -62,6 +62,14 @@ void MainWindow::setupUi() {
     QLabel *inputHeader = new QLabel("<b>SCRIPT</b>", this);
     inputHeader->setMargin(4);
 
+    m_actRun = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/play.svg")), "Run", this);
+    m_actRun->setToolTip("Execute script");
+
+    QToolButton* runBtn = new QToolButton(this);
+    runBtn->setDefaultAction(m_actRun);
+    runBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    runBtn->setAutoRaise(true);
+
     m_actSample = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/document.svg")), "Example", this);
     m_actSample->setToolTip("Load sample script");
 
@@ -89,6 +97,7 @@ void MainWindow::setupUi() {
 
     inputHeaderLayout->addWidget(inputHeader);
     inputHeaderLayout->addStretch();
+    inputHeaderLayout->addWidget(runBtn);
     inputHeaderLayout->addWidget(openBtn);
     inputHeaderLayout->addWidget(saveBtn);
     inputHeaderLayout->addWidget(sampleBtn);
@@ -190,6 +199,7 @@ void MainWindow::setupToolbar() {
     connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
     connect(m_actPlot, &QAction::triggered, this, &MainWindow::showPlotDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
+    connect(m_actRun, &QAction::triggered, this, &MainWindow::evaluateExpressions);
     connect(m_actSample, &QAction::triggered, this, &MainWindow::loadSampleNotebook);
     connect(m_actOpen, &QAction::triggered, this, &MainWindow::loadScript);
     connect(m_actSave, &QAction::triggered, this, &MainWindow::saveScript);
@@ -402,9 +412,9 @@ void MainWindow::copyResults() {
 
 void MainWindow::loadSampleNotebook() {
     QString sampleText =
-        "# Qt Calculator Example Notebook\n\n"
+        "# Example Notebook\n\n"
         "# Variables\n"
-        "radius := 5.5\n"
+        "radius := 4.7\n"
         "area := pi * radius^2\n\n"
         "# Constants and Units\n"
         "sin(30*deg)\n"

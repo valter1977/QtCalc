@@ -62,6 +62,7 @@ private:
     QAction *m_actReset = nullptr;
     QAction *m_actClear = nullptr;
     QAction *m_actCopyResults = nullptr;
+    QAction* m_actRun = nullptr;
     QAction *m_actSample = nullptr;
     QAction *m_actOpen = nullptr;
     QAction *m_actSave = nullptr;

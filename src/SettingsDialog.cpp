@@ -2,26 +2,44 @@
 
 #include <QCheckBox>
 #include <QColorDialog>
+#include <QComboBox>
 #include <QDialogButtonBox>
 #include <QFont>
 #include <QFontComboBox>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
+#include <QSettings>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
 SettingsDialog::SettingsDialog(QWidget *parent)
 	: QDialog(parent), m_editorSettings(EditorSettings::load()) {
-	setWindowTitle(QStringLiteral("Settings"));
+	setWindowTitle(tr("Settings"));
 
 	QVBoxLayout *layout = new QVBoxLayout(this);
 
-	QGroupBox *fontGroup = new QGroupBox(QStringLiteral("Editor font"), this);
+	QGroupBox *applicationGroup = new QGroupBox(tr("Application"), this);
+	QFormLayout *applicationForm = new QFormLayout(applicationGroup);
+	m_language = new QComboBox(applicationGroup);
+	m_language->setObjectName(QStringLiteral("languageComboBox"));
+	m_language->addItem(tr("English"), QStringLiteral("en"));
+	m_language->addItem(tr("Estonian"), QStringLiteral("et"));
+	QSettings settings;
+	const int languageIndex = m_language->findData(
+		settings.value(QStringLiteral("language"), QStringLiteral("en")));
+	m_language->setCurrentIndex(languageIndex < 0 ? 0 : languageIndex);
+	applicationForm->addRow(tr("Language:"), m_language);
+	applicationForm->addRow(QString(), new QLabel(
+		tr("Language changes take effect after restarting QtCalc."), applicationGroup));
+	layout->addWidget(applicationGroup);
+
+	QGroupBox *fontGroup = new QGroupBox(tr("Editor font"), this);
 	QVBoxLayout *fontLayout = new QVBoxLayout(fontGroup);
-	m_useSystemFont = new QCheckBox(QStringLiteral("Use system font"), fontGroup);
+	m_useSystemFont = new QCheckBox(tr("Use system font"), fontGroup);
 	m_useSystemFont->setObjectName(QStringLiteral("useSystemFontCheckBox"));
 	m_useSystemFont->setChecked(m_editorSettings.useSystemFont);
 	fontLayout->addWidget(m_useSystemFont);
@@ -35,14 +53,14 @@ SettingsDialog::SettingsDialog(QWidget *parent)
 	m_fontSize->setRange(6, 48);
 	m_fontSize->setSuffix(QStringLiteral(" pt"));
 	m_fontSize->setValue(m_editorSettings.fontSize);
-	fontForm->addRow(QStringLiteral("Family:"), m_fontFamily);
-	fontForm->addRow(QStringLiteral("Size:"), m_fontSize);
+	fontForm->addRow(tr("Family:"), m_fontFamily);
+	fontForm->addRow(tr("Size:"), m_fontSize);
 	fontLayout->addLayout(fontForm);
 	layout->addWidget(fontGroup);
 
-	QGroupBox *colorsGroup = new QGroupBox(QStringLiteral("Editor colors"), this);
+	QGroupBox *colorsGroup = new QGroupBox(tr("Editor colors"), this);
 	QVBoxLayout *colorsLayout = new QVBoxLayout(colorsGroup);
-	m_useSystemColors = new QCheckBox(QStringLiteral("Use system default colors"), colorsGroup);
+	m_useSystemColors = new QCheckBox(tr("Use system default colors"), colorsGroup);
 	m_useSystemColors->setObjectName(QStringLiteral("useSystemColorsCheckBox"));
 	m_useSystemColors->setChecked(m_editorSettings.useSystemColors);
 	colorsLayout->addWidget(m_useSystemColors);
@@ -54,14 +72,14 @@ SettingsDialog::SettingsDialog(QWidget *parent)
 	m_textColor = new QPushButton(colorsGroup);
 	m_textColor->setObjectName(QStringLiteral("textColorButton"));
 	updateColorButton(m_textColor, m_editorSettings.textColor);
-	colorForm->addRow(QStringLiteral("Background:"), m_backgroundColor);
-	colorForm->addRow(QStringLiteral("Text:"), m_textColor);
+	colorForm->addRow(tr("Background:"), m_backgroundColor);
+	colorForm->addRow(tr("Text:"), m_textColor);
 	colorsLayout->addLayout(colorForm);
 	layout->addWidget(colorsGroup);
 
-	QGroupBox *currentLineGroup = new QGroupBox(QStringLiteral("Current line colors"), this);
+	QGroupBox *currentLineGroup = new QGroupBox(tr("Current line colors"), this);
 	QVBoxLayout *currentLineLayout = new QVBoxLayout(currentLineGroup);
-	m_useSystemHighlightColors = new QCheckBox(QStringLiteral("Use system highlight colors"), currentLineGroup);
+	m_useSystemHighlightColors = new QCheckBox(tr("Use system highlight colors"), currentLineGroup);
 	m_useSystemHighlightColors->setObjectName(QStringLiteral("useSystemHighlightColorsCheckBox"));
 	m_useSystemHighlightColors->setChecked(m_editorSettings.useSystemHighlightColors);
 	currentLineLayout->addWidget(m_useSystemHighlightColors);
@@ -73,8 +91,8 @@ SettingsDialog::SettingsDialog(QWidget *parent)
 	m_currentLineTextColor = new QPushButton(currentLineGroup);
 	m_currentLineTextColor->setObjectName(QStringLiteral("currentLineTextColorButton"));
 	updateColorButton(m_currentLineTextColor, m_editorSettings.currentLineTextColor);
-	currentLineForm->addRow(QStringLiteral("Background:"), m_currentLineBackgroundColor);
-	currentLineForm->addRow(QStringLiteral("Text:"), m_currentLineTextColor);
+	currentLineForm->addRow(tr("Background:"), m_currentLineBackgroundColor);
+	currentLineForm->addRow(tr("Text:"), m_currentLineTextColor);
 	currentLineLayout->addLayout(currentLineForm);
 	layout->addWidget(currentLineGroup);
 
@@ -107,6 +125,8 @@ SettingsDialog::SettingsDialog(QWidget *parent)
 
 	QDialogButtonBox *buttons = new QDialogButtonBox(
 		QDialogButtonBox::Ok | QDialogButtonBox::Cancel, Qt::Horizontal, this);
+	buttons->button(QDialogButtonBox::Ok)->setText(tr("OK"));
+	buttons->button(QDialogButtonBox::Cancel)->setText(tr("Cancel"));
 	connect(buttons, &QDialogButtonBox::accepted, this, &SettingsDialog::accept);
 	connect(buttons, &QDialogButtonBox::rejected, this, &SettingsDialog::reject);
 	layout->addWidget(buttons);
@@ -121,7 +141,27 @@ void SettingsDialog::accept() {
 
 	QString errorMessage;
 	if (!m_editorSettings.save(&errorMessage)) {
-		QMessageBox::warning(this, QStringLiteral("Settings"), errorMessage);
+		QMessageBox warning(this);
+		warning.setIcon(QMessageBox::Warning);
+		warning.setWindowTitle(tr("Settings"));
+		warning.setText(errorMessage);
+		warning.setStandardButtons(QMessageBox::Ok);
+		warning.button(QMessageBox::Ok)->setText(tr("OK"));
+		warning.exec();
+		return;
+	}
+
+	QSettings settings;
+	settings.setValue(QStringLiteral("language"), m_language->currentData());
+	settings.sync();
+	if (settings.status() != QSettings::NoError) {
+		QMessageBox warning(this);
+		warning.setIcon(QMessageBox::Warning);
+		warning.setWindowTitle(tr("Settings"));
+		warning.setText(tr("The language preference could not be saved."));
+		warning.setStandardButtons(QMessageBox::Ok);
+		warning.button(QMessageBox::Ok)->setText(tr("OK"));
+		warning.exec();
 		return;
 	}
 	QDialog::accept();
@@ -135,7 +175,7 @@ void SettingsDialog::updateColorButton(QPushButton *button, const QColor &color)
 }
 
 void SettingsDialog::chooseColor(QPushButton *button, QColor &color) {
-	const QColor selectedColor = QColorDialog::getColor(color, this, QStringLiteral("Select color"));
+	const QColor selectedColor = QColorDialog::getColor(color, this, tr("Select color"));
 	if (!selectedColor.isValid()) {
 		return;
 	}

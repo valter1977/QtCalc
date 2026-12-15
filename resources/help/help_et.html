@@ -1,0 +1,84 @@
+<html>
+<body>
+    <h1>QtCalc abi</h1>
+
+    <h2>Põhiteave</h2>
+
+    <p>
+        Sisesta avaldis alasse <strong>SKRIPT</strong> ja arvutamiseks vajuta klahvi <kbd>Return</kbd>.
+        Arvuline tulemus kuvatakse alal <strong>TULEMUSED</strong>. Kalkulaator toetab reaalarve,
+        aritmeetilisi tehteid ja peamisi matemaatilisi funktsioone. Astendamiseks sobivad nii
+        <code>^</code> kui ka <code>**</code>. Näide:
+    </p>
+
+    <pre>
+5 + 21 / (8 - 3)**2
+</pre>
+
+    <p>
+        Võid sisestada mitu avaldist, igaühe eraldi reale. Iga avaldise tulemus kuvatakse eraldi.
+        Uue rea lisamiseks vajuta <kbd>Shift</kbd>+<kbd>Return</kbd>.
+    </p>
+
+    <h2>Muutujad ja konstandid</h2>
+
+    <p>
+        Vahetulemuste salvestamiseks kasuta muutujaid. Muutuja väärtuse omistamiseks kasuta tehtemärki
+        <code>:=</code> (koolonit sisestades lisatakse see automaatselt). Omistatud muutujat saab kohe
+        kasutada järgmistes avaldistes ning see jääb mällu seni, kuni kõik muutujad nupuga
+        <strong>Lähtesta</strong> kustutatakse. Näide:
+    </p>
+
+    <pre>
+radius := 4.7
+3.14 * radius^2
+</pre>
+
+    <p>
+        Iga rida võib sisaldada kommentaari, mis algab märgiga <code>#</code> või <code>//</code>.
+        Muutuja omistamisel kasutatakse kommentaari muutuja kirjeldusena, mida näeb muutujate dialoogis.
+    </p>
+
+<pre>
+r := 4.7       # ringi raadius
+A := pi * r^2  # ringi pindala
+</pre>
+
+    <p>
+        <code>pi</code> on sisseehitatud konstant. Saadaval on palju konstante. Näiteks saab arvutada
+        vesinikuaatomi põhioleku energiat järgmiselt:
+    </p>
+
+    <pre>
+me * qe^4 / (8 * h^2 * ε0^2) / eV
+</pre>
+
+    <p>
+        Võid luua sama nimega muutuja, mis peidab ajutiselt samanimelise konstandi.
+    </p>
+
+    <h2>Graafikud</h2>
+
+    <p>
+        Tavalise graafiku loomiseks kasuta käsku <code>plot</code> ühel järgmistest kujudest:
+    </p>
+    <pre>
+plot sqrt(x)
+plot sqrt(x), 0, 5
+plot sqrt(x), x, 0, 5
+</pre>
+    <p>
+        Parameetrilise graafiku loomiseks kasuta käsku <code>para</code> ühel järgmistest kujudest:
+    </p>
+    <pre>
+para sin(t), cos(t)
+para sin(t), cos(t), 0, 2*pi
+para sin(t), cos(t), t
+para sin(t), cos(t), t, 0, 2*pi
+</pre>
+    <p>
+        Kui muutujat pole määratud, kasutatakse sõltumatute muutujatena vastavalt <code>x</code> ja <code>t</code>;
+        vaikevahemikud on vastavalt <code>-10</code>&hellip;<code>10</code> ja <code>0</code>&hellip;<code>2*pi</code>.
+    </p>
+</body>
+</html>

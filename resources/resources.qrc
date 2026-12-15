@@ -1,8 +1,12 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
     <qresource prefix="/">
-        <file>help.html</file>
         <file>CharacterSequences.txt</file>
+    </qresource>
+    <qresource prefix="/help">
+      <file alias="help.html">help/help.html</file>
+      <file alias="help_et.html">help/help_et.html</file>
+      <file>CharacterSequences.txt</file>
     </qresource>
     <qresource prefix="/icons">
         <file alias="example.svg">icons/example.svg</file>

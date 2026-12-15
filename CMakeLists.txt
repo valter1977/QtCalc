@@ -12,7 +12,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 # Qt dependencies
-find_package(Qt6 REQUIRED COMPONENTS Widgets Svg PrintSupport)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Svg PrintSupport LinguistTools)
 
 qt_standard_project_setup()
 
@@ -201,5 +201,15 @@ if(BUILD_TESTING)
 
     set_tests_properties(MainWindowTest PROPERTIES
         ENVIRONMENT "QT_QPA_PLATFORM=offscreen"
+    )
+
+    qt_add_translations(TARGETS QtCalc TestMainWindow
+        TS_FILES translations/qtcalc_et.ts
+        RESOURCE_PREFIX "/i18n"
+    )
+else()
+    qt_add_translations(TARGETS QtCalc
+        TS_FILES translations/qtcalc_et.ts
+        RESOURCE_PREFIX "/i18n"
     )
 endif()

@@ -10,6 +10,7 @@
 #include <QSpinBox>
 #include <QTimer>
 #include <QToolBar>
+#include <QTranslator>
 #include <QHeaderView>
 #include <QTableWidget>
 #include <QToolButton>
@@ -112,6 +113,33 @@ private slots:
         mainWindow.outputEdit()->applySettings();
         QCOMPARE(mainWindow.inputEdit()->font().pointSize(), 17);
         QCOMPARE(mainWindow.outputEdit()->font().pointSize(), 17);
+    }
+
+    void testEstonianTranslationCatalogLoads() {
+        QTranslator translator;
+        QVERIFY(translator.load(QStringLiteral(":/i18n/qtcalc_et.qm")));
+        QVERIFY(QCoreApplication::installTranslator(&translator));
+        const QString translatedRun = QCoreApplication::translate("MainWindow", "Run");
+        const QString translatedLanguage = QCoreApplication::translate("SettingsDialog", "Language:");
+        QCoreApplication::removeTranslator(&translator);
+
+        QCOMPARE(translatedRun, QStringLiteral("Käivita"));
+        QCOMPARE(translatedLanguage, QStringLiteral("Keel:"));
+    }
+
+    void testSettingsDialogSavesLanguagePreference() {
+        SettingsDialog dialog;
+        QComboBox *language = dialog.findChild<QComboBox *>("languageComboBox");
+        QVERIFY(language != nullptr);
+        QCOMPARE(language->count(), 2);
+        QCOMPARE(language->itemData(language->findText("Estonian")).toString(), QStringLiteral("et"));
+
+        language->setCurrentIndex(language->findData(QStringLiteral("et")));
+        dialog.accept();
+
+        QSettings settings;
+        QCOMPARE(settings.value(QStringLiteral("language")).toString(), QStringLiteral("et"));
+        settings.setValue(QStringLiteral("language"), QStringLiteral("en"));
     }
 
     void testFunctionsDialogToolbarAction() {

@@ -34,7 +34,7 @@ VariablesDialog::VariablesDialog(const QMap<QString, VariableInfo> &variables,
                                  const QMap<QString, VariableInfo> &constants,
                                  QWidget *parent)
     : QDialog(parent), m_variables(variables), m_constants(constants) {
-    setWindowTitle("Variables & Constants");
+    setWindowTitle(tr("Variables & Constants"));
     resize(640, 400);
     setupUi();
     populateTables();
@@ -67,7 +67,7 @@ void VariablesDialog::setupUi() {
     QVBoxLayout *varsLayout = new QVBoxLayout(varsTab);
 
     m_varsTable = new QTableWidget(0, 3, this);
-    m_varsTable->setHorizontalHeaderLabels({"Variable Name", "Value", "Description"});
+    m_varsTable->setHorizontalHeaderLabels({tr("Variable Name"), tr("Value"), tr("Description")});
     m_varsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
     m_varsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
     m_varsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
@@ -76,14 +76,14 @@ void VariablesDialog::setupUi() {
     m_varsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     varsLayout->addWidget(m_varsTable);
-    tabs->addTab(varsTab, QString("Variables (%1)").arg(m_variables.size()));
+    tabs->addTab(varsTab, tr("Variables (%1)").arg(m_variables.size()));
 
     // Tab 2: Built-in Constants
     QWidget *constsTab = new QWidget(this);
     QVBoxLayout *constsLayout = new QVBoxLayout(constsTab);
 
     m_constsTable = new QTableWidget(0, 3, this);
-    m_constsTable->setHorizontalHeaderLabels({"Constant Name", "Value", "Description"});
+    m_constsTable->setHorizontalHeaderLabels({tr("Constant Name"), tr("Value"), tr("Description")});
     m_constsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
     m_constsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
     m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
@@ -92,18 +92,18 @@ void VariablesDialog::setupUi() {
     m_constsTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
     constsLayout->addWidget(m_constsTable);
-    tabs->addTab(constsTab, QString("Constants (%1)").arg(m_constants.size()));
+    tabs->addTab(constsTab, tr("Constants (%1)").arg(m_constants.size()));
 
     mainLayout->addWidget(tabs);
 
     // Button Row
     QHBoxLayout *btnLayout = new QHBoxLayout();
     
-    m_clearBtn = new QPushButton("Clear Variables", this);
+    m_clearBtn = new QPushButton(tr("Clear Variables"), this);
     m_clearBtn->setIcon(ThemedIcon::fromResource(QStringLiteral(":/icons/clear.svg")));
     m_clearBtn->setEnabled(!m_variables.isEmpty());
 
-    m_closeBtn = new QPushButton("Close", this);
+    m_closeBtn = new QPushButton(tr("Close"), this);
     m_closeBtn->setIcon(style()->standardIcon(QStyle::SP_DialogCloseButton));
     m_closeBtn->setDefault(true);
 
@@ -118,7 +118,7 @@ void VariablesDialog::setupUi() {
         m_variables.clear();
         populateTables();
         m_clearBtn->setEnabled(false);
-        tabs->setTabText(0, "Variables (0)");
+        tabs->setTabText(0, tr("Variables (%1)").arg(0));
     });
 
     connect(m_closeBtn, &QPushButton::clicked, this, &QDialog::accept);

@@ -1,6 +1,7 @@
 #include "Parser.h"
 #include "FunctionRegistry.h"
 #include "EvalExceptions.h"
+#include <QCoreApplication>
 #include <cmath>
 
 namespace {
@@ -16,7 +17,8 @@ QStringList splitPlotArguments(const QString &arguments) {
 		} else if (c == ')') {
 			--depth;
 			if (depth < 0) {
-				throw SyntaxException("Unmatched ')' in plot statement");
+				throw SyntaxException(QCoreApplication::translate(
+					"Parser", "Unmatched ')' in plot statement").toStdString());
 			}
 		}
 
@@ -29,7 +31,8 @@ QStringList splitPlotArguments(const QString &arguments) {
 	}
 
 	if (depth != 0) {
-		throw SyntaxException("Unmatched '(' in plot statement");
+		throw SyntaxException(QCoreApplication::translate(
+			"Parser", "Unmatched '(' in plot statement").toStdString());
 	}
 	parts.append(current.trimmed());
 	return parts;
@@ -46,7 +49,8 @@ bool isIdentifierOnly(const QString &text) {
 
 double validateFinite(double value) {
     if (!std::isfinite(value)) {
-        throw ArithmeticException("Arithmetic overflow or invalid numeric result");
+        throw ArithmeticException(QCoreApplication::translate(
+            "Parser", "Arithmetic overflow or invalid numeric result").toStdString());
     }
     return value;
 }
@@ -64,7 +68,8 @@ void Parser::nextToken() {
 double Parser::evaluateExpressionOnly() {
 	ExpressionPtr expression = parseExpression();
 	if (m_currentToken.type != TokenType::Eof) {
-		throw SyntaxException("Unexpected tokens after expression", m_currentToken.position);
+		throw SyntaxException(QCoreApplication::translate(
+			"Parser", "Unexpected tokens after expression").toStdString(), m_currentToken.position);
 	}
 	return m_evaluator.evaluateExpression(*expression);
 }
@@ -77,7 +82,9 @@ EvalResult Parser::parseStatement() {
 		if (lookAheadToken.type == TokenType::Assign) {
 			const std::string variableName = m_currentToken.text;
 			if (m_evaluator.hasFunction(QString::fromStdString(variableName))) {
-				throw SyntaxException("Cannot assign to function '" + variableName + "'", m_currentToken.position);
+				throw SyntaxException(QCoreApplication::translate(
+					"Parser", "Cannot assign to function '%1'").arg(QString::fromStdString(variableName)).toStdString(),
+					m_currentToken.position);
 			}
 			// NOTE: Assigning to identifiers matching built-in constants is intentionally allowed.
 			// The assigned variable takes precedence and hides the built-in constant during lookup
@@ -88,7 +95,8 @@ EvalResult Parser::parseStatement() {
 
 			ExpressionPtr expression = parseExpression();
 			if (m_currentToken.type != TokenType::Eof) {
-				throw SyntaxException("Unexpected tokens after expression", m_currentToken.position);
+				throw SyntaxException(QCoreApplication::translate(
+					"Parser", "Unexpected tokens after expression").toStdString(), m_currentToken.position);
 			}
 			const double value = m_evaluator.evaluateExpression(*expression);
 
@@ -117,7 +125,8 @@ EvalResult Parser::parseStatement() {
 
 	ExpressionPtr expression = parseExpression();
 	if (m_currentToken.type != TokenType::Eof) {
-		throw SyntaxException("Unexpected tokens after expression", m_currentToken.position);
+		throw SyntaxException(QCoreApplication::translate(
+			"Parser", "Unexpected tokens after expression").toStdString(), m_currentToken.position);
 	}
 	const double value = m_evaluator.evaluateExpression(*expression);
 
@@ -134,13 +143,15 @@ EvalResult Parser::parsePlotStatement(bool isParametric) {
 	const Token plotToken = plotLexer.nextToken();
 	const QString statementName = isParametric ? QStringLiteral("para") : QStringLiteral("plot");
 	if (plotToken.type != TokenType::Identifier || plotToken.text != statementName) {
-		throw SyntaxException("Expected plot statement", plotToken.position);
+		throw SyntaxException(QCoreApplication::translate(
+			"Parser", "Expected plot statement").toStdString(), plotToken.position);
 	}
 
 	remainder = remainder.mid(static_cast<int>(plotToken.position) + statementName.size()).trimmed();
 	if (remainder.startsWith('(')) {
 		if (!remainder.endsWith(')')) {
-			throw SyntaxException("Expected ')' after plot arguments", m_currentToken.position);
+			throw SyntaxException(QCoreApplication::translate(
+				"Parser", "Expected ')' after plot arguments").toStdString(), m_currentToken.position);
 		}
 		remainder = remainder.mid(1, remainder.size() - 2).trimmed();
 	}
@@ -162,22 +173,23 @@ EvalResult Parser::parsePlotStatement(bool isParametric) {
 		: (arguments.size() == 1 || arguments.size() == 2 || arguments.size() == 3 || arguments.size() == 4);
 	if (!validArgumentCount) {
 		throw SyntaxException(isParametric
-			? "para expects 2, 3, 4, or 5 arguments: x-expression, y-expression[, variable][, minimum, maximum]"
-			: "plot expects 1, 2, 3, or 4 arguments: expression[, variable][, minimum, maximum]");
+			? QCoreApplication::translate("Parser", "para expects 2, 3, 4, or 5 arguments: x-expression, y-expression[, variable][, minimum, maximum]").toStdString()
+			: QCoreApplication::translate("Parser", "plot expects 1, 2, 3, or 4 arguments: expression[, variable][, minimum, maximum]").toStdString());
 	}
 
 	if (expressionX.isEmpty() || (isParametric && expressionY.isEmpty())) {
 		throw SyntaxException(isParametric
-			? "para expressions cannot be empty"
-			: "plot expression cannot be empty");
+			? QCoreApplication::translate("Parser", "para expressions cannot be empty").toStdString()
+			: QCoreApplication::translate("Parser", "plot expression cannot be empty").toStdString());
 	}
 	if (!isIdentifierOnly(variableName)) {
 		throw SyntaxException(isParametric
-			? "para variable must be an identifier"
-			: "plot variable must be an identifier");
+			? QCoreApplication::translate("Parser", "para variable must be an identifier").toStdString()
+			: QCoreApplication::translate("Parser", "plot variable must be an identifier").toStdString());
 	}
 	if (expressionX.contains(":=") || (isParametric && expressionY.contains(":="))) {
-		throw SyntaxException("plot expressions cannot contain assignments", m_currentToken.position);
+		throw SyntaxException(QCoreApplication::translate(
+			"Parser", "plot expressions cannot contain assignments").toStdString(), m_currentToken.position);
 	}
 
 	double minimum = isParametric ? 0.0 : -10.0;
@@ -188,16 +200,20 @@ EvalResult Parser::parsePlotStatement(bool isParametric) {
 			minimum = m_evaluator.evaluateExpressionText(arguments[minimumIndex]);
 			maximum = m_evaluator.evaluateExpressionText(arguments[minimumIndex + 1]);
 		} catch (const EvalException &) {
-			throw SyntaxException("plot range endpoints must be numeric expressions");
+			throw SyntaxException(QCoreApplication::translate(
+				"Parser", "plot range endpoints must be numeric expressions").toStdString());
 		}
 		if (!std::isfinite(minimum) || !std::isfinite(maximum)) {
-			throw ArithmeticException("plot range endpoints must be finite");
+			throw ArithmeticException(QCoreApplication::translate(
+				"Parser", "plot range endpoints must be finite").toStdString());
 		}
 		if (!(maximum >= minimum)) {
-			throw SyntaxException("plot maximum must be greater than or equal to minimum");
+			throw SyntaxException(QCoreApplication::translate(
+				"Parser", "plot maximum must be greater than or equal to minimum").toStdString());
 		}
 		if (!std::isfinite(maximum - minimum)) {
-			throw ArithmeticException("plot range is too large");
+			throw ArithmeticException(QCoreApplication::translate(
+				"Parser", "plot range is too large").toStdString());
 		}
 	}
 
@@ -272,7 +288,7 @@ ExpressionPtr Parser::parsePrimary() {
 		nextToken();
 		ExpressionPtr value = parseExpression();
 		if (m_currentToken.type != TokenType::RParen) {
-			throw SyntaxException("Expected ')'", position);
+			throw SyntaxException(QCoreApplication::translate("Parser", "Expected ')'" ).toStdString(), position);
 		}
 		nextToken();
 		return value;
@@ -294,7 +310,8 @@ ExpressionPtr Parser::parsePrimary() {
 				}
 			}
 			if (m_currentToken.type != TokenType::RParen) {
-				throw SyntaxException("Expected ')' after function arguments", position);
+				throw SyntaxException(QCoreApplication::translate(
+					"Parser", "Expected ')' after function arguments").toStdString(), position);
 			}
 			nextToken();
 			return std::make_unique<FunctionExpression>(identifier, std::move(arguments));
@@ -304,8 +321,12 @@ ExpressionPtr Parser::parsePrimary() {
 	}
 
 	if (m_currentToken.type == TokenType::Invalid) {
-		throw SyntaxException("Invalid character or symbol '" + m_currentToken.text + "'", m_currentToken.position);
+		throw SyntaxException(QCoreApplication::translate(
+			"Parser", "Invalid character or symbol '%1'").arg(QString::fromStdString(m_currentToken.text)).toStdString(),
+			m_currentToken.position);
 	}
 
-	throw SyntaxException("Syntax error near '" + m_currentToken.text + "'", m_currentToken.position);
+	throw SyntaxException(QCoreApplication::translate(
+		"Parser", "Syntax error near '%1'").arg(QString::fromStdString(m_currentToken.text)).toStdString(),
+		m_currentToken.position);
 }

@@ -1,12 +1,14 @@
 #include "Expression.h"
 #include "Evaluator.h"
 
+#include <QCoreApplication>
 #include <QString>
 
 namespace {
 double requireFinite(double value) {
 	if (!std::isfinite(value)) {
-		throw ArithmeticException("Arithmetic overflow or invalid numeric result");
+		throw ArithmeticException(QCoreApplication::translate(
+			"Expression", "Arithmetic overflow or invalid numeric result").toStdString());
 	}
 	return value;
 }
@@ -24,10 +26,12 @@ double BinaryExpression::evaluate(const Evaluator &evaluator) const {
 	} else if (m_op == BinaryOperator::Multiply) {
 		result = left * right;
 	} else if (m_op == BinaryOperator::Divide) {
-		if (right == 0.0) throw ArithmeticException("Division by zero");
+		if (right == 0.0) throw ArithmeticException(QCoreApplication::translate(
+			"Expression", "Division by zero").toStdString());
 		result = left / right;
 	} else if (m_op == BinaryOperator::Modulo) {
-		if (right == 0.0) throw ArithmeticException("Modulo by zero");
+		if (right == 0.0) throw ArithmeticException(QCoreApplication::translate(
+			"Expression", "Modulo by zero").toStdString());
 		result = std::fmod(left, right);
 	} else {
 		result = std::pow(left, right);
@@ -44,7 +48,8 @@ double VariableExpression::evaluate(const Evaluator &evaluator) const {
 	if (evaluator.hasConstant(name)) {
 		return evaluator.constants().value(name).value;
 	}
-	throw UndefinedNameException("Undefined variable or constant '" + m_name + "'");
+	throw UndefinedNameException(QCoreApplication::translate(
+		"Expression", "Undefined variable or constant '%1'").arg(name).toStdString());
 }
 
 double FunctionExpression::evaluate(const Evaluator &evaluator) const {

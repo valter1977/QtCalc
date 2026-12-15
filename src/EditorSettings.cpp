@@ -1,6 +1,7 @@
 #include "EditorSettings.h"
 
 #include <QApplication>
+#include <QCoreApplication>
 #include <QDebug>
 #include <QFontDatabase>
 #include <QPalette>
@@ -67,7 +68,8 @@ bool EditorSettings::save(QString *errorMessage) const {
 
 	if (settings.status() != QSettings::NoError) {
 		if (errorMessage) {
-			*errorMessage = QStringLiteral("The editor settings could not be saved.");
+			*errorMessage = QCoreApplication::translate(
+				"EditorSettings", "The editor settings could not be saved.");
 		}
 		qWarning() << "Failed to save editor settings" << settings.fileName();
 		return false;

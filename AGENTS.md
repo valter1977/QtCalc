@@ -8,9 +8,9 @@ QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. 
 - `QtCalc` — Widgets application. Owns the main window, dialogs, editor widgets, and SVG icon handling. Links Qt Widgets, Qt Svg, and `QtCalcCore`. Use Widgets for new UI.
 - `src/` — `QtCalc` and `QtCalcCore` source files
 - `tests/` — Qt Test sources. Executable definitions and CTest registrations live in the root `CMakeLists.txt`.
-- `resources/` — Application assets, including icons, images, HTML pages, help documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
+- `resources/` — Application assets, including icons, documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
 - `resources/resources.qrc` — Manifest for embedded assets. When adding or renaming an asset, check its entry and the `:/...` path used by callers.
-- `resources/help.html` — User-facing help file that describes the concept and usage of the program. Do not make changes.
+- `translations/qtcalc_et.ts` — maintains Estonian translations used with Qt Linguist.
 
 ## Build & Verify
 Run commands from the repository root.

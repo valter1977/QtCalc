@@ -1,6 +1,7 @@
 #include "HelpDialog.h"
 #include "EditorSettings.h"
 
+#include <QCoreApplication>
 #include <QFile>
 #include <QFontDatabase>
 #include <QPushButton>
@@ -10,7 +11,7 @@
 #include <QVBoxLayout>
 
 HelpDialog::HelpDialog(QWidget *parent) : QDialog(parent) {
-    setWindowTitle("Calculator Help");
+    setWindowTitle(tr("Calculator Help"));
     setModal(false);
     resize(600, 480);
 
@@ -19,18 +20,20 @@ HelpDialog::HelpDialog(QWidget *parent) : QDialog(parent) {
     m_browser = new QTextBrowser(this);
     m_browser->setOpenExternalLinks(true);
 
-    QFile file(QStringLiteral(":/help.html"));
+    const bool estonian = QCoreApplication::instance()->property("language").toString()
+        == QStringLiteral("et");
+    QFile file(estonian ? QStringLiteral(":/help/help_et.html") : QStringLiteral(":/help/help.html"));
     if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QTextStream in(&file);
         in.setEncoding(QStringConverter::Utf8);
         m_browser->setHtml(in.readAll());
     } else {
-        m_browser->setHtml("<p><i>Failed to load help documentation.</i></p>");
+        m_browser->setHtml(tr("<p><i>Failed to load help documentation.</i></p>"));
     }
 
     layout->addWidget(m_browser);
 
-    QPushButton *closeBtn = new QPushButton("Close", this);
+    QPushButton *closeBtn = new QPushButton(tr("Close"), this);
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
     layout->addWidget(closeBtn, 0, Qt::AlignRight);
 }

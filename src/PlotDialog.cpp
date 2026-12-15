@@ -3,6 +3,7 @@
 #include "qcustomplot.h"
 
 #include <QAction>
+#include <QAbstractButton>
 #include <QColor>
 #include <QFileDialog>
 #include <QMessageBox>
@@ -18,7 +19,7 @@
 
 PlotDialog::PlotDialog(QWidget *parent)
 	: QDialog(parent) {
-	setWindowTitle("Plot");
+	setWindowTitle(tr("Plot"));
 	resize(480, 480);
 
 	m_plot = new QCustomPlot(this);
@@ -41,20 +42,20 @@ PlotDialog::PlotDialog(QWidget *parent)
 	connect(m_plot->yAxis, static_cast<void (QCPAxis::*)(const QCPRange &)>(&QCPAxis::rangeChanged),
 			this, [this](const QCPRange &range) { preserveEqualScaleAfterYAxisChange(range); });
 
-	m_toolbar = new QToolBar("Plot Toolbar", this);
+	m_toolbar = new QToolBar(tr("Plot Toolbar"), this);
 	m_toolbar->setMovable(false);
 	m_toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
 	m_equalScaleAction = m_toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/circle.svg")),
-											  "Equal Scale");
-	m_equalScaleAction->setToolTip("Use equal scale units on both axes");
+											  tr("Equal Scale"));
+	m_equalScaleAction->setToolTip(tr("Use equal scale units on both axes"));
 	m_equalScaleAction->setCheckable(true);
 	connect(m_equalScaleAction, &QAction::toggled,
 			this, &PlotDialog::enableEqualScale);
 
 	m_saveImageAction = m_toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/save.svg")),
-											 "Save Image");
-	m_saveImageAction->setToolTip("Save the displayed chart as an image");
+											 tr("Save Image"));
+	m_saveImageAction->setToolTip(tr("Save the displayed chart as an image"));
 	connect(m_saveImageAction, &QAction::triggered,
 			this, &PlotDialog::saveDisplayedChart);
 
@@ -390,9 +391,9 @@ void PlotDialog::saveDisplayedChart() {
 	QString selectedFilter;
 	const QString fileName = QFileDialog::getSaveFileName(
 		this,
-		"Save Chart Image",
+		tr("Save Chart Image"),
 		QString(),
-		"PNG Image (*.png);;JPEG Image (*.jpg *.jpeg);;BMP Image (*.bmp)",
+		tr("PNG Image (*.png);;JPEG Image (*.jpg *.jpeg);;BMP Image (*.bmp)"),
 		&selectedFilter);
 	if (fileName.isEmpty()) {
 		return;
@@ -403,9 +404,9 @@ void PlotDialog::saveDisplayedChart() {
 	const QString lowerName = outputName.toLower();
 	if (!lowerName.endsWith(".png") && !lowerName.endsWith(".jpg")
 			&& !lowerName.endsWith(".jpeg") && !lowerName.endsWith(".bmp")) {
-		if (selectedFilter.startsWith("JPEG")) {
+		if (selectedFilter.contains("*.jpg")) {
 			outputName += QStringLiteral(".jpg");
-		} else if (selectedFilter.startsWith("BMP")) {
+		} else if (selectedFilter.contains("*.bmp")) {
 			outputName += QStringLiteral(".bmp");
 		} else {
 			outputName += QStringLiteral(".png");
@@ -422,7 +423,13 @@ void PlotDialog::saveDisplayedChart() {
 	}
 
 	if (!saved) {
-		QMessageBox::warning(this, "Save Image", "Could not save the displayed chart.");
+		QMessageBox warning(this);
+		warning.setIcon(QMessageBox::Warning);
+		warning.setWindowTitle(tr("Save Image"));
+		warning.setText(tr("Could not save the displayed chart."));
+		warning.setStandardButtons(QMessageBox::Ok);
+		warning.button(QMessageBox::Ok)->setText(tr("OK"));
+		warning.exec();
 	}
 }
 

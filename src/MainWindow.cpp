@@ -22,6 +22,7 @@
 #include <QTextCursor>
 #include <QStyle>
 #include <QMessageBox>
+#include <QAbstractButton>
 #include <QFileDialog>
 #include <QStringConverter>
 #include <QFile>
@@ -35,7 +36,7 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
-    setWindowTitle("QtCalc");
+    setWindowTitle(QStringLiteral("QtCalc"));
     resize(720, 480);
 
     setupUi();
@@ -59,35 +60,35 @@ void MainWindow::setupUi() {
     QHBoxLayout *inputHeaderLayout = new QHBoxLayout(inputHeaderWidget);
     inputHeaderLayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *inputHeader = new QLabel("<b>SCRIPT</b>", this);
+    QLabel *inputHeader = new QLabel(tr("<b>SCRIPT</b>"), this);
     inputHeader->setMargin(4);
 
-    m_actRun = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/play.svg")), "Run", this);
-    m_actRun->setToolTip("Execute script");
+    m_actRun = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/play.svg")), tr("Run"), this);
+    m_actRun->setToolTip(tr("Execute script"));
 
     QToolButton* runBtn = new QToolButton(this);
     runBtn->setDefaultAction(m_actRun);
     runBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     runBtn->setAutoRaise(true);
 
-    m_actSample = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/document.svg")), "Example", this);
-    m_actSample->setToolTip("Load sample script");
+    m_actSample = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/document.svg")), tr("Example"), this);
+    m_actSample->setToolTip(tr("Load sample script"));
 
     QToolButton *sampleBtn = new QToolButton(this);
     sampleBtn->setDefaultAction(m_actSample);
     sampleBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     sampleBtn->setAutoRaise(true);
 
-    m_actOpen = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/open.svg")), "Open", this);
-    m_actOpen->setToolTip("Load script from file");
+    m_actOpen = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/open.svg")), tr("Open"), this);
+    m_actOpen->setToolTip(tr("Load script from file"));
 
     QToolButton *openBtn = new QToolButton(this);
     openBtn->setDefaultAction(m_actOpen);
     openBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     openBtn->setAutoRaise(true);
 
-    m_actSave = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/save.svg")), "Save", this);
-    m_actSave->setToolTip("Save script to file");
+    m_actSave = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/save.svg")), tr("Save"), this);
+    m_actSave->setToolTip(tr("Save script to file"));
     m_actSave->setEnabled(false);
 
     QToolButton *saveBtn = new QToolButton(this);
@@ -103,7 +104,7 @@ void MainWindow::setupUi() {
     inputHeaderLayout->addWidget(sampleBtn);
 
     m_inputEdit = new LineNumberedEdit(this);
-    m_inputEdit->setPlaceholderText("Enter expressions,\none per line");
+    m_inputEdit->setPlaceholderText(tr("Enter expressions,\none per line"));
 
     inputLayout->addWidget(inputHeaderWidget);
     inputLayout->addWidget(m_inputEdit);
@@ -117,25 +118,28 @@ void MainWindow::setupUi() {
     QHBoxLayout *outputHeaderLayout = new QHBoxLayout(outputHeaderWidget);
     outputHeaderLayout->setContentsMargins(0, 0, 0, 0);
 
-    QLabel *outputHeader = new QLabel("<b>RESULTS</b>", this);
+    QLabel *outputHeader = new QLabel(tr("<b>RESULTS</b>"), this);
     outputHeader->setMargin(4);
 
-    m_actCopyResults = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/copy.svg")), "Copy", this);
-    m_actCopyResults->setToolTip("Copy results to clipboard");
+    m_actCopyResults = new QAction(ThemedIcon::fromResource(QStringLiteral(":/icons/copy.svg")), tr("Copy"), this);
+    m_actCopyResults->setToolTip(tr("Copy results to clipboard"));
 
     QToolButton *copyBtn = new QToolButton(this);
     copyBtn->setDefaultAction(m_actCopyResults);
     copyBtn->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     copyBtn->setAutoRaise(true);
 
-    m_keepOutputCheckBox = new QCheckBox("Append", this);
+    m_keepOutputCheckBox = new QCheckBox(tr("Append"), this);
     m_keepOutputCheckBox->setChecked(false);
-    m_keepOutputCheckBox->setToolTip("Append new results to output instead of replacing the old ones");
+    m_keepOutputCheckBox->setToolTip(tr("Append new results to output instead of replacing the old ones"));
 
     m_precisionComboBox = new QComboBox(this);
-    m_precisionComboBox->addItems({"4", "8", "12", "full"});
-    m_precisionComboBox->setCurrentText("8");
-    m_precisionComboBox->setToolTip("Significant digits");
+    m_precisionComboBox->addItem(QStringLiteral("4"), 4);
+    m_precisionComboBox->addItem(QStringLiteral("8"), 8);
+    m_precisionComboBox->addItem(QStringLiteral("12"), 12);
+    m_precisionComboBox->addItem(tr("full"), 17);
+    m_precisionComboBox->setCurrentIndex(1);
+    m_precisionComboBox->setToolTip(tr("Significant digits"));
 
     outputHeaderLayout->addWidget(outputHeader);
     outputHeaderLayout->addStretch();
@@ -163,35 +167,35 @@ void MainWindow::setupUi() {
 }
 
 void MainWindow::setupToolbar() {
-    QToolBar *toolbar = addToolBar("Main Toolbar");
+    QToolBar *toolbar = addToolBar(tr("Main Toolbar"));
     toolbar->setMovable(false);
     toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
-    m_actVariables = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Variables");
-    m_actVariables->setToolTip("List variables & constants");
+    m_actVariables = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), tr("Variables"));
+    m_actVariables->setToolTip(tr("List variables & constants"));
 
-    m_actFunctions = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), "Functions");
-    m_actFunctions->setToolTip("List functions");
+    m_actFunctions = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/list.svg")), tr("Functions"));
+    m_actFunctions->setToolTip(tr("List functions"));
 
-    m_actPlot = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/plot.svg")), "Plotter");
-    m_actPlot->setToolTip("Open plotter");
+    m_actPlot = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/plot.svg")), tr("Plotter"));
+    m_actPlot->setToolTip(tr("Open plotter"));
 
     toolbar->addSeparator();
 
-    m_actClear = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/clear.svg")), "Clear");
-    m_actClear->setToolTip("Clear input & output");
+    m_actClear = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/clear.svg")), tr("Clear"));
+    m_actClear->setToolTip(tr("Clear input & output"));
 
-    m_actReset = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/reset.svg")), "Reset");
-    m_actReset->setToolTip("Clear all variables");
+    m_actReset = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/reset.svg")), tr("Reset"));
+    m_actReset->setToolTip(tr("Clear all variables"));
     m_actReset->setEnabled(false);
 
     toolbar->addSeparator();
 
-    m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), "Settings");
-    m_actSettings->setToolTip("Configure editor font and colors");
+    m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), tr("Settings"));
+    m_actSettings->setToolTip(tr("Configure editor font and colors"));
 
-    m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), "Help");
-    m_actHelp->setToolTip("Show help file");
+    m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), tr("Help"));
+    m_actHelp->setToolTip(tr("Show help file"));
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showFunctionsDialog);
@@ -277,14 +281,9 @@ void MainWindow::evaluateExpressions() {
         showPlotDialog();
     }
 
-    int precision = 8;
-    if (m_precisionComboBox) {
-        const QString precisionText = m_precisionComboBox->currentText();
-        if (precisionText == "4") precision = 4;
-        else if (precisionText == "8") precision = 8;
-        else if (precisionText == "12") precision = 12;
-        else if (precisionText == "full") precision = 17;
-    }
+    const int precision = m_precisionComboBox
+        ? m_precisionComboBox->currentData().toInt()
+        : 8;
 
     for (const ScriptLineResult &line : scriptResult.lines) {
         if (line.kind == ScriptLineKind::Plot || line.kind == ScriptLineKind::Comment) {
@@ -325,7 +324,7 @@ void MainWindow::evaluateExpressions() {
 void MainWindow::updateStatusBar() {
     const int varsCount = m_evaluator.variables().size();
     const int linesCount = m_inputEdit->blockCount();
-    m_statusLabel->setText(QString("Lines: %1 | Variables in memory: %2")
+    m_statusLabel->setText(tr("Lines: %1 | Variables in memory: %2")
                                .arg(linesCount)
                                .arg(varsCount));
     m_actReset->setEnabled(varsCount > 0);
@@ -384,10 +383,14 @@ void MainWindow::showSettingsDialog() {
 }
 
 void MainWindow::resetVariables() {
-    const QMessageBox::StandardButton answer = QMessageBox::question(
-        this, "Reset Variables", "Are you sure you want to clear all variables?",
-        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-    if (answer != QMessageBox::Yes) {
+    QMessageBox confirmation(this);
+    confirmation.setWindowTitle(tr("Reset Variables"));
+    confirmation.setText(tr("Are you sure you want to clear all variables?"));
+    confirmation.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+    confirmation.setDefaultButton(QMessageBox::No);
+    confirmation.button(QMessageBox::Yes)->setText(tr("Yes"));
+    confirmation.button(QMessageBox::No)->setText(tr("No"));
+    if (confirmation.exec() != QMessageBox::Yes) {
         return;
     }
 
@@ -407,7 +410,7 @@ void MainWindow::clearAll() {
 void MainWindow::copyResults() {
     QClipboard *clipboard = QApplication::clipboard();
     clipboard->setText(m_outputEdit->toPlainText());
-    statusBar()->showMessage("Results copied to clipboard", 2000);
+    statusBar()->showMessage(tr("Results copied to clipboard"), 2000);
 }
 
 void MainWindow::loadSampleNotebook() {
@@ -428,7 +431,8 @@ void MainWindow::loadSampleNotebook() {
 }
 
 void MainWindow::loadScript() {
-    const QString fileName = QFileDialog::getOpenFileName(this, "Open Script", QString(), "Calculator Scripts (*.txt *.calc);;All Files (*.*)");
+    const QString fileName = QFileDialog::getOpenFileName(this, tr("Open Script"), QString(),
+        tr("Calculator Scripts (*.txt *.calc);;All Files (*.*)"));
     if (!fileName.isEmpty()) {
         loadScriptFromFile(fileName);
     }
@@ -437,18 +441,25 @@ void MainWindow::loadScript() {
 void MainWindow::loadScriptFromFile(const QString &fileName) {
     QFile file(fileName);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QMessageBox::warning(this, "Error", "Could not open file for reading:\n" + file.errorString());
+        QMessageBox warning(this);
+        warning.setIcon(QMessageBox::Warning);
+        warning.setWindowTitle(tr("Error"));
+        warning.setText(tr("Could not open file for reading:\n%1").arg(file.errorString()));
+        warning.setStandardButtons(QMessageBox::Ok);
+        warning.button(QMessageBox::Ok)->setText(tr("OK"));
+        warning.exec();
         return;
     }
 
     QTextStream in(&file);
     in.setEncoding(QStringConverter::Utf8);
     m_inputEdit->setPlainText(in.readAll());
-    statusBar()->showMessage("Script loaded from " + fileName, 2000);
+    statusBar()->showMessage(tr("Script loaded from %1").arg(fileName), 2000);
 }
 
 void MainWindow::saveScript() {
-    const QString fileName = QFileDialog::getSaveFileName(this, "Save Script", QString(), "Calculator Scripts (*.txt *.calc);;All Files (*.*)");
+    const QString fileName = QFileDialog::getSaveFileName(this, tr("Save Script"), QString(),
+        tr("Calculator Scripts (*.txt *.calc);;All Files (*.*)"));
     if (!fileName.isEmpty()) {
         saveScriptToFile(fileName);
     }
@@ -457,12 +468,18 @@ void MainWindow::saveScript() {
 void MainWindow::saveScriptToFile(const QString &fileName) {
     QFile file(fileName);
     if (!file.open(QIODevice::WriteOnly | QIODevice::Text)) {
-        QMessageBox::warning(this, "Error", "Could not open file for writing:\n" + file.errorString());
+        QMessageBox warning(this);
+        warning.setIcon(QMessageBox::Warning);
+        warning.setWindowTitle(tr("Error"));
+        warning.setText(tr("Could not open file for writing:\n%1").arg(file.errorString()));
+        warning.setStandardButtons(QMessageBox::Ok);
+        warning.button(QMessageBox::Ok)->setText(tr("OK"));
+        warning.exec();
         return;
     }
 
     QTextStream out(&file);
     out.setEncoding(QStringConverter::Utf8);
     out << m_inputEdit->toPlainText();
-    statusBar()->showMessage("Script saved to " + fileName, 2000);
+    statusBar()->showMessage(tr("Script saved to %1").arg(fileName), 2000);
 }

@@ -1,7 +1,10 @@
 #include <QApplication>
 #include <QIcon>
+#include <QMessageBox>
 #include <QProxyStyle>
+#include <QSettings>
 #include <QStyle>
+#include <QTranslator>
 #include "MainWindow.h"
 #include "ThemedSvgIconEngine.h"
 
@@ -54,6 +57,19 @@ int main(int argc, char *argv[]) {
 
     QCoreApplication::setOrganizationName(QStringLiteral("QtCalc"));
     QCoreApplication::setApplicationName(QStringLiteral("QtCalc"));
+
+    QSettings settings;
+    const QString language = settings.value(QStringLiteral("language"), QStringLiteral("en")).toString();
+    app.setProperty("language", language);
+    QTranslator translator;
+    if (language == QStringLiteral("et")) {
+        if (!translator.load(QStringLiteral(":/i18n/qtcalc_et.qm"))) {
+            QMessageBox::critical(nullptr, QStringLiteral("QtCalc"),
+                QStringLiteral("The Estonian translation catalog could not be loaded."));
+            return 1;
+        }
+        app.installTranslator(&translator);
+    }
 
     MainWindow window;
     window.show();

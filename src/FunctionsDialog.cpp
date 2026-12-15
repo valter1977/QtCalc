@@ -16,7 +16,7 @@ FunctionsDialog::FunctionsDialog(const QMap<QString, FunctionDefinition> &functi
 
 	QVBoxLayout *layout = new QVBoxLayout(this);
 	m_functionsTable = new QTableWidget(functions.size(), 2, this);
-	m_functionsTable->setHorizontalHeaderLabels({tr("Function Call Pattern"), tr("Description")});
+	m_functionsTable->setHorizontalHeaderLabels({tr("Call pattern"), tr("Description")});
 	m_functionsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
 	m_functionsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
 	m_functionsTable->setSelectionBehavior(QAbstractItemView::SelectRows);

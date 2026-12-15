@@ -1,8 +1,9 @@
-﻿#include "Evaluator.h"
+#include "Evaluator.h"
 #include "Parser.h"
 #include "Expression.h"
 #include "EvalExceptions.h"
 
+#include <QCoreApplication>
 #include <algorithm>
 #include <exception>
 #include <utility>
@@ -67,7 +68,7 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
         EvalResult result;
         result.success = false;
         result.kind = EvalKind::Error;
-        result.errorMessage = QString("Error: %1").arg(message);
+        result.errorMessage = QCoreApplication::translate("Evaluator", "Error: %1").arg(message);
         result.errorCategory = error.category();
         result.sourcePosition = error.position();
         return result;
@@ -76,7 +77,7 @@ EvalResult Evaluator::evaluateLine(const QString &line) {
         EvalResult result;
         result.success = false;
         result.kind = EvalKind::Error;
-        result.errorMessage = QString("Error: %1").arg(message);
+        result.errorMessage = QCoreApplication::translate("Evaluator", "Error: %1").arg(message);
         result.errorCategory = EvalErrorCategory::Unknown;
         return result;
     }

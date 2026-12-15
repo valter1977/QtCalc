@@ -22,6 +22,7 @@ private:
 	void chooseColor(QPushButton *button, QColor &color);
 
 	EditorSettings m_editorSettings;
+	QComboBox *m_language = nullptr;
 	QCheckBox *m_useSystemFont = nullptr;
 	QFontComboBox *m_fontFamily = nullptr;
 	QSpinBox *m_fontSize = nullptr;

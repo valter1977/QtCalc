@@ -23,7 +23,7 @@ FunctionRegistry::FunctionRegistry() {
 		registerFunction(name, {{firstParameter, secondParameter}, description, std::move(implementation)});
 	};
 
-	unary("sqrt", "x", QCoreApplication::translate("FunctionRegistry", "Square root of a non-negative number."), [](const auto &a) {
+	unary("sqrt", "x", QCoreApplication::translate("FunctionRegistry", "Square root of x"), [](const auto &a) {
 		if (a[0] < 0) throw DomainException(QCoreApplication::translate("FunctionRegistry", "Domain error: sqrt of negative number").toStdString());
 		return std::sqrt(a[0]);
 	});

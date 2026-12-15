@@ -279,7 +279,7 @@ private slots:
         QTimer::singleShot(0, []() {
             auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
             QVERIFY(dialog != nullptr);
-            QCOMPARE(dialog->text(), "Are you sure you want to clear all variables?");
+            QCOMPARE(dialog->text(), "Clear all variables?");
             dialog->button(QMessageBox::Yes)->click();
         });
         resetAction->trigger();

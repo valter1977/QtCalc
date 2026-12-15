@@ -45,8 +45,8 @@
     <name>FunctionRegistry</name>
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="26"/>
-        <source>Square root of a non-negative number.</source>
-        <translation>Mitte-negatiivse arvu ruutjuur.</translation>
+        <source>Square root of x</source>
+        <translation>x-i ruutjuur</translation>
     </message>
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="27"/>
@@ -348,8 +348,8 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/MainWindow.cpp" line="134"/>
-        <source>Append new results to output instead of replacing the old ones</source>
-        <translation>Lisa uued tulemused väljundisse olemasolevate asemele kirjutamise asemel</translation>
+        <source>Append new results instead of replacing the old ones</source>
+        <translation>Uued tulemused lisanduvad</translation>
     </message>
     <message>
         <location filename="../src/MainWindow.cpp" line="140"/>
@@ -448,8 +448,8 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/MainWindow.cpp" line="388"/>
-        <source>Are you sure you want to clear all variables?</source>
-        <translation>Kas soovite kindlasti kõik muutujad kustutada?</translation>
+        <source>Clear all variables?</source>
+        <translation>Kustutan kõik muutujad?</translation>
     </message>
     <message>
         <location filename="../src/MainWindow.cpp" line="391"/>
@@ -720,8 +720,8 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/SettingsDialog.cpp" line="37"/>
-        <source>Language changes take effect after restarting QtCalc.</source>
-        <translation>Keele muutmiseks taaskäivitage QtCalc.</translation>
+        <source>Language changes take effect after restarting QtCalc</source>
+        <translation>Keele muutmiseks taaskäivitage QtCalc</translation>
     </message>
     <message>
         <location filename="../src/SettingsDialog.cpp" line="40"/>

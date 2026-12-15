@@ -131,7 +131,7 @@ void MainWindow::setupUi() {
 
     m_keepOutputCheckBox = new QCheckBox(tr("Append"), this);
     m_keepOutputCheckBox->setChecked(false);
-    m_keepOutputCheckBox->setToolTip(tr("Append new results to output instead of replacing the old ones"));
+    m_keepOutputCheckBox->setToolTip(tr("Append new results instead of replacing the old ones"));
 
     m_precisionComboBox = new QComboBox(this);
     m_precisionComboBox->addItem(QStringLiteral("4"), 4);
@@ -385,7 +385,7 @@ void MainWindow::showSettingsDialog() {
 void MainWindow::resetVariables() {
     QMessageBox confirmation(this);
     confirmation.setWindowTitle(tr("Reset Variables"));
-    confirmation.setText(tr("Are you sure you want to clear all variables?"));
+    confirmation.setText(tr("Clear all variables?"));
     confirmation.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
     confirmation.setDefaultButton(QMessageBox::No);
     confirmation.button(QMessageBox::Yes)->setText(tr("Yes"));

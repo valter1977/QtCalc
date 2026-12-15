@@ -34,7 +34,7 @@ SettingsDialog::SettingsDialog(QWidget *parent)
 	m_language->setCurrentIndex(languageIndex < 0 ? 0 : languageIndex);
 	applicationForm->addRow(tr("Language:"), m_language);
 	applicationForm->addRow(QString(), new QLabel(
-		tr("Language changes take effect after restarting QtCalc."), applicationGroup));
+		tr("Language changes take effect after restarting QtCalc"), applicationGroup));
 	layout->addWidget(applicationGroup);
 
 	QGroupBox *fontGroup = new QGroupBox(tr("Editor font"), this);

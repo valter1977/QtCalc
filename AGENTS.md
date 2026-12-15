@@ -5,7 +5,7 @@ QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. 
 ## Directories, Files and Targets
 
 - `QtCalcCore` — Static library for the lexer, parser, evaluator, variable store, function registry, and script engine. Keep calculator logic here and preserve its Qt Core-only dependency.
-- `QtCalc` — Widgets application. Owns the main window, dialogs, editor widgets, and SVG icon handling. Links Qt Widgets, Qt Svg, and `QtCalcCore`. Use Widgets for new UI.
+- `QtCalc` — Widgets application. Owns the main window, dialogs, editor widgets, and SVG icon handling. Links Qt Widgets, Qt Svg, and `QtCalcCore`.
 - `src/` — `QtCalc` and `QtCalcCore` source files
 - `tests/` — Qt Test sources. Executable definitions and CTest registrations live in the root `CMakeLists.txt`.
 - `resources/` — Application assets, including icons, documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
@@ -33,10 +33,10 @@ Use the active platform preset (`linux-debug` on Linux, `windows-msvc-debug` on 
 - Keep all test-related CMake configuration inside `if(BUILD_TESTING)`. Configure every Qt test to run with `QT_QPA_PLATFORM=offscreen` through CTest.
 
 ## Qt 6 & Widgets Conventions
-- **UI framework.** Use Qt Widgets for all application UI. Keep QML and Qt Quick dependencies out of the project.
+- **UI framework.** Use only Qt Widgets; avoid QML and Qt Quick dependencies.
 - **Ownership.** Prefer local variables and value members when their lifetimes fit. For dynamically allocated widgets and layouts, use Qt parent ownership or a Qt API that takes ownership. Use `std::unique_ptr` for objects that need a single C++ owner. Give each object one owner.
 - **Signals and slots.** Use typed connections, such as `connect(sender, &Sender::signal, receiver, &Receiver::slot)`. For a lambda, supply a context object whose lifetime governs the connection. Avoid the legacy `SIGNAL()` and `SLOT()` macros.
-- **Strings.** Use `tr("...")` for translatable UI text. For fixed `QString` values, use `QStringLiteral("...")` or, if the project's minimum Qt version is 6.4 or later, `u"..."_s`. Keep `using namespace Qt::StringLiterals;` out of header scope.
+- **Strings.** Use `tr("...")` for translatable UI text. For fixed `QString` values, use `QStringLiteral("...")`. Keep `using namespace Qt::StringLiterals;` out of header scope.
 - **Containers.** Prefer `QList<T>` for new code that needs a Qt dynamic array. Leave existing `QVector<T>` uses alone unless the surrounding code needs a change.
 - **Qt 6 APIs.** Use `QRegularExpression` for regular expressions, `QStringDecoder` and `QStringEncoder` for supported text encodings, and `QScreen` for screen information. When querying the screen that contains a widget, use `widget->screen()`.
 - **Headers.** Forward-declare types in headers when a declaration is sufficient. Include the defining header when C++ or Qt's meta-object compiler (`moc`) needs the complete type.

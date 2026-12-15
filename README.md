@@ -50,5 +50,13 @@ sudo apt update
 sudo apt install build-essential cmake ninja-build clangd qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-declarative-dev libxkbcommon-dev
 ```
 
-Install [Zed](https://zed.dev/) and open the cloned repository.
+Install [Zed](https://zed.dev/) and open the cloned repository. Compile with
 
+```Bash
+cmake --preset linux-debug && cmake --build --preset linux-debug
+```
+
+Run the application:
+```Bash
+ ./build/linux-debug/QtCalc
+```

@@ -160,7 +160,7 @@ private slots:
             QVERIFY(table != nullptr);
             QCOMPARE(table->columnCount(), 2);
             QCOMPARE(table->rowCount(), 26);
-            QCOMPARE(table->horizontalHeaderItem(0)->text(), QStringLiteral("Function Call Pattern"));
+            QCOMPARE(table->horizontalHeaderItem(0)->text(), QStringLiteral("Call pattern"));
             QCOMPARE(table->horizontalHeaderItem(1)->text(), QStringLiteral("Description"));
 
             bool foundSqrt = false;

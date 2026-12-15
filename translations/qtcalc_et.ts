@@ -946,7 +946,7 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/VariableStore.cpp" line="47"/>
-        <source>Atandard atmosphere (a unit of pressure), expressed in pascals</source>
+        <source>Standard atmosphere (a unit of pressure), expressed in pascals</source>
         <translation>Standardatmosfäär (rõhuühik), paskalites</translation>
     </message>
     <message>

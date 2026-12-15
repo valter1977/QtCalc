@@ -1,8 +1,8 @@
 # QtCalc
 
-QtCalc is a cross-platform desktop calculator, based on Qt 6 Widgets and C++.
+This is a cross-platform desktop calculator, based on Qt 6 Widgets and C++.
 User enters free-form mathematical expressions in the left text area and sees
-the numerical results on the right side. It can even do some plotting.
+the numerical results on the right side. It can do some plotting as well.
 The program launches extremely fast.
 
 <img alt="screenshot" src="assets/screenshot-1.png" />

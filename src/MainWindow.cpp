@@ -35,7 +35,7 @@
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
-    setWindowTitle("Qt Calculator");
+    setWindowTitle("QtCalc");
     resize(720, 480);
 
     setupUi();

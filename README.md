@@ -1,0 +1,54 @@
+# QtCalc
+
+QtCalc is a cross-platform desktop calculator, based on Qt 6 Widgets and C++.
+User enters free-form mathematical expressions in the left text area and sees
+the numerical results on the right side. It can even do some plotting.
+The program launches extremely fast.
+
+<img alt="screenshot" src="assets/screenshot-1.png" />
+
+The project started as an exercise of agentic coding, but turned out rather substantive, considering that
+only free LLM providers, agents and tools were used (GitHub Copilot in Visual Studio under Windows and
+Google Gemini in Zed under Linux).
+
+## Developing under Windows
+
+You can use [aqtinstall](https://github.com/miurahr/aqtinstall) to
+pull pre-compiled Qt 6 binaries. Install `aqtinstall` using Python's pip
+(or download the standalone executable from their GitHub releases):
+```powershell
+pip install aqtinstall
+```
+
+Execute the following command to see the list of available versions:
+```powershell
+aqt list-qt windows desktop
+```
+
+Then install a specific version (this example installs version 6.8.3 into `C:\Qt`):
+```powershell
+aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
+```
+
+Install [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/).
+It is probably needed or advisable to add the following folders into the
+user's `PATH` environment variable:
+```
+C:\Qt\6.8.3\msvc2022_64\bin
+C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
+C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
+```
+
+In Visual Studio, use Git to clone the repository and then open it as a folder
+(there is no solution file).
+
+## Developing under Linux
+
+Install required build tools and Qt 6:
+```Bash
+sudo apt update
+sudo apt install build-essential cmake ninja-build clangd qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-declarative-dev libxkbcommon-dev
+```
+
+Install [Zed](https://zed.dev/) and open the cloned repository.
+

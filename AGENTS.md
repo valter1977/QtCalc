@@ -1,19 +1,16 @@
 # QtCalc Agent Instructions
 
-## Project and Targets
 QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. Keep new code portable across Linux, Windows, and macOS. The repository provides presets for Linux and Windows.
 
-| Target or file | Responsibility |
-|---|---|
-| `QtCalcCore` | Static library for the lexer, parser, evaluator, variable store, function registry, and script engine. Keep calculator logic here and preserve its Qt Core-only dependency. |
-| `QtCalc` | Widgets application. Owns the main window, dialogs, editor widgets, and SVG icon handling. Links Qt Widgets, Qt Svg, and `QtCalcCore`. Use Widgets for new UI. |
-| `resources/resources.qrc` | Manifest for embedded assets. When adding or renaming an asset, check its entry and the `:/...` path used by callers. |
-| `resources/help.html` | User-facing help file that describes the concept and usage of the program. Do not make changes. |
+## Directories, Files and Targets
 
-## Directories
+- `QtCalcCore` — Static library for the lexer, parser, evaluator, variable store, function registry, and script engine. Keep calculator logic here and preserve its Qt Core-only dependency.
+- `QtCalc` — Widgets application. Owns the main window, dialogs, editor widgets, and SVG icon handling. Links Qt Widgets, Qt Svg, and `QtCalcCore`. Use Widgets for new UI.
 - `src/` — `QtCalc` and `QtCalcCore` source files
-- `resources/` — Application assets, including icons, images, HTML pages, help documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
 - `tests/` — Qt Test sources. Executable definitions and CTest registrations live in the root `CMakeLists.txt`.
+- `resources/` — Application assets, including icons, images, HTML pages, help documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
+- `resources/resources.qrc` — Manifest for embedded assets. When adding or renaming an asset, check its entry and the `:/...` path used by callers.
+- `resources/help.html` — User-facing help file that describes the concept and usage of the program. Do not make changes.
 
 ## Build & Verify
 Run commands from the repository root.
@@ -56,7 +53,9 @@ Use the active platform preset (`linux-debug` on Linux, `windows-msvc-debug` on 
 - **Check project configuration.** Consult the relevant `CMakeLists.txt` for Qt modules and C++ standard requirements. Check existing headers for custom widget declarations.
 - **Temporary diagnostics.** For disposable debugging files, create a unique directory under the system temporary directory or the active build directory. Keep these files out of the source tree and commits. Clean up only files or directories created for the current investigation. If a log is useful for diagnosing an unresolved failure, keep it and report its path.
 
-## Code Formatting & Line Endings
-Use Unix line endings (`LF`) for all source files. Only use `CRLF` for Windows-specific scripts.
+## Code Formatting
+- **Line endings.** Use Unix line endings (`LF`) for all source files. Only use `CRLF` for Windows-specific scripts.
 Follow the indentation, charset, and trailing-newline rules defined in `.editorconfig`. When modifying existing files,
 preserve `LF` line endings. Never introduce mixed `CRLF`/`LF` endings.
+- **Comments.** Only comment non-obvious steps in complex algorithms and workarounds. Do not remove existing comments
+explaining hacks, performance optimizations, code organization, or known bugs unless you are removing the underlying issue.

@@ -48,6 +48,8 @@ void MainWindow::setupUi() {
     QWidget *centralWidget = new QWidget(this);
     QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
     mainLayout->setContentsMargins(6, 6, 6, 6);
+    centralWidget->setStyleSheet(QStringLiteral(
+        "QToolButton { padding: 2px; margin: 0px; }"));
 
     QSplitter *splitter = new QSplitter(Qt::Horizontal, this);
 
@@ -59,6 +61,7 @@ void MainWindow::setupUi() {
     QWidget *inputHeaderWidget = new QWidget(this);
     QHBoxLayout *inputHeaderLayout = new QHBoxLayout(inputHeaderWidget);
     inputHeaderLayout->setContentsMargins(0, 0, 0, 0);
+    inputHeaderLayout->setSpacing(0);
 
     QLabel *inputHeader = new QLabel(tr("<b>SCRIPT</b>"), this);
     inputHeader->setMargin(4);
@@ -146,6 +149,7 @@ void MainWindow::setupUi() {
     outputHeaderLayout->addWidget(m_precisionComboBox);
     outputHeaderLayout->addWidget(m_keepOutputCheckBox);
     outputHeaderLayout->addWidget(copyBtn);
+    outputHeaderLayout->setSpacing(0);
 
     m_outputEdit = new LineNumberedEdit(this);
     m_outputEdit->setReadOnly(true);

@@ -13,11 +13,12 @@ QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. 
 - `translations/qtcalc_et.ts` — maintains Estonian translations used with Qt Linguist.
 
 ## Build & Verify
-Run commands from the repository root.
-
-### IDE / Visual Studio Agents
-- If running inside an IDE with native CMake integration (such as Visual Studio), prefer the IDE's built-in **Build** and **Test Explorer / CTest** tools first.
-- If using terminal commands on Windows and `cmake` or `cl.exe` is not on `PATH`, locate an existing configured build directory under `build/` (e.g., `build/windows-msvc-debug`) or initialize the Visual Studio Developer environment before invoking CLI tools.
+Run commands from the repository root. If running inside an IDE with native CMake integration
+(such as Visual Studio), prefer the IDE's built-in **Build** and **Test Explorer / CTest** tools
+first. Before invoking CLI tools, initialize the Visual Studio Developer environment first:
+```
+"C:\Program Files\Microsoft Visual Studio\18\Community\VC\Auxiliary\Build\vcvarsall.bat" x64
+```
 
 ### Command-Line Workflow (Presets)
 Use the active platform preset (`linux-debug` on Linux, `windows-msvc-debug` on Windows):

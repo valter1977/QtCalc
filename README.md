@@ -31,13 +31,13 @@ aqt install-qt windows desktop 6.8.3 win64_msvc2022_64 -O C:\Qt
 ```
 
 Install [Visual Studio Community](https://visualstudio.microsoft.com/vs/community/).
-It is probably needed or advisable to add the following folders into the
-user's `PATH` environment variable:
+Add the following folders into the `PATH` environment variable:
 ```
 C:\Qt\6.8.3\msvc2022_64\bin
 C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin
 C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja
 ```
+Also ensure `QT6_DIR` environment variable points to the MSVC Qt6 installation directory (`C:\Qt\6.8.3\msvc2022_64`).
 
 In Visual Studio, use Git to clone the repository and then open it as a folder
 (there is no solution file).

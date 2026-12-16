@@ -27,6 +27,7 @@ struct Token {
 	std::string text;
 	double numberValue = 0.0;
 	std::size_t position = 0;
+	bool imaginary = false;
 };
 
 class Lexer {

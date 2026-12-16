@@ -21,6 +21,7 @@ include(CTest)
 
 qt_add_library(QtCalcCore STATIC
     src/EvalExceptions.h
+    src/NumericValue.h
     src/Expression.h
     src/Expression.cpp
     src/Evaluator.h

@@ -159,7 +159,7 @@ private slots:
             QTableWidget *table = dialog->functionsTable();
             QVERIFY(table != nullptr);
             QCOMPARE(table->columnCount(), 2);
-            QCOMPARE(table->rowCount(), 26);
+            QCOMPARE(table->rowCount(), 28);
             QCOMPARE(table->horizontalHeaderItem(0)->text(), QStringLiteral("Call pattern"));
             QCOMPARE(table->horizontalHeaderItem(1)->text(), QStringLiteral("Description"));
 
@@ -324,6 +324,23 @@ private slots:
         mainWindow.evaluateExpressions();
         QVERIFY(output->toPlainText().contains("42"));
         QVERIFY(resetAction->isEnabled());
+    }
+
+    void testComplexResultFormatting() {
+        MainWindow mainWindow;
+        LineNumberedEdit *input = mainWindow.inputEdit();
+        LineNumberedEdit *output = mainWindow.outputEdit();
+        QComboBox *precision = mainWindow.findChild<QComboBox *>();
+        QVERIFY(input != nullptr);
+        QVERIFY(output != nullptr);
+        QVERIFY(precision != nullptr);
+
+        input->setPlainText("1.23456789+2.3456789j");
+        mainWindow.evaluateExpressions();
+        QCOMPARE(output->toPlainText(), QStringLiteral("1.2345679+2.3456789j"));
+
+        precision->setCurrentText(QStringLiteral("4"));
+        QCOMPARE(output->toPlainText(), QStringLiteral("1.235+2.346j"));
     }
 
     void testKeepOutputBehavior() {

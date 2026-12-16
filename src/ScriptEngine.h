@@ -31,6 +31,7 @@ struct ScriptLineResult {
 	QString text;
 	ScriptLineKind kind = ScriptLineKind::Comment;
 	double value = 0.0;
+	NumericValue numericValue = 0.0;
 };
 
 struct ScriptResult {

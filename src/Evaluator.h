@@ -2,6 +2,7 @@
 #define EVALUATOR_H
 
 #include "FunctionRegistry.h"
+#include "NumericValue.h"
 #include "VariableStore.h"
 
 #include <QString>
@@ -30,6 +31,7 @@ struct EvalResult {
     bool success = true;
     EvalKind kind = EvalKind::Value;
     double value = 0.0;
+    NumericValue numericValue = 0.0;
     QString errorMessage;
     QString varName;
     QString expressionText;
@@ -48,8 +50,8 @@ public:
     Evaluator();
 
     EvalResult evaluateLine(const QString &line);
-    double evaluateExpressionText(const QString &text);
-    double evaluateExpression(const Expression &expression) const;
+    NumericValue evaluateExpressionText(const QString &text);
+    NumericValue evaluateExpression(const Expression &expression) const;
 
     void clearVariables();
     void removeVariable(const QString &name);
@@ -59,10 +61,12 @@ public:
     const QMap<QString, FunctionDefinition> &functions() const;
 
     void setVariable(const QString &name, double value, const QString &description = QString());
+    void setVariable(const QString &name, NumericValue value, const QString &description = QString());
     void registerFunction(const QString &name, FunctionDefinition definition);
     bool hasVariable(const QString &name) const;
     bool hasConstant(const QString &name) const;
     bool hasFunction(const QString &name) const;
+    NumericValue callFunction(const QString &name, const std::vector<NumericValue> &arguments) const;
     double callFunction(const QString &name, const std::vector<double> &arguments) const;
 
 private:

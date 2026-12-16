@@ -12,7 +12,7 @@ class Parser {
 public:
 	Parser(const QString &input, Evaluator &evaluator, const QString &comment = QString());
 	EvalResult parseStatement();
-	double evaluateExpressionOnly();
+	NumericValue evaluateExpressionOnly();
 
 private:
 	QString m_comment;

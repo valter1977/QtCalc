@@ -91,7 +91,9 @@ Token Lexer::nextToken() {
 		if (!ok || !std::isfinite(value)) {
 			return {TokenType::Invalid, number.toStdString(), 0.0, start};
 		}
-		return {TokenType::Number, number.toStdString(), value, start};
+		const bool imaginary = m_position < m_input.size() && m_input[m_position] == 'j';
+		if (imaginary) ++m_position;
+		return {TokenType::Number, number.toStdString(), value, start, imaginary};
 	}
 
 	if (c.isLetter() || c == '_') {

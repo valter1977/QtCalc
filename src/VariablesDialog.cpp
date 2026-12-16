@@ -1,6 +1,7 @@
 #include "VariablesDialog.h"
 #include "EditorSettings.h"
 #include "ThemedSvgIconEngine.h"
+#include "NumericValue.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QTableWidget>
@@ -83,7 +84,7 @@ void VariablesDialog::setupUi() {
     QVBoxLayout *constsLayout = new QVBoxLayout(constsTab);
 
     m_constsTable = new QTableWidget(0, 3, this);
-    m_constsTable->setHorizontalHeaderLabels({tr("Constant Name"), tr("Value"), tr("Description")});
+    m_constsTable->setHorizontalHeaderLabels({tr("Name"), tr("Value"), tr("Description")});
     m_constsTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Interactive);
     m_constsTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
     m_constsTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Interactive);
@@ -132,7 +133,7 @@ void VariablesDialog::populateTables() {
     for (auto it = m_variables.constBegin(); it != m_variables.constEnd(); ++it) {
         m_varsTable->insertRow(row);
         m_varsTable->setItem(row, 0, new QTableWidgetItem(it.key()));
-        m_varsTable->setItem(row, 1, new NumericTableWidgetItem(QString::number(it.value().value, 'g', 12)));
+        m_varsTable->setItem(row, 1, new NumericTableWidgetItem(formatNumericValue(it.value().numericValue, 12)));
         m_varsTable->setItem(row, 2, new QTableWidgetItem(it.value().description));
         m_varsTable->item(row, 1)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ++row;
@@ -143,7 +144,7 @@ void VariablesDialog::populateTables() {
     for (auto it = m_constants.constBegin(); it != m_constants.constEnd(); ++it) {
         m_constsTable->insertRow(row);
         m_constsTable->setItem(row, 0, new QTableWidgetItem(it.key()));
-        m_constsTable->setItem(row, 1, new NumericTableWidgetItem(QString::number(it.value().value, 'g', 12)));
+        m_constsTable->setItem(row, 1, new NumericTableWidgetItem(formatNumericValue(it.value().numericValue, 12)));
         m_constsTable->setItem(row, 2, new QTableWidgetItem(it.value().description));
         m_constsTable->item(row, 1)->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         ++row;

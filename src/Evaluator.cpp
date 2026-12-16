@@ -16,13 +16,15 @@ const QMap<QString, FunctionDefinition> &Evaluator::functions() const { return m
 void Evaluator::clearVariables() { m_store.clearVariables(); }
 void Evaluator::removeVariable(const QString &name) { m_store.removeVariable(name); }
 void Evaluator::setVariable(const QString &name, double value, const QString &description) { m_store.setVariable(name, value, description); }
+void Evaluator::setVariable(const QString &name, NumericValue value, const QString &description) { m_store.setVariable(name, std::move(value), description); }
 void Evaluator::registerFunction(const QString &name, FunctionDefinition definition) { m_functionRegistry.registerFunction(name, std::move(definition)); }
 bool Evaluator::hasVariable(const QString &name) const { return m_store.hasVariable(name); }
 bool Evaluator::hasConstant(const QString &name) const { return m_store.hasConstant(name); }
 bool Evaluator::hasFunction(const QString &name) const { return m_functionRegistry.hasFunction(name); }
+NumericValue Evaluator::callFunction(const QString &name, const std::vector<NumericValue> &arguments) const { return m_functionRegistry.call(name, arguments); }
 double Evaluator::callFunction(const QString &name, const std::vector<double> &arguments) const { return m_functionRegistry.call(name, arguments); }
-double Evaluator::evaluateExpression(const Expression &expression) const { return expression.evaluate(*this); }
-double Evaluator::evaluateExpressionText(const QString &text) {
+NumericValue Evaluator::evaluateExpression(const Expression &expression) const { return expression.evaluate(*this); }
+NumericValue Evaluator::evaluateExpressionText(const QString &text) {
     Parser parser(text.trimmed(), *this);
     return parser.evaluateExpressionOnly();
 }

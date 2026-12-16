@@ -307,7 +307,7 @@ void MainWindow::evaluateExpressions() {
             format.setFontWeight(QFont::Bold);
             cursor.insertText(line.text, format);
         } else {
-            const QString value = QString::number(line.value, 'g', precision);
+            const QString value = formatNumericValue(line.numericValue, precision);
             if (line.kind == ScriptLineKind::Assignment) {
                 cursor.insertText(QString("%1 = %2").arg(line.text, value), format);
             } else {

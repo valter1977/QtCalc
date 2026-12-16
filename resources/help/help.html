@@ -7,12 +7,15 @@
     <p>
         Type an expression in the <strong>SCRIPT</strong> area and press <kbd>Return</kbd> to evaluate.
         The numerical result appears in the <strong>RESULTS</strong> area. The calculator engine supports
-        real numbers, arithmetic operators and common mathematical functions. Both <code>^</code> and <code>**</code>
-        are recognized for exponentiation. Example:
+        real and complex numbers, arithmetic operators and common mathematical functions. Both <code>^</code> and <code>**</code>
+        are recognized for exponentiation. Add <code>j</code> to a numeric coefficient (for example, <code>1j</code>) to enter an
+        imaginary value. <code>Re(z)</code> and <code>Im(z)</code> return the real and imaginary parts. Example:
     </p>
 
     <pre>
 5 + 21 / (8 - 3)**2
+sqrt(-1)
+(6+3j) / (4-2j)
 </pre>
 
     <p>
@@ -80,6 +83,7 @@ para sin(t), cos(t), t, 0, 2*pi
     <p>
         If not specified, the corresponding independent variables are <code>x</code> and <code>t</code>
         whereas their default ranges are <code>-10</code>&hellip;<code>10</code> and <code>0</code>&hellip;<code>2*pi</code>, respectively.
+        Complex-valued samples are skipped by the plotter.
     </p>
 </body>
 </html>

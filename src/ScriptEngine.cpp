@@ -63,7 +63,7 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 						: (1.0 - fraction) * evaluated.plotMinimum + fraction * evaluated.plotMaximum);
 				m_evaluator.setVariable(evaluated.variableName, x);
 				const EvalResult pointX = m_evaluator.evaluateLine(evaluated.expressionText);
-				if (!pointX.success || pointX.kind != EvalKind::Value || !std::isfinite(pointX.value)) {
+				if (!pointX.success || pointX.kind != EvalKind::Value || !isReal(pointX.numericValue) || !std::isfinite(pointX.value)) {
 					if (pointX.errorCategory == EvalErrorCategory::UndefinedName) {
 						plotError = pointX.errorMessage;
 						break;
@@ -78,7 +78,7 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 				}
 				if (evaluated.isParametricPlot) {
 					const EvalResult pointY = m_evaluator.evaluateLine(evaluated.secondExpressionText);
-					if (pointY.success && pointY.kind == EvalKind::Value && std::isfinite(pointY.value)) {
+					if (pointY.success && pointY.kind == EvalKind::Value && isReal(pointY.numericValue) && std::isfinite(pointY.value)) {
 						plot.points.append(QPointF(pointX.value, pointY.value));
 					} else {
 						if (pointY.errorCategory == EvalErrorCategory::UndefinedName) {
@@ -93,7 +93,7 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 			}
 
 			if (hadVariable) {
-				m_evaluator.setVariable(evaluated.variableName, previous.value, previous.description);
+				m_evaluator.setVariable(evaluated.variableName, previous.numericValue, previous.description);
 			} else {
 				m_evaluator.removeVariable(evaluated.variableName);
 			}
@@ -113,6 +113,7 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 		}
 
 		lineResult.value = evaluated.value;
+		lineResult.numericValue = evaluated.numericValue;
 		if (evaluated.isAssignment) {
 			lineResult.kind = ScriptLineKind::Assignment;
 			lineResult.text = evaluated.varName;

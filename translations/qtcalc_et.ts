@@ -172,7 +172,7 @@
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="69"/>
         <source>Raises a to the power x</source>
-        <translation>Astendab a astmega x</translation>
+        <translation>Tõstab a astmesse x</translation>
     </message>
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="71"/>
@@ -992,8 +992,8 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/VariablesDialog.cpp" line="86"/>
-        <source>Constant Name</source>
-        <translation>Konstandi nimi</translation>
+        <source>Name</source>
+        <translation>Nimi</translation>
     </message>
     <message>
         <location filename="../src/VariablesDialog.cpp" line="95"/>

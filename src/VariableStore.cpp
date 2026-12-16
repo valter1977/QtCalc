@@ -2,6 +2,8 @@
 
 #include <QCoreApplication>
 
+#include <utility>
+
 VariableStore::VariableStore() {
 	initConstants();
 }
@@ -53,7 +55,11 @@ const QMap<QString, VariableInfo> &VariableStore::variables() const { return m_v
 const QMap<QString, VariableInfo> &VariableStore::constants() const { return m_constants; }
 
 void VariableStore::setVariable(const QString &name, double value, const QString &description) {
-	m_variables[name] = {value, description};
+	setVariable(name, NumericValue(value), description);
+}
+
+void VariableStore::setVariable(const QString &name, NumericValue value, const QString &description) {
+	m_variables[name] = VariableInfo(std::move(value), description);
 }
 
 void VariableStore::removeVariable(const QString &name) {

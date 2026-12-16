@@ -101,7 +101,7 @@ private slots:
     void testFunctionCatalogAndRegistration() {
         Evaluator eval;
         const auto &functions = eval.functions();
-        QCOMPARE(functions.size(), 26);
+        QCOMPARE(functions.size(), 28);
         QCOMPARE(functions.value(QStringLiteral("sqrt")).callPattern(QStringLiteral("sqrt")), QStringLiteral("sqrt(x)"));
         QCOMPARE(functions.value(QStringLiteral("atan2")).callPattern(QStringLiteral("atan2")), QStringLiteral("atan2(y, x)"));
         for (auto it = functions.constBegin(); it != functions.constEnd(); ++it) {
@@ -124,6 +124,51 @@ private slots:
         QCOMPARE(eval.functions().value(QStringLiteral("doubleIt")).callPattern(QStringLiteral("doubleIt")),
                  QStringLiteral("doubleIt(value)"));
         QVERIFY(!eval.evaluateLine(QStringLiteral("doubleIt := 1")).success);
+    }
+
+    void testComplexNumbersAndPromotion() {
+        Evaluator eval;
+
+        EvalResult literal = eval.evaluateLine("2.35j");
+        QVERIFY(literal.success);
+        QVERIFY(!isReal(literal.numericValue));
+        QCOMPARE(realPart(literal.numericValue), 0.0);
+        QCOMPARE(imaginaryPart(literal.numericValue), 2.35);
+        QCOMPARE(formatNumericValue(literal.numericValue, 4), QStringLiteral("2.35j"));
+
+        EvalResult unit = eval.evaluateLine("1j * 2");
+        QVERIFY(unit.success);
+        QCOMPARE(imaginaryPart(unit.numericValue), 2.0);
+        QCOMPARE(eval.evaluateLine("2 + 3j * 2").numericValue.index(), std::size_t(1));
+        QVERIFY(!eval.evaluateLine("j").success);
+        QVERIFY(eval.evaluateLine("j := 3").success);
+        QCOMPARE(eval.evaluateLine("j * 2").value, 6.0);
+        QVERIFY(qAbs(realPart(eval.evaluateLine("1 / 1j").numericValue)) < 1e-12);
+        QVERIFY(qAbs(imaginaryPart(eval.evaluateLine("1 / 1j").numericValue) + 1.0) < 1e-12);
+
+        const EvalResult root = eval.evaluateLine("sqrt(-1)");
+        QVERIFY(root.success);
+        QCOMPARE(formatNumericValue(root.numericValue, 6), QStringLiteral("1j"));
+        const EvalResult power = eval.evaluateLine("(-1)^0.5");
+        QVERIFY(power.success);
+        QVERIFY(!isReal(power.numericValue));
+        QVERIFY(qAbs(imaginaryPart(power.numericValue) - 1.0) < 1e-12);
+
+        QCOMPARE(realPart(eval.evaluateLine("Re(4+3j)").numericValue), 4.0);
+        QCOMPARE(realPart(eval.evaluateLine("Im(4+3j)").numericValue), 3.0);
+        QCOMPARE(formatNumericValue(eval.evaluateLine("floor(2.9-3.1j)").numericValue, 5),
+                 QStringLiteral("2-4j"));
+        QVERIFY(!eval.evaluateLine("5j % 2j").success);
+        QCOMPARE(formatNumericValue(eval.evaluateLine("5j % 2").numericValue, 5), QStringLiteral("1j"));
+        QVERIFY(!eval.evaluateLine("min(1j, 2)").success);
+        QVERIFY(!eval.evaluateLine("max(1, 2j)").success);
+
+        const EvalResult assignment = eval.evaluateLine("z := 3-4j");
+        QVERIFY(assignment.success);
+        QVERIFY(!isReal(eval.variables().value(QStringLiteral("z")).numericValue));
+        QCOMPARE(formatNumericValue(eval.evaluateLine("z").numericValue, 5), QStringLiteral("3-4j"));
+        QCOMPARE(formatNumericValue(eval.evaluateLine("sqrt(-1) + 2.35j").numericValue, 4),
+                 QStringLiteral("3.35j"));
     }
 
     void testCommentsAndBlankLines() {
@@ -153,14 +198,16 @@ private slots:
         // Division by zero (in C++, double division by zero results in inf/nan, but let's see what evaluator returns or throws if any)
         // Let's check domain errors:
         EvalResult r1 = eval.evaluateLine("sqrt(-1)");
-        QVERIFY(!r1.success);
-        QVERIFY(!r1.errorMessage.isEmpty());
+        QVERIFY(r1.success);
+        QVERIFY(!isReal(r1.numericValue));
+        QCOMPARE(imaginaryPart(r1.numericValue), 1.0);
 
         EvalResult r2 = eval.evaluateLine("log(0)");
         QVERIFY(!r2.success);
 
         EvalResult r3 = eval.evaluateLine("asin(2)");
-        QVERIFY(!r3.success);
+        QVERIFY(r3.success);
+        QVERIFY(!isReal(r3.numericValue));
 
         EvalResult r4 = eval.evaluateLine("unknownFunc(5)");
         QVERIFY(!r4.success);
@@ -219,11 +266,12 @@ private slots:
 
         ScriptResult result = engine.evaluate(
             "plot(sin(x)+cos(x), x, 0, pi)\n"
-            "plot sin(t), t, 0, 2*pi");
+            "plot sin(t), t, 0, 2*pi\n"
+            "plot sqrt(x), x, -1, 1");
 
-        QCOMPARE(result.plots.size(), 2);
+        QCOMPARE(result.plots.size(), 3);
         QCOMPARE(result.errorCount, 0);
-        QCOMPARE(result.lines.size(), 2);
+        QCOMPARE(result.lines.size(), 3);
         QCOMPARE(result.lines[0].kind, ScriptLineKind::Plot);
         QCOMPARE(result.lines[1].kind, ScriptLineKind::Plot);
 

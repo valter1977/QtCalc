@@ -65,7 +65,7 @@ void Parser::nextToken() {
 	m_currentToken = m_lexer.nextToken();
 }
 
-double Parser::evaluateExpressionOnly() {
+NumericValue Parser::evaluateExpressionOnly() {
 	ExpressionPtr expression = parseExpression();
 	if (m_currentToken.type != TokenType::Eof) {
 		throw SyntaxException(QCoreApplication::translate(
@@ -98,14 +98,15 @@ EvalResult Parser::parseStatement() {
 				throw SyntaxException(QCoreApplication::translate(
 					"Parser", "Unexpected tokens after expression").toStdString(), m_currentToken.position);
 			}
-			const double value = m_evaluator.evaluateExpression(*expression);
+			const NumericValue value = m_evaluator.evaluateExpression(*expression);
 
 			m_evaluator.setVariable(QString::fromStdString(variableName), value, m_comment);
 
 			EvalResult result;
 			result.success = true;
 			result.kind = EvalKind::Assignment;
-			result.value = value;
+			result.numericValue = value;
+			result.value = realPart(value);
 			result.varName = QString::fromStdString(variableName);
 			result.isAssignment = true;
 			return result;
@@ -128,12 +129,13 @@ EvalResult Parser::parseStatement() {
 		throw SyntaxException(QCoreApplication::translate(
 			"Parser", "Unexpected tokens after expression").toStdString(), m_currentToken.position);
 	}
-	const double value = m_evaluator.evaluateExpression(*expression);
+	const NumericValue value = m_evaluator.evaluateExpression(*expression);
 
 	EvalResult result;
 	result.success = true;
 	result.kind = EvalKind::Value;
-	result.value = value;
+	result.numericValue = value;
+	result.value = realPart(value);
 	return result;
 }
 
@@ -197,8 +199,14 @@ EvalResult Parser::parsePlotStatement(bool isParametric) {
 	if (hasExplicitRange) {
 		const int minimumIndex = (isParametric ? 2 : 1) + (hasVariable ? 1 : 0);
 		try {
-			minimum = m_evaluator.evaluateExpressionText(arguments[minimumIndex]);
-			maximum = m_evaluator.evaluateExpressionText(arguments[minimumIndex + 1]);
+			const NumericValue minimumValue = m_evaluator.evaluateExpressionText(arguments[minimumIndex]);
+			const NumericValue maximumValue = m_evaluator.evaluateExpressionText(arguments[minimumIndex + 1]);
+			if (!isReal(minimumValue) || !isReal(maximumValue)) {
+				throw SyntaxException(QCoreApplication::translate(
+					"Parser", "plot range endpoints must be real expressions").toStdString());
+			}
+			minimum = std::get<double>(minimumValue);
+			maximum = std::get<double>(maximumValue);
 		} catch (const EvalException &) {
 			throw SyntaxException(QCoreApplication::translate(
 				"Parser", "plot range endpoints must be numeric expressions").toStdString());
@@ -279,8 +287,10 @@ ExpressionPtr Parser::parsePower() {
 ExpressionPtr Parser::parsePrimary() {
 	if (m_currentToken.type == TokenType::Number) {
 		const double value = m_currentToken.numberValue;
+		const bool imaginary = m_currentToken.imaginary;
 		nextToken();
-		return std::make_unique<NumberExpression>(value);
+		return std::make_unique<NumberExpression>(imaginary
+			? NumericValue(std::complex<double>(0.0, value)) : NumericValue(value));
 	}
 
 	if (m_currentToken.type == TokenType::LParen) {

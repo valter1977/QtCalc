@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(QtCalc LANGUAGES CXX)
+project(QtCalc VERSION 1.0.0 LANGUAGES CXX)
 
 # C++ standard
 set(CMAKE_CXX_STANDARD 17)
@@ -65,6 +65,47 @@ qt_add_executable(QtCalc WIN32
     src/qcustomplot.h
     resources/resources.qrc
 )
+
+install(TARGETS QtCalc
+    BUNDLE  DESTINATION .
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+
+set(MY_DEPLOY_OPTIONS "")
+if(WIN32)
+    set(MY_DEPLOY_OPTIONS
+        --no-translations
+        --no-opengl-sw                # Removes opengl32sw.dll
+        --no-system-dxc-compiler      # Removes dxcompiler.dll & dxil.dll
+        --no-compiler-runtime         # Removes vc_redist.x64.exe
+    )
+endif()
+
+# Automatically runs windeployqt during installation
+qt_generate_deploy_app_script(
+    TARGET QtCalc
+    OUTPUT_SCRIPT deploy_script
+    NO_UNSUPPORTED_PLATFORM_ERROR
+    DEPLOY_TOOL_OPTIONS ${MY_DEPLOY_OPTIONS}
+)
+install(SCRIPT ${deploy_script})
+
+# Optional: Bundle the MSVC runtime DLLs directly into the folder
+include(InstallRequiredSystemLibraries)
+
+# Optional: Enable CPack to generate a ZIP or NSIS installer
+set(CPACK_PACKAGE_NAME "QtCalc")
+set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}")
+
+if(WIN32)
+    set(CPACK_GENERATOR "ZIP")
+elseif(APPLE)
+    set(CPACK_GENERATOR "DragNDrop")
+else()
+    set(CPACK_GENERATOR "TGZ")
+endif()
+
+include(CPack)
 
 target_link_libraries(QtCalc PRIVATE Qt6::Widgets Qt6::Svg Qt6::PrintSupport QtCalcCore)
 

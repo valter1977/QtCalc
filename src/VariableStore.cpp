@@ -45,6 +45,8 @@ void VariableStore::initConstants() {
     m_constants["acre"] = { 4046.8564224, QCoreApplication::translate("VariableStore", "Acre (a unit of area), expressed in square meters") };
     m_constants["eV"] = { 1.602176634e-19, QCoreApplication::translate("VariableStore", "Electron volt (a unit of energy), expressed in jouls") };
     m_constants["torr"] = { 101325.0 / 760.0, QCoreApplication::translate("VariableStore", "Torr (a unit of pressure), expressed in pascals") };
+    m_constants["bar"] = { 1e5, QCoreApplication::translate("VariableStore", "Bar (a unit of pressure), expressed in pascals") };
+    m_constants["mbar"] = { 1e2, QCoreApplication::translate("VariableStore", "Millibar (a unit of pressure), expressed in pascals") };
     m_constants["psi"] = { 6894.757, QCoreApplication::translate("VariableStore", "Pound per square inch (a unit of pressure), expressed in pascals") };
     m_constants["atm"] = { 101325.0, QCoreApplication::translate("VariableStore", "Standard atmosphere (a unit of pressure), expressed in pascals") };
     m_constants["cal"] = { 4.184, QCoreApplication::translate("VariableStore", "Calorie (a unit of energy), expressed in joules") };

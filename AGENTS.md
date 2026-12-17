@@ -10,7 +10,7 @@ QtCalc is a C++17 desktop calculator built with Qt 6 Widgets, CMake, and Ninja. 
 - `tests/` — Qt Test sources. Executable definitions and CTest registrations live in the root `CMakeLists.txt`.
 - `resources/` — Application assets, including icons, documentation, stylesheets, and other non-source files. Resources may be embedded via `.qrc` or distributed as external files.
 - `resources/resources.qrc` — Manifest for embedded assets. When adding or renaming an asset, check its entry and the `:/...` path used by callers.
-- `translations/qtcalc_et.ts` — maintains Estonian translations used with Qt Linguist.
+- `translations/` — Qt Linguist translation source files.
 
 ## Build & Verify
 Run commands from the repository root. If running inside an IDE with native CMake integration

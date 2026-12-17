@@ -10,7 +10,11 @@
         kompleksarve, aritmeetilisi tehteid ja peamisi matemaatilisi funktsioone. Astendamiseks sobivad nii
         <code>^</code> kui ka <code>**</code>. Imaginaarosa sisestamiseks lisa arvulisele kordajale <code>j</code>
         (näiteks <code>1j</code>). Funktsioonid <code>Re(z)</code> ja <code>Im(z)</code>
-        tagastavad reaal- ja imaginaarosa. Näide:
+        tagastavad reaal- ja imaginaarosa.
+    </p>
+    <p>
+        Võib sisestada ka mitu avaldist korraga, igaüks eraldi reale.
+        Uue rea lisamiseks vajuta <kbd>Shift</kbd>+<kbd>Return</kbd>. Näide:
     </p>
 
     <pre>
@@ -19,18 +23,19 @@ sqrt(-1)
 (6+3j) / (4-2j)
 </pre>
 
-    <p>
-        Võid sisestada mitu avaldist, igaühe eraldi reale. Iga avaldise tulemus kuvatakse eraldi.
-        Uue rea lisamiseks vajuta <kbd>Shift</kbd>+<kbd>Return</kbd>.
-    </p>
+    <p>Väljundis kuvatakse</p>
+    <pre>
+5.84
+1j
+0.9+1.2j
+</pre>
 
     <h2>Muutujad ja konstandid</h2>
 
     <p>
-        Vahetulemuste salvestamiseks kasuta muutujaid. Muutuja väärtuse omistamiseks kasuta tehtemärki
+        Vahetulemuste salvestamiseks saab kasutada muutujaid. Muutujale omistatakse väärtus operaatoriga
         <code>:=</code> (koolonit sisestades lisatakse see automaatselt). Omistatud muutujat saab kohe
-        kasutada järgmistes avaldistes ning see jääb mällu seni, kuni kõik muutujad nupuga
-        <strong>Lähtesta</strong> kustutatakse. Näide:
+        kasutada järgmistes avaldistes ning see jääb programmi mällu. Näide:
     </p>
 
     <pre>
@@ -40,7 +45,7 @@ radius := 4.7
 
     <p>
         Iga rida võib sisaldada kommentaari, mis algab märgiga <code>#</code> või <code>//</code>.
-        Muutuja omistamisel kasutatakse kommentaari muutuja kirjeldusena, mida näeb muutujate dialoogis.
+        Muutuja defineerimisel muutub kommentaar muutuja kirjelduseks, mida näeb muutujate dialoogis.
     </p>
 
 <pre>
@@ -48,17 +53,18 @@ r := 4.7       # ringi raadius
 A := pi * r^2  # ringi pindala
 </pre>
 
-    <p>
-        <code>pi</code> on sisseehitatud konstant. Saadaval on palju konstante. Näiteks saab arvutada
-        vesinikuaatomi põhioleku energiat järgmiselt:
-    </p>
+<p>
+    <code>pi</code> on programmi sisse ehitatud konstant. Selliseid konstante on palju. Näiteks vesinikuaatomi
+    põhioleku energia elektronvoltides saaks arvutada järgmiselt:
+</p>
 
     <pre>
 me * qe^4 / (8 * h^2 * ε0^2) / eV
 </pre>
 
     <p>
-        Võid luua sama nimega muutuja, mis peidab ajutiselt samanimelise konstandi.
+        Kui konstandile omistada uus väärtus, tekib hoopis samanimeline muutuja, mis ajutiselt peidab algse konstandi.
+        Algdefinitsioonid taastuvad kui kustutada kõik muutujad nupuga <strong>Lähtesta</strong>.
     </p>
 
     <h2>Graafikud</h2>

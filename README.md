@@ -53,10 +53,24 @@ sudo apt install build-essential cmake ninja-build clangd qt6-base-dev qt6-tools
 Install [Zed](https://zed.dev/) and open the cloned repository. Compile with
 
 ```Bash
-cmake --preset linux-debug && cmake --build --preset linux-debug
+cmake --preset <preset> && cmake --build --preset <preset>
 ```
 
-Run the application:
+where `<preset>` might be `linux-debug` or `linux-release`. Run the application:
 ```Bash
- ./build/linux-debug/QtCalc
+ ./build/<preset>/QtCalc
+```
+
+## Translating
+
+After adding or changing translatable strings, execute `lupdate` through
+the command
+```
+cmake --build --preset <preset> --target update_translations
+```
+to refresh the references and add new messages to the `.ts` files.
+Then open the `.ts` file with Qt Linguist to fill in translations for
+new or unfinished entries:
+```
+linguist.exe translations\qtcalc_et.ts
 ```

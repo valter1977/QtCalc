@@ -28,8 +28,7 @@ sqrt(-1)
     <p>
         You can use variables to store intermediate results. Assign a variable by the <code>:=</code>
         operator (it is automatically inserted when typing a colon). An assigned variable can be used already
-        in subsequent expressions and remains in memory (until all variables are excplicity cleared by
-        <strong>Reset</strong>). Example:
+        in subsequent expressions and remains in program memory. Example:
     </p>
 
     <pre>
@@ -49,7 +48,7 @@ A := pi * r^2  # area of circle
 
     <p>
         <code>pi</code> is a built-in constant. There are many such constants available. For instance,
-        calculating the ground state energy of hydrogen atom:
+        one can calculate the ground state energy of hydrogen atom in electron volts as follows:
     </p>
 
     <pre>
@@ -57,8 +56,9 @@ me * qe^4 / (8 * h^2 * ε0^2) / eV
 </pre>
 
     <p>
-        You are allowed to create variables of the same name. That would temporarily hide the
-        correspondingly named constants.
+        When assigning a value to a constant, a variable of the same name is created instead. It
+        temporarily hides the corresponding constant. Initial definitions are restored after clearing
+        all variables by pressing the <strong>Reset</strong> button.
     </p>
 
     <h2>Plotting</h2>

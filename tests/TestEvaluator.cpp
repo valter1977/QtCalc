@@ -260,6 +260,41 @@ private slots:
         QCOMPARE(result.lines[2].value, 8.0);
     }
 
+    void testScriptClearStatements() {
+        Evaluator eval;
+        eval.setVariable("radius", 4.7);
+        eval.setVariable("area", 69.4);
+        eval.setVariable("keep", 9.0);
+        eval.setVariable("pi", 42.0);
+        ScriptEngine engine(eval);
+
+        const ScriptResult namedClear = engine.evaluate("clear radius, area\nkeep");
+        QCOMPARE(namedClear.evaluatedLineCount, 2);
+        QCOMPARE(namedClear.errorCount, 0);
+        QCOMPARE(namedClear.lines[0].kind, ScriptLineKind::Clear);
+        QCOMPARE(namedClear.lines[1].value, 9.0);
+        QVERIFY(!eval.hasVariable("radius"));
+        QVERIFY(!eval.hasVariable("area"));
+        QVERIFY(eval.hasVariable("keep"));
+        QVERIFY(eval.hasVariable("pi"));
+
+        const ScriptResult clearAll = engine.evaluate("clear *\npi");
+        QCOMPARE(clearAll.evaluatedLineCount, 2);
+        QCOMPARE(clearAll.errorCount, 0);
+        QCOMPARE(clearAll.lines[0].kind, ScriptLineKind::Clear);
+        QVERIFY(!eval.hasVariable("keep"));
+        QVERIFY(!eval.hasVariable("pi"));
+        QCOMPARE(clearAll.lines[1].value, 3.14159265358979323846);
+
+        eval.setVariable("preserved", 5.0);
+        const EvalResult malformed = eval.evaluateLine("clear preserved,");
+        QVERIFY(!malformed.success);
+        QVERIFY(eval.hasVariable("preserved"));
+        const EvalResult mixedWildcard = eval.evaluateLine("clear *, preserved");
+        QVERIFY(!mixedWildcard.success);
+        QVERIFY(eval.hasVariable("preserved"));
+    }
+
     void testPlotStatements() {
         Evaluator eval;
         ScriptEngine engine(eval);

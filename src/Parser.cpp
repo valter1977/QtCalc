@@ -2,6 +2,7 @@
 #include "FunctionRegistry.h"
 #include "EvalExceptions.h"
 #include <QCoreApplication>
+#include <QStringList>
 #include <cmath>
 
 namespace {
@@ -113,6 +114,10 @@ EvalResult Parser::parseStatement() {
 		}
 	}
 
+	if (m_currentToken.type == TokenType::Identifier && m_currentToken.text == "clear") {
+		return parseClearStatement();
+	}
+
 	if (m_currentToken.type == TokenType::Identifier &&
 		(m_currentToken.text == "plot" || m_currentToken.text == "para")) {
 		Lexer lookAhead = m_lexer;
@@ -136,6 +141,44 @@ EvalResult Parser::parseStatement() {
 	result.kind = EvalKind::Value;
 	result.numericValue = value;
 	result.value = realPart(value);
+	return result;
+}
+
+EvalResult Parser::parseClearStatement() {
+	const QString errorMessage = QCoreApplication::translate(
+		"Parser", "clear expects '*' or a comma-separated list of identifiers");
+	QStringList variableNames;
+
+	nextToken();
+	if (m_currentToken.type == TokenType::Star) {
+		nextToken();
+		if (m_currentToken.type != TokenType::Eof) {
+			throw SyntaxException(errorMessage.toStdString(), m_currentToken.position);
+		}
+		m_evaluator.clearVariables();
+	} else {
+		while (true) {
+			if (m_currentToken.type != TokenType::Identifier) {
+				throw SyntaxException(errorMessage.toStdString(), m_currentToken.position);
+			}
+			variableNames.append(QString::fromStdString(m_currentToken.text));
+			nextToken();
+			if (m_currentToken.type == TokenType::Eof) {
+				break;
+			}
+			if (m_currentToken.type != TokenType::Comma) {
+				throw SyntaxException(errorMessage.toStdString(), m_currentToken.position);
+			}
+			nextToken();
+		}
+
+		for (const QString &variableName : variableNames) {
+			m_evaluator.removeVariable(variableName);
+		}
+	}
+
+	EvalResult result;
+	result.kind = EvalKind::Clear;
 	return result;
 }
 

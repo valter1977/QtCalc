@@ -603,6 +603,10 @@ one per line</source>
         <translation>Avaldise järel on ootamatuid sümboleid</translation>
     </message>
     <message>
+        <source>clear expects '*' or a comma-separated list of identifiers</source>
+        <translation>clear ootab märki '*' või komadega eraldatud identifikaatorite loendit</translation>
+    </message>
+    <message>
         <location filename="../src/Parser.cpp" line="85"/>
         <source>Cannot assign to function &apos;%1&apos;</source>
         <translation>Funktsioonile &apos;%1&apos; ei saa väärtust omistada</translation>

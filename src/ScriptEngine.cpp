@@ -35,6 +35,12 @@ ScriptResult ScriptEngine::evaluate(const QString &script) {
 			continue;
 		}
 
+		if (evaluated.kind == EvalKind::Clear) {
+			lineResult.kind = ScriptLineKind::Clear;
+			result.lines.append(lineResult);
+			continue;
+		}
+
 		if (evaluated.kind == EvalKind::Plot) {
 			lineResult.kind = ScriptLineKind::Plot;
 			lineResult.text = evaluated.expressionText;

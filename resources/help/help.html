@@ -58,8 +58,13 @@ me * qe^4 / (8 * h^2 * ε0^2) / eV
     <p>
         When assigning a value to a constant, a variable of the same name is created instead. It
         temporarily hides the corresponding constant. Initial definitions are restored after clearing
-        all variables by pressing the <strong>Reset</strong> button.
+        all variables by pressing the <strong>Reset</strong> button or using <code>clear *</code> in a script.
+        Remove selected variables with <code>clear</code> followed by a comma-separated list of names:
     </p>
+    <pre>
+clear radius, area
+clear *
+</pre>
 
     <h2>Plotting</h2>
 

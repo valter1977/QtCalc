@@ -16,6 +16,7 @@ enum class EvalKind {
     Value,
     Assignment,
     Plot,
+    Clear,
     Error
 };
 

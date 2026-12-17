@@ -13,6 +13,7 @@ enum class ScriptLineKind {
 	Expression,
 	Assignment,
 	Plot,
+	Clear,
 	Error
 };
 

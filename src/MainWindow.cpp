@@ -290,7 +290,8 @@ void MainWindow::evaluateExpressions() {
         : 8;
 
     for (const ScriptLineResult &line : scriptResult.lines) {
-        if (line.kind == ScriptLineKind::Plot || line.kind == ScriptLineKind::Comment) {
+        if (line.kind == ScriptLineKind::Plot || line.kind == ScriptLineKind::Clear ||
+            line.kind == ScriptLineKind::Comment) {
             continue;
         }
         if (line.source.trimmed().isEmpty()) {
@@ -420,6 +421,7 @@ void MainWindow::copyResults() {
 void MainWindow::loadSampleNotebook() {
     QString sampleText =
         "# Example Notebook\n\n"
+        "clear *\n\n"
         "# Variables\n"
         "radius := 4.7\n"
         "area := pi * radius^2\n\n"

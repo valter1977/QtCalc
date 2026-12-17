@@ -28,6 +28,7 @@ private:
 	ExpressionPtr parsePower();
 	ExpressionPtr parsePrimary();
 	EvalResult parsePlotStatement(bool isParametric);
+	EvalResult parseClearStatement();
 };
 
 #endif

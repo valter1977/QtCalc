@@ -74,3 +74,10 @@ new or unfinished entries:
 ```
 linguist.exe translations\qtcalc_et.ts
 ```
+
+## Deployment
+
+Build a ready-to-distribute package with
+```
+cpack --config build/windows-msvc-release/CPackConfig.cmake
+```

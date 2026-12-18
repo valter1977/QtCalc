@@ -24,6 +24,8 @@
 ****************************************************************************/
 
 #include "qcustomplot.h"
+#include <QPoint>
+#include <QPointF>
 
 
 /* including file 'src/vector2d.cpp'       */
@@ -20636,7 +20638,12 @@ void QCPColorScaleAxisRectPrivate::draw(QCPPainter *painter)
     mirrorVert = mParentColorScale->mColorAxis.data()->rangeReversed() && (mParentColorScale->type() == QCPAxis::atLeft || mParentColorScale->type() == QCPAxis::atRight);
   }
 
-  painter->drawImage(rect().adjusted(0, -1, 0, -1), mGradientImage.mirrored(mirrorHorz, mirrorVert));
+  {
+      Qt::Orientations flipOrient = {};
+      if (mirrorHorz) flipOrient |= Qt::Horizontal;
+      if (mirrorVert) flipOrient |= Qt::Vertical;
+      painter->drawImage(rect().adjusted(0, -1, 0, -1), mGradientImage.flipped(flipOrient));
+    }
   QCPAxisRect::draw(painter);
 }
 
@@ -26674,7 +26681,12 @@ void QCPColorMap::updateLegendIcon(Qt::TransformationMode transformMode, const Q
   {
     bool mirrorX = (keyAxis()->orientation() == Qt::Horizontal ? keyAxis() : valueAxis())->rangeReversed();
     bool mirrorY = (valueAxis()->orientation() == Qt::Vertical ? valueAxis() : keyAxis())->rangeReversed();
-    mLegendIcon = QPixmap::fromImage(mMapImage.mirrored(mirrorX, mirrorY)).scaled(thumbSize, Qt::KeepAspectRatio, transformMode);
+    {
+          Qt::Orientations flipOrient = {};
+          if (mirrorX) flipOrient |= Qt::Horizontal;
+          if (mirrorY) flipOrient |= Qt::Vertical;
+          mLegendIcon = QPixmap::fromImage(mMapImage.flipped(flipOrient)).scaled(thumbSize, Qt::KeepAspectRatio, transformMode);
+        }
   }
 }
 
@@ -26902,7 +26914,12 @@ void QCPColorMap::draw(QCPPainter *painter)
                                   coordsToPixels(mMapData->keyRange().upper, mMapData->valueRange().upper)).normalized();
     localPainter->setClipRect(tightClipRect, Qt::IntersectClip);
   }
-  localPainter->drawImage(imageRect, mMapImage.mirrored(mirrorX, mirrorY));
+  {
+      Qt::Orientations flipOrient = {};
+      if (mirrorX) flipOrient |= Qt::Horizontal;
+      if (mirrorY) flipOrient |= Qt::Vertical;
+      localPainter->drawImage(imageRect, mMapImage.flipped(flipOrient));
+    }
   if (mTightBoundary)
     localPainter->setClipRegion(clipBackup);
   localPainter->setRenderHint(QPainter::SmoothPixmapTransform, smoothBackup);
@@ -30327,7 +30344,12 @@ void QCPItemPixmap::updateScaledPixmap(QRect finalRect, bool flipHorz, bool flip
     {
       mScaledPixmap = mPixmap.scaled(finalRect.size()*devicePixelRatio, mAspectRatioMode, mTransformationMode);
       if (flipHorz || flipVert)
-        mScaledPixmap = QPixmap::fromImage(mScaledPixmap.toImage().mirrored(flipHorz, flipVert));
+        {
+                Qt::Orientations flipOrient = {};
+                if (flipHorz) flipOrient |= Qt::Horizontal;
+                if (flipVert) flipOrient |= Qt::Vertical;
+                mScaledPixmap = QPixmap::fromImage(mScaledPixmap.toImage().flipped(flipOrient));
+              }
 #ifdef QCP_DEVICEPIXELRATIO_SUPPORTED
       mScaledPixmap.setDevicePixelRatio(devicePixelRatio);
 #endif

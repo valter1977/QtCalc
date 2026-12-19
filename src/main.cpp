@@ -5,6 +5,7 @@
 #include <QSettings>
 #include <QStyle>
 #include <QTranslator>
+#include "AppMetadata.h"
 #include "MainWindow.h"
 #include "ThemedSvgIconEngine.h"
 
@@ -55,8 +56,9 @@ int main(int argc, char *argv[]) {
     app.setStyle(new QtCalcStyle);
     app.setWindowIcon(QIcon(QStringLiteral(":/icons/calculator.png")));
 
-    QCoreApplication::setOrganizationName(QStringLiteral("QtCalc"));
-    QCoreApplication::setApplicationName(QStringLiteral("QtCalc"));
+    QCoreApplication::setOrganizationName(QString::fromUtf8(AppMetadata::organizationName));
+    QCoreApplication::setApplicationName(QString::fromUtf8(AppMetadata::name));
+    QCoreApplication::setApplicationVersion(QString::fromUtf8(AppMetadata::version));
 
     QSettings settings;
     const QString language = settings.value(QStringLiteral("language"), QStringLiteral("en")).toString();

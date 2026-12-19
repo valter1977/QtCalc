@@ -1089,4 +1089,27 @@ one per line</source>
         <translation>Sulge</translation>
     </message>
 </context>
+<context>
+    <name>AboutDialog</name>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="15"/>
+        <source>About %1</source>
+        <translation>Teave %1 kohta</translation>
+    </message>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="34"/>
+        <source>Version %1</source>
+        <translation>Versioon %1</translation>
+    </message>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="41"/>
+        <source>License: %1</source>
+        <translation>Litsents: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="55"/>
+        <source>Close</source>
+        <translation>Sulge</translation>
+    </message>
+</context>
 </TS>

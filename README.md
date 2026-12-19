@@ -1,6 +1,7 @@
 # QtCalc
 
-This is a cross-platform desktop calculator, based on Qt 6 Widgets and C++.
+This is a cross-platform desktop calculator, based on [Qt Widgets](https://doc.qt.io/qt-6/qtwidgets-index.html),
+[QCustomPlot](https://www.qcustomplot.com/) and C++.
 User enters free-form mathematical expressions in the left text area and sees
 the numerical results on the right side. It can do some plotting as well.
 The program launches extremely fast.
@@ -8,8 +9,7 @@ The program launches extremely fast.
 <img alt="screenshot" src="assets/screenshot-1.png" />
 
 The project started as an exercise of agentic coding, but turned out rather substantive, considering that
-only free LLM providers, agents and tools were used (GitHub Copilot in Visual Studio under Windows and
-Google Gemini in Zed under Linux).
+only free LLM providers, agents and tools were used (mostly GitHub Copilot in Visual Studio or Zed).
 
 ## Developing under Windows
 

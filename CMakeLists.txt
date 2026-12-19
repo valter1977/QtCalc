@@ -1,5 +1,20 @@
 cmake_minimum_required(VERSION 3.16)
-project(QtCalc VERSION 1.0.0 LANGUAGES CXX)
+project(QtCalc
+  VERSION 1.0.0
+  DESCRIPTION "A desktop calculator"
+  HOMEPAGE_URL "https://github.com/valter1977/QtCalc"
+  LANGUAGES CXX
+)
+
+set(QTCALC_ORGANIZATION_NAME "Valter Kiisk")
+set(QTCALC_LICENSE "MIT")
+set(QTCALC_COPYRIGHT "Copyright (c) 2026 Valter Kiisk")
+
+configure_file(
+    src/AppMetadata.h.in
+    "${CMAKE_CURRENT_BINARY_DIR}/AppMetadata.h"
+    @ONLY
+)
 
 # C++ standard
 set(CMAKE_CXX_STANDARD 17)
@@ -45,6 +60,9 @@ qt_add_executable(QtCalc WIN32
     src/main.cpp
     src/MainWindow.h
     src/MainWindow.cpp
+    src/AboutDialog.h
+    src/AboutDialog.cpp
+    "${CMAKE_CURRENT_BINARY_DIR}/AppMetadata.h"
     src/VariablesDialog.h
     src/VariablesDialog.cpp
     src/FunctionsDialog.h
@@ -111,6 +129,7 @@ target_link_libraries(QtCalc PRIVATE Qt6::Widgets Qt6::Svg Qt6::PrintSupport QtC
 
 target_include_directories(QtCalc PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
+    ${CMAKE_CURRENT_BINARY_DIR}
 )
 
 if(WIN32)
@@ -203,6 +222,9 @@ if(BUILD_TESTING)
         tests/TestMainWindow.cpp
         src/MainWindow.h
         src/MainWindow.cpp
+        src/AboutDialog.h
+        src/AboutDialog.cpp
+        "${CMAKE_CURRENT_BINARY_DIR}/AppMetadata.h"
         src/SettingsDialog.h
         src/SettingsDialog.cpp
         src/EditorSettings.h
@@ -234,6 +256,7 @@ if(BUILD_TESTING)
 
     target_include_directories(TestMainWindow PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_BINARY_DIR}
     )
 
     add_test(

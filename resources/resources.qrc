@@ -14,6 +14,7 @@
         <file alias="clear.svg">icons/clear.svg</file>
         <file alias="list.svg">icons/list.svg</file>
         <file alias="help.svg">icons/help.svg</file>
+        <file alias="info.svg">icons/info.svg</file>
         <file alias="reset.svg">icons/reset.svg</file>
         <file alias="copy.svg">icons/copy.svg</file>
         <file alias="document.svg">icons/document.svg</file>

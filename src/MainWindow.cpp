@@ -3,11 +3,13 @@
 #include "VariablesDialog.h"
 #include "FunctionsDialog.h"
 #include "HelpDialog.h"
+#include "AboutDialog.h"
 #include "SettingsDialog.h"
 #include "ThemedSvgIconEngine.h"
 #include "PlotDialog.h"
 
 #include <QToolBar>
+#include <QMenu>
 #include <QToolButton>
 #include <QCheckBox>
 #include <QComboBox>
@@ -198,12 +200,22 @@ void MainWindow::setupToolbar() {
     m_actSettings = toolbar->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/settings.svg")), tr("Settings"));
     m_actSettings->setToolTip(tr("Configure editor font and colors"));
 
-    m_actHelp = toolbar->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), tr("Help"));
+    auto* menu = new QMenu(this);
+    m_actHelp = menu->addAction(style()->standardIcon(QStyle::SP_DialogHelpButton), tr("Help"));
     m_actHelp->setToolTip(tr("Show help file"));
+    m_actAbout = menu->addAction(ThemedIcon::fromResource(QStringLiteral(":/icons/info.svg")), tr("About"));
+
+    auto* button = new QToolButton(this);
+    button->setIcon(style()->standardIcon(QStyle::SP_DialogHelpButton));
+    button->setToolButtonStyle(Qt::ToolButtonStyle::ToolButtonIconOnly);
+    button->setMenu(menu);
+    button->setPopupMode(QToolButton::InstantPopup);
+    toolbar->addWidget(button);
 
     connect(m_actVariables, &QAction::triggered, this, &MainWindow::showVariablesDialog);
     connect(m_actFunctions, &QAction::triggered, this, &MainWindow::showFunctionsDialog);
     connect(m_actHelp, &QAction::triggered, this, &MainWindow::showHelpDialog);
+    connect(m_actAbout, &QAction::triggered, this, &MainWindow::showAboutDialog);
     connect(m_actSettings, &QAction::triggered, this, &MainWindow::showSettingsDialog);
     connect(m_actPlot, &QAction::triggered, this, &MainWindow::showPlotDialog);
     connect(m_actCopyResults, &QAction::triggered, this, &MainWindow::copyResults);
@@ -374,6 +386,11 @@ void MainWindow::showHelpDialog() {
     m_helpDialog->show();
     m_helpDialog->raise();
     m_helpDialog->activateWindow();
+}
+
+void MainWindow::showAboutDialog() {
+    AboutDialog dialog(this);
+    dialog.exec();
 }
 
 void MainWindow::showSettingsDialog() {

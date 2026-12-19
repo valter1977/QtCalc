@@ -1,0 +1,10 @@
+#pragma once
+
+namespace AppMetadata {
+inline constexpr char name[] = "@PROJECT_NAME@";
+inline constexpr char version[] = "@PROJECT_VERSION@";
+inline constexpr char organizationName[] = "@QTCALC_ORGANIZATION_NAME@";
+inline constexpr char license[] = "@QTCALC_LICENSE@";
+inline constexpr char copyright[] = "@QTCALC_COPYRIGHT@";
+inline constexpr char homepageUrl[] = "@PROJECT_HOMEPAGE_URL@";
+}

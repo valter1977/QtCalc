@@ -30,6 +30,7 @@ private slots:
     void showVariablesDialog();
     void showFunctionsDialog();
     void showHelpDialog();
+    void showAboutDialog();
     void showSettingsDialog();
     void resetVariables();
     void clearAll();
@@ -58,6 +59,7 @@ private:
     QAction *m_actVariables = nullptr;
     QAction *m_actFunctions = nullptr;
     QAction *m_actHelp = nullptr;
+    QAction *m_actAbout = nullptr;
     QAction *m_actSettings = nullptr;
     QAction *m_actReset = nullptr;
     QAction *m_actClear = nullptr;

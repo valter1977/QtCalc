@@ -4,7 +4,9 @@
 #include <QCheckBox>
 #include <QDialogButtonBox>
 #include <QFontDatabase>
+#include <QLabel>
 #include <QMessageBox>
+#include <QPixmap>
 #include <QPushButton>
 #include <QSettings>
 #include <QSpinBox>
@@ -16,6 +18,7 @@
 #include <QToolButton>
 #include <QTemporaryFile>
 #include "MainWindow.h"
+#include "AboutDialog.h"
 #include "LineNumberedEdit.h"
 #include "SettingsDialog.h"
 #include "EditorSettings.h"
@@ -39,6 +42,46 @@ private slots:
         QSettings settings;
         settings.clear();
         settings.sync();
+    }
+
+    void testAboutActionDisplaysMetadata() {
+        MainWindow mainWindow;
+        QAction *aboutAction = nullptr;
+        for (QAction *action : mainWindow.findChildren<QAction *>()) {
+            if (action->text() == QStringLiteral("About")) {
+                aboutAction = action;
+                break;
+            }
+        }
+        QVERIFY(aboutAction != nullptr);
+
+        QTimer::singleShot(0, []() {
+            auto *dialog = qobject_cast<AboutDialog *>(QApplication::activeModalWidget());
+            QVERIFY(dialog != nullptr);
+            QCOMPARE(dialog->windowTitle(), QStringLiteral("About QtCalc"));
+
+            QLabel *iconLabel = dialog->findChild<QLabel *>(QStringLiteral("aboutIconLabel"));
+            QLabel *nameLabel = dialog->findChild<QLabel *>(QStringLiteral("applicationNameLabel"));
+            QLabel *versionLabel = dialog->findChild<QLabel *>(QStringLiteral("versionLabel"));
+            QLabel *copyrightLabel = dialog->findChild<QLabel *>(QStringLiteral("copyrightLabel"));
+            QLabel *licenseLabel = dialog->findChild<QLabel *>(QStringLiteral("licenseLabel"));
+            QLabel *homepageLabel = dialog->findChild<QLabel *>(QStringLiteral("homepageLabel"));
+            QVERIFY(iconLabel != nullptr);
+            QVERIFY(nameLabel != nullptr);
+            QVERIFY(versionLabel != nullptr);
+            QVERIFY(copyrightLabel != nullptr);
+            QVERIFY(licenseLabel != nullptr);
+            QVERIFY(homepageLabel != nullptr);
+            QVERIFY(!iconLabel->pixmap().isNull());
+            QCOMPARE(nameLabel->text(), QStringLiteral("QtCalc"));
+            QCOMPARE(versionLabel->text(), QStringLiteral("Version 1.0.0"));
+            QCOMPARE(copyrightLabel->text(), QStringLiteral("Copyright (c) 2026 Valter Kiisk"));
+            QCOMPARE(licenseLabel->text(), QStringLiteral("License: MIT"));
+            QVERIFY(homepageLabel->text().contains(QStringLiteral("https://github.com/valter1977/QtCalc")));
+            QVERIFY(homepageLabel->openExternalLinks());
+            dialog->accept();
+        });
+        aboutAction->trigger();
     }
 
     void testCustomSettingsApplyToBothEditors() {
@@ -121,10 +164,12 @@ private slots:
         QVERIFY(QCoreApplication::installTranslator(&translator));
         const QString translatedRun = QCoreApplication::translate("MainWindow", "Run");
         const QString translatedLanguage = QCoreApplication::translate("SettingsDialog", "Language:");
+        const QString translatedAboutVersion = QCoreApplication::translate("AboutDialog", "Version %1");
         QCoreApplication::removeTranslator(&translator);
 
         QCOMPARE(translatedRun, QStringLiteral("Käivita"));
         QCOMPARE(translatedLanguage, QStringLiteral("Keel:"));
+        QCOMPARE(translatedAboutVersion, QStringLiteral("Versioon %1"));
     }
 
     void testSettingsDialogSavesLanguagePreference() {

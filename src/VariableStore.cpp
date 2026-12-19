@@ -35,6 +35,7 @@ void VariableStore::initConstants() {
 	m_constants["eps"] = {8.854187817e-12, QCoreApplication::translate("VariableStore", "Vacuum permittivity [F·m⁻¹]")};
 	m_constants["ε0"] = {8.854187817e-12, QCoreApplication::translate("VariableStore", "Vacuum permittivity [F·m⁻¹]")};
 	m_constants["σ"] = { 5.670374419e-8, QCoreApplication::translate("VariableStore", "Stefan–Boltzmann constant [W·m⁻²·K⁻¹]") };
+	m_constants["alpha"] = { 0.007297352564, QCoreApplication::translate("VariableStore", "Fine-structure constant") };
 
     // units
     m_constants["ft"] = { 0.3048, QCoreApplication::translate("VariableStore", "Foot (a unit of length), expressed in meters") };

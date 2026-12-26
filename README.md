@@ -8,7 +8,7 @@ The program launches extremely fast.
 
 <img alt="screenshot" src="assets/screenshot-1.png" />
 
-The project started as an exercise of agentic coding, but turned out rather substantive, considering that
+The project started as an exercise of agentic coding and Qt/C++, but turned out rather substantive, considering that
 only free LLM providers, agents and tools were used (mostly GitHub Copilot in Visual Studio or Zed).
 
 ## Developing under Windows
@@ -90,7 +90,7 @@ linguist.exe translations\qtcalc_et.ts
 
 ## Deployment
 
-Build a ready-to-distribute package with
+Build a ready-to-distribute package (in the same folder with the binary executable) with
 ```
-cpack --config build/windows-msvc-release/CPackConfig.cmake
+cpack --config build/<preset>/CPackConfig.cmake
 ```

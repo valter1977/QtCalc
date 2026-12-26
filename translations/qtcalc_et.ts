@@ -2,6 +2,29 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="et_EE" sourcelanguage="en_US">
 <context>
+    <name>AboutDialog</name>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="15"/>
+        <source>About %1</source>
+        <translation>Teave %1 kohta</translation>
+    </message>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="34"/>
+        <source>Version %1</source>
+        <translation>Versioon %1</translation>
+    </message>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="41"/>
+        <source>License: %1</source>
+        <translation>Litsents: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/AboutDialog.cpp" line="55"/>
+        <source>Close</source>
+        <translation>Sulge</translation>
+    </message>
+</context>
+<context>
     <name>EditorSettings</name>
     <message>
         <location filename="../src/EditorSettings.cpp" line="71"/>
@@ -177,7 +200,7 @@
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="57"/>
         <source>Domain error: %1 of zero</source>
-        <translation type="unfinished"></translation>
+        <translation>Funktsiooni määramispiirkonna viga: %1 nullist</translation>
     </message>
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="76"/>
@@ -222,7 +245,7 @@
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="132"/>
         <source>Base-2 logarithm</source>
-        <translation type="unfinished"></translation>
+        <translation>Kahendlogaritm</translation>
     </message>
     <message>
         <location filename="../src/FunctionRegistry.cpp" line="134"/>
@@ -333,247 +356,251 @@
         <translation type="vanished">QtCalc</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="66"/>
+        <location filename="../src/MainWindow.cpp" line="68"/>
         <source>&lt;b&gt;SCRIPT&lt;/b&gt;</source>
         <translation>&lt;b&gt;SKRIPT&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="69"/>
-        <location filename="../tests/TestMainWindow.cpp" line="122"/>
+        <location filename="../src/MainWindow.cpp" line="71"/>
         <source>Run</source>
         <translation>Käivita</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="70"/>
+        <location filename="../src/MainWindow.cpp" line="72"/>
         <source>Execute script</source>
         <translation>Käivita skript</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="77"/>
+        <location filename="../src/MainWindow.cpp" line="79"/>
         <source>Example</source>
         <translation>Näide</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="78"/>
+        <location filename="../src/MainWindow.cpp" line="80"/>
         <source>Load sample script</source>
         <translation>Laadi näidisskript</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="85"/>
+        <location filename="../src/MainWindow.cpp" line="87"/>
         <source>Open</source>
         <translation>Ava</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="86"/>
+        <location filename="../src/MainWindow.cpp" line="88"/>
         <source>Load script from file</source>
         <translation>Laadi skript failist</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="93"/>
+        <location filename="../src/MainWindow.cpp" line="95"/>
         <source>Save</source>
         <translation>Salvesta</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="94"/>
+        <location filename="../src/MainWindow.cpp" line="96"/>
         <source>Save script to file</source>
         <translation>Salvesta skript faili</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="110"/>
+        <location filename="../src/MainWindow.cpp" line="112"/>
         <source>Enter expressions,
 one per line</source>
         <translation>Sisesta avaldised,
 üks igale reale</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="124"/>
+        <location filename="../src/MainWindow.cpp" line="126"/>
         <source>&lt;b&gt;RESULTS&lt;/b&gt;</source>
         <translation>&lt;b&gt;TULEMUSED&lt;/b&gt;</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="127"/>
+        <location filename="../src/MainWindow.cpp" line="129"/>
         <source>Copy</source>
         <translation>Kopeeri</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="128"/>
+        <location filename="../src/MainWindow.cpp" line="130"/>
         <source>Copy results to clipboard</source>
         <translation>Kopeeri tulemused lõikelauale</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="135"/>
+        <location filename="../src/MainWindow.cpp" line="137"/>
         <source>Append</source>
         <translation>Lisa juurde</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="137"/>
+        <location filename="../src/MainWindow.cpp" line="139"/>
         <source>Append new results instead of replacing the old ones</source>
         <translation>Uued tulemused lisanduvad</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="143"/>
+        <location filename="../src/MainWindow.cpp" line="145"/>
         <source>full</source>
         <translation>täistäpsus</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="145"/>
+        <location filename="../src/MainWindow.cpp" line="147"/>
         <source>Significant digits</source>
         <translation>Tüvenumbrite arv</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="174"/>
+        <location filename="../src/MainWindow.cpp" line="176"/>
         <source>Main Toolbar</source>
         <translation>Põhitööriistariba</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="178"/>
+        <location filename="../src/MainWindow.cpp" line="180"/>
         <source>Variables</source>
         <translation>Muutujad</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="179"/>
+        <location filename="../src/MainWindow.cpp" line="181"/>
         <source>List variables &amp; constants</source>
         <translation>Näita muutujaid ja konstante</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="181"/>
+        <location filename="../src/MainWindow.cpp" line="183"/>
         <source>Functions</source>
         <translation>Funktsioonid</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="182"/>
+        <location filename="../src/MainWindow.cpp" line="184"/>
         <source>List functions</source>
         <translation>Näita funktsioone</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="184"/>
+        <location filename="../src/MainWindow.cpp" line="186"/>
         <source>Plotter</source>
         <translation>Graafik</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="185"/>
+        <location filename="../src/MainWindow.cpp" line="187"/>
         <source>Open plotter</source>
         <translation>Ava graafik</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="189"/>
+        <location filename="../src/MainWindow.cpp" line="191"/>
         <source>Clear</source>
         <translation>Tühjenda</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="190"/>
+        <location filename="../src/MainWindow.cpp" line="192"/>
         <source>Clear input &amp; output</source>
         <translation>Tühjenda sisend ja väljund</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="192"/>
+        <location filename="../src/MainWindow.cpp" line="194"/>
         <source>Reset</source>
         <translation>Lähtesta</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="193"/>
+        <location filename="../src/MainWindow.cpp" line="195"/>
         <source>Clear all variables</source>
         <translation>Kustuta kõik muutujad</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="198"/>
+        <location filename="../src/MainWindow.cpp" line="200"/>
         <source>Settings</source>
         <translation>Sätted</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="199"/>
+        <location filename="../src/MainWindow.cpp" line="201"/>
         <source>Configure editor font and colors</source>
         <translation>Seadista redaktori fonti ja värve</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="201"/>
+        <location filename="../src/MainWindow.cpp" line="204"/>
         <source>Help</source>
         <translation>Abi</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="202"/>
+        <location filename="../src/MainWindow.cpp" line="205"/>
         <source>Show help file</source>
         <translation>Näita abifaili</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="331"/>
+        <location filename="../src/MainWindow.cpp" line="206"/>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/MainWindow.cpp" line="344"/>
         <source>Lines: %1 | Variables in memory: %2</source>
         <translation>Ridu: %1 | Muutujaid mälus: %2</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="391"/>
+        <location filename="../src/MainWindow.cpp" line="409"/>
         <source>Reset Variables</source>
         <translation>Muutujate lähtestamine</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="392"/>
+        <location filename="../src/MainWindow.cpp" line="410"/>
         <source>Clear all variables?</source>
         <translation>Kustutan kõik muutujad?</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="395"/>
+        <location filename="../src/MainWindow.cpp" line="413"/>
         <source>Yes</source>
         <translation>Jah</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="396"/>
+        <location filename="../src/MainWindow.cpp" line="414"/>
         <source>No</source>
         <translation>Ei</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="417"/>
+        <location filename="../src/MainWindow.cpp" line="435"/>
         <source>Results copied to clipboard</source>
         <translation>Tulemused kopeeriti lõikelauale</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="438"/>
+        <location filename="../src/MainWindow.cpp" line="457"/>
         <source>Open Script</source>
         <translation>Ava skript</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="439"/>
-        <location filename="../src/MainWindow.cpp" line="466"/>
+        <location filename="../src/MainWindow.cpp" line="458"/>
+        <location filename="../src/MainWindow.cpp" line="485"/>
         <source>Calculator Scripts (*.txt *.calc);;All Files (*.*)</source>
         <translation>Kalkulaatori skriptid (*.txt *.calc);;Kõik failid (*.*)</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="450"/>
-        <location filename="../src/MainWindow.cpp" line="477"/>
+        <location filename="../src/MainWindow.cpp" line="469"/>
+        <location filename="../src/MainWindow.cpp" line="496"/>
         <source>Error</source>
         <translation>Viga</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="451"/>
+        <location filename="../src/MainWindow.cpp" line="470"/>
         <source>Could not open file for reading:
 %1</source>
         <translation>Faili ei saanud lugemiseks avada:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="453"/>
-        <location filename="../src/MainWindow.cpp" line="480"/>
+        <location filename="../src/MainWindow.cpp" line="472"/>
+        <location filename="../src/MainWindow.cpp" line="499"/>
         <source>OK</source>
         <translation>OK</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="461"/>
+        <location filename="../src/MainWindow.cpp" line="480"/>
         <source>Script loaded from %1</source>
         <translation>Skript laaditi failist %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="465"/>
+        <location filename="../src/MainWindow.cpp" line="484"/>
         <source>Save Script</source>
         <translation>Salvesta skript</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="478"/>
+        <location filename="../src/MainWindow.cpp" line="497"/>
         <source>Could not open file for writing:
 %1</source>
         <translation>Faili ei saanud kirjutamiseks avada:
 %1</translation>
     </message>
     <message>
-        <location filename="../src/MainWindow.cpp" line="488"/>
+        <location filename="../src/MainWindow.cpp" line="507"/>
         <source>Script saved to %1</source>
         <translation>Skript salvestati faili %1</translation>
     </message>
@@ -581,123 +608,124 @@ one per line</source>
 <context>
     <name>Parser</name>
     <message>
-        <location filename="../src/Parser.cpp" line="20"/>
+        <location filename="../src/Parser.cpp" line="21"/>
         <source>Unmatched &apos;)&apos; in plot statement</source>
         <translation>Graafikuavaldises on paaritu sulgev sulg &apos;)&apos;</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="34"/>
+        <location filename="../src/Parser.cpp" line="35"/>
         <source>Unmatched &apos;(&apos; in plot statement</source>
         <translation>Graafikuavaldises on paaritu avav sulg &apos;(&apos;</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="52"/>
+        <location filename="../src/Parser.cpp" line="53"/>
         <source>Arithmetic overflow or invalid numeric result</source>
         <translation>Aritmeetiline ületäitumine või vigane arvuline tulemus</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="71"/>
-        <location filename="../src/Parser.cpp" line="98"/>
-        <location filename="../src/Parser.cpp" line="129"/>
+        <location filename="../src/Parser.cpp" line="72"/>
+        <location filename="../src/Parser.cpp" line="99"/>
+        <location filename="../src/Parser.cpp" line="134"/>
         <source>Unexpected tokens after expression</source>
         <translation>Avaldise järel on ootamatuid sümboleid</translation>
     </message>
     <message>
-        <source>clear expects '*' or a comma-separated list of identifiers</source>
-        <translation>clear ootab märki '*' või komadega eraldatud identifikaatorite loendit</translation>
+        <location filename="../src/Parser.cpp" line="148"/>
+        <source>clear expects &apos;*&apos; or a comma-separated list of identifiers</source>
+        <translation>clear ootab märki &apos;*&apos; või komadega eraldatud identifikaatorite loendit</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="85"/>
+        <location filename="../src/Parser.cpp" line="86"/>
         <source>Cannot assign to function &apos;%1&apos;</source>
         <translation>Funktsioonile &apos;%1&apos; ei saa väärtust omistada</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="148"/>
+        <location filename="../src/Parser.cpp" line="191"/>
         <source>Expected plot statement</source>
         <translation>Oodati graafiku käsku</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="155"/>
+        <location filename="../src/Parser.cpp" line="198"/>
         <source>Expected &apos;)&apos; after plot arguments</source>
         <translation>Graafiku argumentide järel oodati sulgevat sulgu &apos;)&apos;</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="178"/>
+        <location filename="../src/Parser.cpp" line="221"/>
         <source>para expects 2, 3, 4, or 5 arguments: x-expression, y-expression[, variable][, minimum, maximum]</source>
         <translation>para ootab 2, 3, 4 või 5 argumenti: x-avaldis, y-avaldis[, muutuja][, miinimum, maksimum]</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="179"/>
+        <location filename="../src/Parser.cpp" line="222"/>
         <source>plot expects 1, 2, 3, or 4 arguments: expression[, variable][, minimum, maximum]</source>
         <translation>plot ootab 1, 2, 3 või 4 argumenti: avaldis[, muutuja][, miinimum, maksimum]</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="184"/>
+        <location filename="../src/Parser.cpp" line="227"/>
         <source>para expressions cannot be empty</source>
         <translation>para avaldised ei tohi olla tühjad</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="185"/>
+        <location filename="../src/Parser.cpp" line="228"/>
         <source>plot expression cannot be empty</source>
         <translation>plot-avaldis ei tohi olla tühi</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="189"/>
+        <location filename="../src/Parser.cpp" line="232"/>
         <source>para variable must be an identifier</source>
         <translation>para muutuja peab olema identifikaator</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="190"/>
+        <location filename="../src/Parser.cpp" line="233"/>
         <source>plot variable must be an identifier</source>
         <translation>plot-muutuja peab olema identifikaator</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="193"/>
+        <location filename="../src/Parser.cpp" line="236"/>
         <source>plot expressions cannot contain assignments</source>
         <translation>graafikuavaldised ei tohi sisaldada omistamisi</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="205"/>
+        <location filename="../src/Parser.cpp" line="248"/>
         <source>plot range endpoints must be real expressions</source>
-        <translation type="unfinished"></translation>
+        <translation>graafiku vahemiku otspunktid peavad olema reaalarvulise väärtusega avaldised</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="211"/>
+        <location filename="../src/Parser.cpp" line="254"/>
         <source>plot range endpoints must be numeric expressions</source>
         <translation>graafiku vahemiku otspunktid peavad olema arvulised avaldised</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="215"/>
+        <location filename="../src/Parser.cpp" line="258"/>
         <source>plot range endpoints must be finite</source>
         <translation>graafiku vahemiku otspunktid peavad olema lõplikud arvud</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="219"/>
+        <location filename="../src/Parser.cpp" line="262"/>
         <source>plot maximum must be greater than or equal to minimum</source>
         <translation>graafiku maksimum peab olema vähemalt võrdne miinimumiga</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="223"/>
+        <location filename="../src/Parser.cpp" line="266"/>
         <source>plot range is too large</source>
         <translation>graafiku vahemik on liiga suur</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="301"/>
+        <location filename="../src/Parser.cpp" line="344"/>
         <source>Expected &apos;)&apos;</source>
         <translation>Oodati sulgevat sulgu &apos;)&apos;</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="323"/>
+        <location filename="../src/Parser.cpp" line="366"/>
         <source>Expected &apos;)&apos; after function arguments</source>
         <translation>Funktsiooni argumentide järel oodati sulgevat sulgu &apos;)&apos;</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="334"/>
+        <location filename="../src/Parser.cpp" line="377"/>
         <source>Invalid character or symbol &apos;%1&apos;</source>
         <translation>Vigane märk või sümbol &apos;%1&apos;</translation>
     </message>
     <message>
-        <location filename="../src/Parser.cpp" line="339"/>
+        <location filename="../src/Parser.cpp" line="382"/>
         <source>Syntax error near &apos;%1&apos;</source>
         <translation>Süntaksiviga sümboli &apos;%1&apos; juures</translation>
     </message>
@@ -782,7 +810,6 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/SettingsDialog.cpp" line="35"/>
-        <location filename="../tests/TestMainWindow.cpp" line="123"/>
         <source>Language:</source>
         <translation>Keel:</translation>
     </message>
@@ -968,72 +995,77 @@ one per line</source>
         <translation>Stefan–Boltzmanni konstant [W·m⁻²·K⁻¹]</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="40"/>
+        <location filename="../src/VariableStore.cpp" line="38"/>
+        <source>Fine-structure constant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../src/VariableStore.cpp" line="41"/>
         <source>Foot (a unit of length), expressed in meters</source>
         <translation>Jalg (pikkusühik), meetrites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="41"/>
+        <location filename="../src/VariableStore.cpp" line="42"/>
         <source>Inch (a unit of length), expressed in meters</source>
         <translation>Toll (pikkusühik), meetrites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="42"/>
+        <location filename="../src/VariableStore.cpp" line="43"/>
         <source>Yard (a unit of length), expressed in meters</source>
         <translation>Jard (pikkusühik), meetrites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="43"/>
+        <location filename="../src/VariableStore.cpp" line="44"/>
         <source>Mile (a unit of length), expressed in meters</source>
         <translation>Miil (pikkusühik), meetrites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="44"/>
+        <location filename="../src/VariableStore.cpp" line="45"/>
         <source>Light-year (a unit of length), expressed in meters</source>
         <translation>Valgusaasta (pikkusühik), meetrites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="45"/>
+        <location filename="../src/VariableStore.cpp" line="46"/>
         <source>Acre (a unit of area), expressed in square meters</source>
         <translation>Aaker (pindalaühik), ruutmeetrites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="46"/>
+        <location filename="../src/VariableStore.cpp" line="47"/>
         <source>Electron volt (a unit of energy), expressed in jouls</source>
         <translation>Elektronvolt (energiaühik), džaulides</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="47"/>
+        <location filename="../src/VariableStore.cpp" line="48"/>
         <source>Torr (a unit of pressure), expressed in pascals</source>
         <translation>Torr (rõhuühik), paskalites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="48"/>
+        <location filename="../src/VariableStore.cpp" line="49"/>
         <source>Bar (a unit of pressure), expressed in pascals</source>
         <translation>Baar (rõhuühik), paskalites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="49"/>
+        <location filename="../src/VariableStore.cpp" line="50"/>
         <source>Millibar (a unit of pressure), expressed in pascals</source>
         <translation>Millibaar (rõhuühik), paskalites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="50"/>
+        <location filename="../src/VariableStore.cpp" line="51"/>
         <source>Pound per square inch (a unit of pressure), expressed in pascals</source>
         <translation>Naela ruuttolli kohta (rõhuühik), paskalites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="51"/>
+        <location filename="../src/VariableStore.cpp" line="52"/>
         <source>Standard atmosphere (a unit of pressure), expressed in pascals</source>
         <translation>Standardatmosfäär (rõhuühik), paskalites</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="52"/>
+        <location filename="../src/VariableStore.cpp" line="53"/>
         <source>Calorie (a unit of energy), expressed in joules</source>
         <translation>Kalor (energiaühik), džaulides</translation>
     </message>
     <message>
-        <location filename="../src/VariableStore.cpp" line="53"/>
+        <location filename="../src/VariableStore.cpp" line="54"/>
         <source>Imperial horsepower (a unit of power), expressed in watts</source>
         <translation>Briti hobujõud (võimsusühik), vattides</translation>
     </message>
@@ -1085,29 +1117,6 @@ one per line</source>
     </message>
     <message>
         <location filename="../src/VariablesDialog.cpp" line="107"/>
-        <source>Close</source>
-        <translation>Sulge</translation>
-    </message>
-</context>
-<context>
-    <name>AboutDialog</name>
-    <message>
-        <location filename="../src/AboutDialog.cpp" line="15"/>
-        <source>About %1</source>
-        <translation>Teave %1 kohta</translation>
-    </message>
-    <message>
-        <location filename="../src/AboutDialog.cpp" line="34"/>
-        <source>Version %1</source>
-        <translation>Versioon %1</translation>
-    </message>
-    <message>
-        <location filename="../src/AboutDialog.cpp" line="41"/>
-        <source>License: %1</source>
-        <translation>Litsents: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/AboutDialog.cpp" line="55"/>
         <source>Close</source>
         <translation>Sulge</translation>
     </message>

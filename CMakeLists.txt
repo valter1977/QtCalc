@@ -89,9 +89,9 @@ install(TARGETS QtCalc
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-set(MY_DEPLOY_OPTIONS "")
+set(DEPLOY_OPTIONS "")
 if(WIN32)
-    set(MY_DEPLOY_OPTIONS
+    set(DEPLOY_OPTIONS
         --no-translations
         --no-opengl-sw                # Removes opengl32sw.dll
         --no-system-dxc-compiler      # Removes dxcompiler.dll & dxil.dll
@@ -104,7 +104,7 @@ qt_generate_deploy_app_script(
     TARGET QtCalc
     OUTPUT_SCRIPT deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
-    DEPLOY_TOOL_OPTIONS ${MY_DEPLOY_OPTIONS}
+    DEPLOY_TOOL_OPTIONS ${DEPLOY_OPTIONS}
 )
 install(SCRIPT ${deploy_script})
 

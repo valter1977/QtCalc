@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=@PROJECT_NAME@
+Comment=@PROJECT_DESCRIPTION@
+Exec=@CMAKE_INSTALL_PREFIX@/@CMAKE_INSTALL_BINDIR@/@PROJECT_NAME@
+Icon=@PROJECT_NAME@
+Categories=Utility;
+Terminal=false

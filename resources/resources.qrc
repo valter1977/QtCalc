@@ -19,6 +19,9 @@
         <file alias="copy.svg">icons/copy.svg</file>
         <file alias="document.svg">icons/document.svg</file>
         <file alias="QtCalc.png">icons/QtCalc.png</file>
+        <file alias="QtCalc_48.png">icons/QtCalc_48.png</file>
+        <file alias="QtCalc_32.png">icons/QtCalc_32.png</file>
+        <file alias="QtCalc_16.png">icons/QtCalc_16.png</file>
         <file alias="accept.svg">icons/accept.svg</file>
         <file alias="close.svg">icons/close.svg</file>
         <file alias="open.svg">icons/open.svg</file>

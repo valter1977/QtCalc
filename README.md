@@ -55,7 +55,7 @@ sudo dnf install git
 
 Install required build tools and Qt6 development packages. Under Debian:
 ```bash
-sudo apt install build-essential cmake ninja-build clangd qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-declarative-dev libxkbcommon-dev
+sudo apt install build-essential cmake ninja-build clangd qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-declarative-dev libxkbcommon-dev qt6-svg-dev
 ```
 
 Under Fedora:
@@ -85,6 +85,16 @@ cmake --preset <preset> && cmake --build --preset <preset>
 where `<preset>` might be `linux-debug` or `linux-release`. Run the application:
 ```bash
  ./build/<preset>/QtCalc
+```
+
+Install:
+```bash
+sudo cmake --install ./build/linux-release
+```
+
+Uinstall:
+```bash
+sudo xargs rm -vf < ./build/linux-release/install_manifest.txt
 ```
 
 ## Translating

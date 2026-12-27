@@ -54,7 +54,13 @@ public:
 int main(int argc, char *argv[]) {
     QApplication app(argc, argv);
     app.setStyle(new QtCalcStyle);
-    app.setWindowIcon(QIcon(QStringLiteral(":/icons/QtCalc.png")));
+
+    QIcon appIcon;
+    appIcon.addFile(QStringLiteral(":/icons/QtCalc_16.png"));
+    appIcon.addFile(QStringLiteral(":/icons/QtCalc_32.png"));
+    appIcon.addFile(QStringLiteral(":/icons/QtCalc_48.png"));
+    appIcon.addFile(QStringLiteral(":/icons/QtCalc.png"));
+    app.setWindowIcon(appIcon);
 
     QCoreApplication::setOrganizationName(QString::fromUtf8(AppMetadata::organizationName));
     QCoreApplication::setApplicationName(QString::fromUtf8(AppMetadata::name));

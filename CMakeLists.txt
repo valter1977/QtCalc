@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(QtCalc
   VERSION 1.0.0
-  DESCRIPTION "A desktop calculator"
+  DESCRIPTION "A fast Qt/C++ calculator"
   HOMEPAGE_URL "https://github.com/valter1977/QtCalc"
   LANGUAGES CXX
 )
@@ -28,14 +28,14 @@ configure_file(
 
 if(UNIX AND NOT APPLE)
   configure_file(
-      "${CMAKE_CURRENT_SOURCE_DIR}/resources/${APP_ID}.desktop.in"
-      "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
+      "${CMAKE_CURRENT_SOURCE_DIR}/resources/${PROJECT_NAME}.desktop.in"
+      "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop.tmp"
       @ONLY
   )
 
   file(GENERATE
-      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
-      INPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
+      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop"
+      INPUT "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop.tmp"
       FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
   )
 endif()
@@ -110,7 +110,7 @@ install(TARGETS QtCalc
 
 if(UNIX AND NOT APPLE)
   install(
-    FILES "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop"
     DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications"
   )
 
@@ -127,16 +127,17 @@ if(WIN32)
         --no-system-dxc-compiler      # Removes dxcompiler.dll & dxil.dll
         --no-compiler-runtime         # Removes vc_redist.x64.exe
     )
-endif()
 
-# Automatically runs windeployqt during installation
-qt_generate_deploy_app_script(
-    TARGET QtCalc
-    OUTPUT_SCRIPT deploy_script
-    NO_UNSUPPORTED_PLATFORM_ERROR
-    DEPLOY_TOOL_OPTIONS ${DEPLOY_OPTIONS}
-)
-install(SCRIPT ${deploy_script})
+    # Automatically runs windeployqt during installation
+    qt_generate_deploy_app_script(
+        TARGET QtCalc
+        OUTPUT_SCRIPT deploy_script
+        NO_UNSUPPORTED_PLATFORM_ERROR
+        DEPLOY_TOOL_OPTIONS ${DEPLOY_OPTIONS}
+    )
+
+    install(SCRIPT ${deploy_script})
+endif()
 
 # Optional: Bundle the MSVC runtime DLLs directly into the folder
 include(InstallRequiredSystemLibraries)

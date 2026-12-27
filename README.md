@@ -45,26 +45,26 @@ In Visual Studio, use Git to clone the repository and then open it as a folder
 ## Developing under Linux
 
 Install Git:
-```Bash
+```bash
 sudo apt install git
 ```
 or
-```Bash
+```bash
 sudo dnf install git
 ```
 
 Install required build tools and Qt6 development packages. Under Debian:
-```Bash
+```bash
 sudo apt install build-essential cmake ninja-build clangd qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-declarative-dev libxkbcommon-dev
 ```
 
 Under Fedora:
-```Bash
+```bash
 sudo dnf install @c-development @development-tools cmake ninja-build clang-tools-extra qt6-qtbase-devel qt6-qttools-devel qt6-qtdeclarative-devel libxkbcommon-devel qt6-qtsvg-devel cups-devel
 ```
 
 Being in a suitable folder, clone the repository:
-```Bash
+```bash
 git clone https://github.com/valter1977/QtCalc
 ```
 

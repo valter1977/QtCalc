@@ -6,6 +6,11 @@ project(QtCalc
   LANGUAGES CXX
 )
 
+# C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 set(APP_ID "io.github.valter1977.QtCalc")
 set(APP_ORGANIZATION_NAME "Valter Kiisk")
 set(APP_LICENSE "MIT")
@@ -13,17 +18,7 @@ set(APP_COPYRIGHT "Copyright (c) 2026 Valter Kiisk")
 set(APP_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/QtCalc.png")
 set(APP_EXEC_PATH "$<TARGET_FILE:${PROJECT_NAME}>")
 
-configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/resources/${APP_ID}.desktop.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
-    @ONLY
-)
-
-file(GENERATE
-    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
-    INPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
-    FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
-)
+include(GNUInstallDirs)
 
 configure_file(
     src/AppMetadata.h.in
@@ -31,10 +26,19 @@ configure_file(
     @ONLY
 )
 
-# C++ standard
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+if(UNIX AND NOT APPLE)
+  configure_file(
+      "${CMAKE_CURRENT_SOURCE_DIR}/resources/${APP_ID}.desktop.in"
+      "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
+      @ONLY
+  )
+
+  file(GENERATE
+      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
+      INPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
+      FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+  )
+endif()
 
 # Qt automatic processing
 set(CMAKE_AUTOMOC ON)
@@ -104,6 +108,17 @@ install(TARGETS QtCalc
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
+if(UNIX AND NOT APPLE)
+  install(
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
+    DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications"
+  )
+
+  install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/QtCalc.png"
+    DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps
+  )
+endif()
+
 set(DEPLOY_OPTIONS "")
 if(WIN32)
     set(DEPLOY_OPTIONS
@@ -127,7 +142,7 @@ install(SCRIPT ${deploy_script})
 include(InstallRequiredSystemLibraries)
 
 # Optional: Enable CPack to generate a ZIP or NSIS installer
-set(CPACK_PACKAGE_NAME "QtCalc")
+set(CPACK_PACKAGE_NAME "${PROJECT_NAME}")
 set(CPACK_PACKAGE_DIRECTORY "${CMAKE_BINARY_DIR}")
 
 if(WIN32)

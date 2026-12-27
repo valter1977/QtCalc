@@ -6,9 +6,24 @@ project(QtCalc
   LANGUAGES CXX
 )
 
-set(QTCALC_ORGANIZATION_NAME "Valter Kiisk")
-set(QTCALC_LICENSE "MIT")
-set(QTCALC_COPYRIGHT "Copyright (c) 2026 Valter Kiisk")
+set(APP_ID "io.github.valter1977.QtCalc")
+set(APP_ORGANIZATION_NAME "Valter Kiisk")
+set(APP_LICENSE "MIT")
+set(APP_COPYRIGHT "Copyright (c) 2026 Valter Kiisk")
+set(APP_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/QtCalc.png")
+set(APP_EXEC_PATH "$<TARGET_FILE:${PROJECT_NAME}>")
+
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/resources/${APP_ID}.desktop.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
+    @ONLY
+)
+
+file(GENERATE
+    OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
+    INPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
+    FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+)
 
 configure_file(
     src/AppMetadata.h.in

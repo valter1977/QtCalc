@@ -63,14 +63,27 @@ Under Fedora:
 sudo dnf install @c-development @development-tools cmake ninja-build clang-tools-extra qt6-qtbase-devel qt6-qttools-devel qt6-qtdeclarative-devel libxkbcommon-devel qt6-qtsvg-devel cups-devel
 ```
 
-Install [Zed](https://zed.dev/) and open the cloned repository (`https://github.com/valter1977/QtCalc`). Compile with
-
+Being in a suitable folder, clone the repository:
 ```Bash
+git clone https://github.com/valter1977/QtCalc
+```
+
+Install [Zed](https://zed.dev/), open the cloned repository and Zed terminal panel.
+
+Symlink `compile_commands.json` to the project root so the editor/LSP (`clangd`) can resolve include paths and compiler flags:
+
+```bash
+ln -sf build/linux-debug/compile_commands.json .
+```
+
+Compile with
+
+```bash
 cmake --preset <preset> && cmake --build --preset <preset>
 ```
 
 where `<preset>` might be `linux-debug` or `linux-release`. Run the application:
-```Bash
+```bash
  ./build/<preset>/QtCalc
 ```
 
@@ -78,19 +91,19 @@ where `<preset>` might be `linux-debug` or `linux-release`. Run the application:
 
 After adding or changing translatable strings, execute `lupdate` through
 the command
-```
+```bash
 cmake --build --preset <preset> --target update_translations
 ```
 to refresh the references and add new messages to the `.ts` files.
 Then open the `.ts` file with Qt Linguist to fill in translations for
 new or unfinished entries:
-```
+```bash
 linguist.exe translations\qtcalc_et.ts
 ```
 
 ## Deployment
 
 Build a ready-to-distribute package (in the same folder with the binary executable) with
-```
+```bash
 cpack --config build/<preset>/CPackConfig.cmake
 ```

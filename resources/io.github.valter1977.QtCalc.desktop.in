@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name="@PROJECT_NAME@"
+Comment=A fast Qt/C++ calculator
+Exec="@APP_EXEC_PATH@"
+Icon=@APP_ICON_PATH@
+Categories=Utilities;
+Terminal=false

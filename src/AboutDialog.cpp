@@ -13,12 +13,12 @@
 AboutDialog::AboutDialog(QWidget *parent) : QDialog(parent) {
     const QString applicationName = QString::fromUtf8(AppMetadata::name);
     setWindowTitle(tr("About %1").arg(applicationName));
-    setWindowIcon(QIcon(QStringLiteral(":/icons/calculator.png")));
+    setWindowIcon(QIcon(QStringLiteral(":/icons/QtCalc.png")));
 
     QHBoxLayout *contentLayout = new QHBoxLayout;
     QLabel *iconLabel = new QLabel(this);
     iconLabel->setObjectName(QStringLiteral("aboutIconLabel"));
-    iconLabel->setPixmap(QPixmap(QStringLiteral(":/icons/calculator.png"))
+    iconLabel->setPixmap(QPixmap(QStringLiteral(":/icons/QtCalc.png"))
                              .scaled(64, 64, Qt::KeepAspectRatio, Qt::SmoothTransformation));
     iconLabel->setAlignment(Qt::AlignTop | Qt::AlignHCenter);
     contentLayout->addWidget(iconLabel);

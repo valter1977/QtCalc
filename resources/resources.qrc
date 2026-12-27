@@ -18,7 +18,7 @@
         <file alias="reset.svg">icons/reset.svg</file>
         <file alias="copy.svg">icons/copy.svg</file>
         <file alias="document.svg">icons/document.svg</file>
-        <file alias="calculator.png">icons/calculator.png</file>
+        <file alias="QtCalc.png">icons/QtCalc.png</file>
         <file alias="accept.svg">icons/accept.svg</file>
         <file alias="close.svg">icons/close.svg</file>
         <file alias="open.svg">icons/open.svg</file>

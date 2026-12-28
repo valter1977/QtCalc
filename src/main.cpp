@@ -64,7 +64,7 @@ int main(int argc, char *argv[]) {
 
     QCoreApplication::setOrganizationName(QString::fromUtf8(AppMetadata::organizationName));
     QCoreApplication::setApplicationName(QString::fromUtf8(AppMetadata::name));
-    QGuiApplication::setDesktopFileName(QString::fromUtf8(AppMetadata::name));
+    QGuiApplication::setDesktopFileName(QString::fromUtf8(AppMetadata::id));
     QCoreApplication::setApplicationVersion(QString::fromUtf8(AppMetadata::version));
 
     QSettings settings;

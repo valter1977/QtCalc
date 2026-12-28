@@ -1,10 +1,11 @@
 #pragma once
 
 namespace AppMetadata {
-inline constexpr char name[] = "@PROJECT_NAME@";
-inline constexpr char version[] = "@PROJECT_VERSION@";
-inline constexpr char organizationName[] = "@APP_ORGANIZATION_NAME@";
-inline constexpr char license[] = "@APP_LICENSE@";
-inline constexpr char copyright[] = "@APP_COPYRIGHT@";
-inline constexpr char homepageUrl[] = "@PROJECT_HOMEPAGE_URL@";
+	inline constexpr char id[] = "@APP_ID@";
+	inline constexpr char name[] = "@PROJECT_NAME@";
+	inline constexpr char version[] = "@PROJECT_VERSION@";
+	inline constexpr char organizationName[] = "@APP_ORGANIZATION_NAME@";
+	inline constexpr char license[] = "@APP_LICENSE@";
+	inline constexpr char copyright[] = "@APP_COPYRIGHT@";
+	inline constexpr char homepageUrl[] = "@PROJECT_HOMEPAGE_URL@";
 }

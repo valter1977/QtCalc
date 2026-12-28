@@ -34,11 +34,12 @@
 #include <QPainterPath>
 #include <QPixmap>
 #include <QtMath>
+#include "AppMetadata.h"
 
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent), m_scriptEngine(m_evaluator) {
-    setWindowTitle(QStringLiteral("QtCalc"));
+    setWindowTitle(QString::fromUtf8(AppMetadata::name));
     resize(720, 480);
 
     setupUi();

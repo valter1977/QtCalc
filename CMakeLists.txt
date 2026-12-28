@@ -29,13 +29,13 @@ configure_file(
 if(UNIX AND NOT APPLE)
   configure_file(
       "${CMAKE_CURRENT_SOURCE_DIR}/resources/${PROJECT_NAME}.desktop.in"
-      "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop.tmp"
+      "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
       @ONLY
   )
 
   file(GENERATE
-      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop"
-      INPUT "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop.tmp"
+      OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
+      INPUT "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop.tmp"
       FILE_PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
   )
 endif()
@@ -103,18 +103,18 @@ qt_add_executable(QtCalc WIN32
     resources/resources.qrc
 )
 
-install(TARGETS QtCalc
+install(TARGETS ${PROJECT_NAME}
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
 if(UNIX AND NOT APPLE)
   install(
-    FILES "${CMAKE_CURRENT_BINARY_DIR}/${PROJECT_NAME}.desktop"
+    FILES "${CMAKE_CURRENT_BINARY_DIR}/${APP_ID}.desktop"
     DESTINATION "${CMAKE_INSTALL_DATAROOTDIR}/applications"
   )
 
-  install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/QtCalc.png"
+  install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/${APP_ID}.png"
     DESTINATION ${CMAKE_INSTALL_DATAROOTDIR}/icons/hicolor/256x256/apps
   )
 endif()
@@ -164,7 +164,7 @@ target_include_directories(QtCalc PRIVATE
 )
 
 if(WIN32)
-    file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/windows/QtCalc.ico" QTCALC_ICON_PATH)
+    file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/windows/${PROJECT_NAME}.ico" QTCALC_ICON_PATH)
     configure_file(
         resources/windows/QtCalc.rc.in
         "${CMAKE_CURRENT_BINARY_DIR}/QtCalc.rc"

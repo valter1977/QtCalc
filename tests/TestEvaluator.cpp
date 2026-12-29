@@ -57,10 +57,15 @@ private slots:
         QCOMPARE(res3.value, 15.0);
         QCOMPARE(eval.variables()["y"].value, 15.0);
 
-        // clearVariables
+        // Clear variables
         eval.clearVariables();
         QVERIFY(!eval.hasVariable("x"));
         QVERIFY(!eval.hasVariable("y"));
+
+        // Built-in constants
+        EvalResult res4 = eval.evaluateLine("me * qe^4 / (8 * h^2 * ε0^2) / eV");
+        QVERIFY(res4.success);
+        QCOMPARE(res4.value, 13.605693107737684);
     }
 
     void testMathematicalFunctions() {

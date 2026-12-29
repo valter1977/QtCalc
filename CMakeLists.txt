@@ -11,11 +11,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
-set(APP_ID "io.github.valter1977.QtCalc")
+set(APP_ID "io.github.valter1977.${PROJECT_NAME}")
 set(APP_ORGANIZATION_NAME "Valter Kiisk")
 set(APP_LICENSE "MIT")
 set(APP_COPYRIGHT "Copyright (c) 2026 Valter Kiisk")
-set(APP_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/QtCalc.png")
+set(APP_ICON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/icons/${PROJECT_NAME}.png")
 set(APP_EXEC_PATH "$<TARGET_FILE:${PROJECT_NAME}>")
 
 include(GNUInstallDirs)

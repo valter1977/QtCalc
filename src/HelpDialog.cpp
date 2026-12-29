@@ -9,9 +9,10 @@
 #include <QTextBrowser>
 #include <QTextStream>
 #include <QVBoxLayout>
+#include "AppMetadata.h"
 
 HelpDialog::HelpDialog(QWidget *parent) : QDialog(parent) {
-    setWindowTitle(tr("Calculator Help"));
+    setWindowTitle(QString::fromUtf8(AppMetadata::name));
     setModal(false);
     resize(600, 480);
 

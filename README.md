@@ -1,7 +1,7 @@
 # QtCalc
 
-This is a cross-platform desktop calculator, based on [Qt Widgets](https://doc.qt.io/qt-6/qtwidgets-index.html),
-[QCustomPlot](https://www.qcustomplot.com/) and C++.
+This is a cross-platform desktop calculator, based on C++, [Qt Widgets](https://doc.qt.io/qt-6/qtwidgets-index.html) and
+[QCustomPlot](https://www.qcustomplot.com/).
 User enters free-form mathematical expressions in the left text area and sees
 the numerical results on the right side. It can do some plotting as well.
 The program launches extremely fast.
@@ -40,7 +40,14 @@ C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\CommonExtensio
 Also ensure `QT6_DIR` environment variable points to the MSVC Qt6 installation directory (`C:\Qt\6.8.3\msvc2022_64`).
 
 In Visual Studio, use Git to clone the repository and then open it as a folder
-(there is no solution file).
+(there is no solution file). On the top toolbar, select **Configure Preset** (such as `windows-msvc-debug`) and **Build Preset** (`QtCalc.exe`).
+If CMake generation is successfully finished, run **Build > Build All**.
+
+After moving the project folder, switching Qt version, or other such actions, it may be
+necessary to execute **Project > Delete Cache and Reconfigure** first.
+
+For testing, open **Test > Test Explorer**. Once you build the project, **Test Explorer**
+automatically populates with test targets.
 
 ## Developing under Linux
 
